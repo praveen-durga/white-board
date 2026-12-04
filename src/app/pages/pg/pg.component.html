@@ -137,7 +137,7 @@
           type="button"
           title="Clear all"
           class="danger"
-          [disabled]="shapes().length === 0"
+          [disabled]="allShapes().length === 0"
           (click)="onClearAll()"
         >
           <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -155,63 +155,170 @@
       }}
     </p>
 
-    <div class="charts">
-      <div class="chart-item">
-        <h2>North Indian</h2>
-        <app-pg-drawing-board
-          chartStyle="north"
-          [chart]="chart"
-          [shapes]="shapes()"
-          [tool]="tool()"
-          [color]="color()"
-          [width]="width()"
-          (shapeAdded)="onShapeAdded($event)"
-          (shapeErased)="onShapeErased($event)"
-          [inkToShape]="inkToShape()"
-          [writeLanguage]="writeLanguage()"
-          [hoveredGraha]="hoveredGraha()"
-          (grahaHovered)="hoveredGraha.set($event)"
-          [hoveredRasi]="hoveredRasi()"
-          (rasiHovered)="hoveredRasi.set($event)"
-          [chartAspect]="chartAspect()"
-          [selectedShapeId]="selectedShapeId()"
-          (shapeSelected)="selectedShapeId.set($event)"
-          (shapeChanged)="onShapeChanged($event)"
-          (chartAspectChange)="chartAspect.set($event)"
+    <div class="chart-layout">
+      <div class="charts">
+        <div class="chart-head">
+          <h2>D1 · Rasi</h2>
+        </div>
+        <ng-container
+          *ngTemplateOutlet="
+            board;
+            context: {
+              style: 'north',
+              group: 'd1',
+              state: groups.d1,
+              drawn: shapes().d1,
+              chart: chart,
+            }
+          "
         />
+        <ng-container
+          *ngTemplateOutlet="
+            board;
+            context: {
+              style: 'south',
+              group: 'd1',
+              state: groups.d1,
+              drawn: shapes().d1,
+              chart: chart,
+            }
+          "
+        />
+
+        <div class="chart-head">
+          <label class="varga-select">
+            <span class="sr-only">Varga</span>
+            <select [ngModel]="vargaKey()" (ngModelChange)="onVargaChange($event)">
+              @for (option of vargaOptions; track option.key) {
+                <option [value]="option.key">{{ option.label }}</option>
+              }
+            </select>
+          </label>
+        </div>
+        @if (displayVargaChart(); as varga) {
+          <ng-container
+            *ngTemplateOutlet="
+              board;
+              context: {
+                style: 'north',
+                group: 'varga',
+                state: groups.varga,
+                drawn: shapes().varga,
+                chart: varga,
+              }
+            "
+          />
+          <ng-container
+            *ngTemplateOutlet="
+              board;
+              context: {
+                style: 'south',
+                group: 'varga',
+                state: groups.varga,
+                drawn: shapes().varga,
+                chart: varga,
+              }
+            "
+          />
+        }
       </div>
 
+      <aside class="positions" aria-label="Planet positions">
+        <h2>Planet positions</h2>
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              <th>Rasi</th>
+              <th>Degree</th>
+              <th>Nakshatra</th>
+              <th title="Pada">P</th>
+              <th title="Jagradadi / Baladi avastha">Avastha</th>
+              <th title="Daily motion and gati">Speed</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of positionRows(); track row.body) {
+              <tr>
+                <td class="body">
+                  {{ row.body }}
+                  @if (row.flags) {
+                    <sup>{{ row.flags }}</sup>
+                  }
+                </td>
+                <td>{{ row.rasi }}</td>
+                <td class="num">{{ row.degree }}</td>
+                <td>{{ row.nakshatra }}</td>
+                <td class="num">{{ row.pada }}</td>
+                <td>
+                  @if (row.jagradadi) {
+                    {{ row.jagradadi }}<span class="sub">{{ row.baladi }}</span>
+                  }
+                </td>
+                <td class="num">
+                  @if (row.speed) {
+                    {{ row.speed }}<span class="sub">{{ row.gati }}</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="legend">R = retrograde, C = combust. Speed is degrees per day.</p>
+
+        <h2 class="panchang-title">Panchang</h2>
+        <dl class="panchang">
+          @for (row of panchangRows(); track row.label) {
+            <dt>{{ row.label }}</dt>
+            <dd>
+              {{ row.value }}<span class="sub">{{ row.detail }}</span>
+            </dd>
+          }
+        </dl>
+      </aside>
+    </div>
+
+    <ng-template
+      #board
+      let-style="style"
+      let-group="group"
+      let-state="state"
+      let-drawn="drawn"
+      let-chart="chart"
+    >
       <div class="chart-item">
-        <h2>South Indian</h2>
+        <h3>{{ style === 'north' ? 'North Indian' : 'South Indian' }}</h3>
         <app-pg-drawing-board
-          chartStyle="south"
+          [chartStyle]="style"
+          [group]="group"
           [chart]="chart"
-          [shapes]="shapes()"
+          [shapes]="drawn"
           [tool]="tool()"
           [color]="color()"
           [width]="width()"
-          (shapeAdded)="onShapeAdded($event)"
+          (shapeAdded)="onShapeAdded(group, $event)"
           (shapeErased)="onShapeErased($event)"
           [inkToShape]="inkToShape()"
           [writeLanguage]="writeLanguage()"
-          [hoveredGraha]="hoveredGraha()"
-          (grahaHovered)="hoveredGraha.set($event)"
-          [hoveredRasi]="hoveredRasi()"
-          (rasiHovered)="hoveredRasi.set($event)"
-          [chartAspect]="chartAspect()"
+          [hoveredGraha]="state.hoveredGraha()"
+          (grahaHovered)="state.hoveredGraha.set($event)"
+          [hoveredRasi]="state.hoveredRasi()"
+          (rasiHovered)="state.hoveredRasi.set($event)"
+          [chartAspect]="state.chartAspect()"
           [selectedShapeId]="selectedShapeId()"
           (shapeSelected)="selectedShapeId.set($event)"
           (shapeChanged)="onShapeChanged($event)"
-          (chartAspectChange)="chartAspect.set($event)"
+          (chartAspectChange)="state.chartAspect.set($event)"
         />
       </div>
-    </div>
+    </ng-template>
 
     <p class="note">
       Drawings follow the sign: whatever you draw in a sign’s house appears in the same sign on the
-      other chart. Use Select to move a drawing, resize it with the corner square or press Delete;
-      or use Eraser and click a drawing to remove it. Hover over a planet to see its Parashari
-      aspects on both charts. Right-click a sign for trines, 7th, Mars, Saturn or Rasi aspects.
+      other chart of that column. Use Select to move a drawing, resize it with the corner square or
+      press Delete; or use Eraser and click a drawing to remove it. Hover over a planet to see its
+      Parashari aspects on both charts of its column (D1 or the selected varga). Right-click a sign
+      for trines, 7th, Mars, Saturn or Rasi aspects.
     </p>
   </section>
 }

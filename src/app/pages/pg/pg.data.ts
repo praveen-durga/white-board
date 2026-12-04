@@ -171,3 +171,149 @@ export const HOUSE_ORDINALS = [
   '11th',
   '12th',
 ];
+
+export const NAKSHATRA_NAMES = [
+  'Ashwini',
+  'Bharani',
+  'Krittika',
+  'Rohini',
+  'Mrigashira',
+  'Ardra',
+  'Punarvasu',
+  'Pushya',
+  'Ashlesha',
+  'Magha',
+  'Purva Phalguni',
+  'Uttara Phalguni',
+  'Hasta',
+  'Chitra',
+  'Swati',
+  'Vishakha',
+  'Anuradha',
+  'Jyeshta',
+  'Moola',
+  'Purva Ashadha',
+  'Uttara Ashadha',
+  'Sravana',
+  'Dhanishta',
+  'Satabhisha',
+  'Purva Bhadra',
+  'Uttara Bhadra',
+  'Revati',
+] as const;
+
+export const NAKSHATRA_SPAN = 360 / 27;
+
+// Exaltation points (sidereal longitude); debilitation is the opposite sign.
+export const EXALTATION_LONGITUDE: Record<Graha, number> = {
+  Sun: 10,
+  Moon: 33,
+  Mars: 298,
+  Mercury: 165,
+  Jupiter: 95,
+  Venus: 357,
+  Saturn: 200,
+  Rahu: 50,
+  Ketu: 230,
+};
+
+// Moolatrikona sign and degree range (BPHS).
+export const MOOLATRIKONA: Partial<Record<Graha, { rasi: number; from: number; to: number }>> = {
+  Sun: { rasi: 4, from: 0, to: 20 },
+  Moon: { rasi: 1, from: 3, to: 30 },
+  Mars: { rasi: 0, from: 0, to: 12 },
+  Mercury: { rasi: 5, from: 15, to: 20 },
+  Jupiter: { rasi: 8, from: 0, to: 10 },
+  Venus: { rasi: 6, from: 0, to: 15 },
+  Saturn: { rasi: 10, from: 0, to: 20 },
+};
+
+// Natural enemies (BPHS), the only part of the friendship table Jagradadi needs.
+export const NATURAL_ENEMIES: Partial<Record<Graha, Graha[]>> = {
+  Sun: ['Venus', 'Saturn'],
+  Moon: [],
+  Mars: ['Mercury'],
+  Mercury: ['Moon'],
+  Jupiter: ['Mercury', 'Venus'],
+  Venus: ['Sun', 'Moon'],
+  Saturn: ['Sun', 'Moon', 'Mars'],
+};
+
+export const JAGRADADI = { awake: 'Alert', dream: 'Dream', sleep: 'Sleep' };
+
+// Baladi avastha labels as My View shows them, in order of the five 6° parts of an odd sign.
+export const BALADI = ['Inf', 'Yth', 'Ado', 'Old', 'Dd'];
+
+export const PG_DEFAULT_VARGA = 'D9';
+
+export const TITHI_NAMES = [
+  'Pratipada',
+  'Dwitiya',
+  'Tritiya',
+  'Chaturthi',
+  'Panchami',
+  'Shashthi',
+  'Saptami',
+  'Ashtami',
+  'Navami',
+  'Dashami',
+  'Ekadashi',
+  'Dwadashi',
+  'Trayodashi',
+  'Chaturdashi',
+];
+
+export const YOGA_NAMES = [
+  'Vishkambha',
+  'Priti',
+  'Ayushman',
+  'Saubhagya',
+  'Shobhana',
+  'Atiganda',
+  'Sukarma',
+  'Dhriti',
+  'Shoola',
+  'Ganda',
+  'Vriddhi',
+  'Dhruva',
+  'Vyaghata',
+  'Harshana',
+  'Vajra',
+  'Siddhi',
+  'Vyatipata',
+  'Variyana',
+  'Parigha',
+  'Shiva',
+  'Siddha',
+  'Sadhya',
+  'Shubha',
+  'Shukla',
+  'Brahma',
+  'Indra',
+  'Vaidhriti',
+];
+
+// 4 fixed karanas (once per lunar month) and 7 movable ones that cycle through the remaining half-tithis.
+export const FIXED_KARANA_NAMES = ['Shakuni', 'Chatushpada', 'Naga', 'Kimstughna'];
+export const MOVABLE_KARANA_NAMES = ['Bava', 'Balava', 'Kaulava', 'Taitila', 'Garaja', 'Vanija', 'Vishti'];
+
+export const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+// Weekday index 0 = Sunday.
+export const WEEKDAY_LORD: Graha[] = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+
+// Hora lords follow the Chaldean order, starting each day with the weekday lord at sunrise.
+export const CHALDEAN_ORDER: Graha[] = ['Saturn', 'Jupiter', 'Mars', 'Sun', 'Venus', 'Mercury', 'Moon'];
+
+// Vimshottari order of nakshatra lords, from Ashwini.
+export const NAKSHATRA_LORD_CYCLE: Graha[] = [
+  'Ketu',
+  'Venus',
+  'Sun',
+  'Moon',
+  'Mars',
+  'Rahu',
+  'Jupiter',
+  'Saturn',
+  'Mercury',
+];

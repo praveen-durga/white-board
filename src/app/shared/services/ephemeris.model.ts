@@ -9,6 +9,8 @@ export type GrahaPosition = {
   isRetrograde: boolean;
   isCombust: boolean;
   isFast: boolean;
+  // Daily motion in degrees (negative = retrograde).
+  speed: number;
 };
 
 export type D1Chart = {
@@ -16,3 +18,13 @@ export type D1Chart = {
   ascendantLongitude?: number;
   grahas: GrahaPosition[];
 };
+
+export type SunTimes = {
+  sunrise: Date;
+  sunset: Date;
+  nextSunrise: Date;
+};
+
+// The Vedic day a moment falls in: it runs from one sunrise to the next, so a birth before sunrise belongs to the
+// previous weekday. weekday 0 = Sunday.
+export type VedicDay = SunTimes & { weekday: number };

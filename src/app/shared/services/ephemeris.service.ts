@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import type SwissEphemeris from 'swisseph-wasm';
-import { Ayanamsa, D1Chart, Graha, GrahaPosition } from './ephemeris.model';
+import { Ayanamsa, D1Chart, Graha, GrahaPosition, VedicDay } from './ephemeris.model';
 
 const SWISSEPH_CDN_URL = 'https://cdn.jsdelivr.net/npm/swisseph-wasm@0.1.0/src/swisseph.js';
 
@@ -18,6 +18,9 @@ const GRAHA_PLANET_IDS: Record<Exclude<Graha, 'Ketu'>, number> = {
 const EPHEMERIS_FLAG_SWISS = 2;
 const EPHEMERIS_FLAG_SIDEREAL = 65536;
 const EPHEMERIS_FLAG_SPEED = 256;
+const RISE_TRANSIT_RISE = 1;
+const RISE_TRANSIT_SET = 2;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Classical combustion (Asta) orbs in degrees from the Sun - Sun/Rahu/Ketu
 // are not subject to combustion, so they're intentionally absent here.
@@ -36,7 +39,7 @@ const COMBUSTION_ORB_DEG: Partial<Record<Graha, number>> = {
 // itself. Relative, not a fixed absolute degrees/day cutoff, since grahas'
 // normal speeds span two orders of magnitude (Saturn ~0.03/day vs Moon
 // ~13/day).
-const MEAN_DAILY_MOTION: Record<Graha, number> = {
+export const MEAN_DAILY_MOTION: Record<Graha, number> = {
   Sun: 0.9856,
   Moon: 13.176,
   Mars: 0.524,
@@ -81,6 +84,74 @@ export class EphemerisService {
     return { ascendantRasi: this.#toRasi(ascendantLongitude), ascendantLongitude, grahas };
   }
 
+  // Sunrise, sunset and the next sunrise around a birth, with the weekday counted from sunrise.
+  async calculateVedicDay(
+    datetime: Date,
+    latitude: number,
+    longitude: number,
+    timeZone: string,
+  ): Promise<VedicDay> {
+    const sunTimesOn = (offsetDays: number) =>
+      this.calculateSunriseSunset(
+        new Date(datetime.getTime() + offsetDays * DAY_MS),
+        latitude,
+        longitude,
+        timeZone,
+      );
+    const today = await sunTimesOn(0);
+    const [year, month, day] = this.#localDateParts(datetime, timeZone);
+    const weekday = new Date(Date.UTC(year, month, day)).getUTCDay();
+    if (datetime >= today.sunrise) {
+      const tomorrow = await sunTimesOn(1);
+      return { ...today, nextSunrise: tomorrow.sunrise, weekday };
+    }
+    const yesterday = await sunTimesOn(-1);
+    return { ...yesterday, nextSunrise: today.sunrise, weekday: (weekday + 6) % 7 };
+  }
+
+  // Sunrise and sunset of the birth's local calendar day. rise_trans searches forward, so it starts from that
+  // day's midnight rather than from the birth instant.
+  async calculateSunriseSunset(
+    datetime: Date,
+    latitude: number,
+    longitude: number,
+    timeZone: string,
+  ): Promise<{ sunrise: Date; sunset: Date }> {
+    const ephemeris = await this.#getEphemeris();
+    const midnightUtc = new Date(Date.UTC(...this.#localDateParts(datetime, timeZone)));
+    const julianDay = this.#toJulianDay(ephemeris, midnightUtc);
+    const geopos = [longitude, latitude, 0];
+    const find = (kind: number) =>
+      ephemeris.rise_trans(julianDay, ephemeris.SE_SUN, '', EPHEMERIS_FLAG_SWISS, kind, geopos, 0, 0);
+    const rise = find(RISE_TRANSIT_RISE);
+    const set = find(RISE_TRANSIT_SET);
+    if (!rise || !set) {
+      throw new Error('Unable to calculate sunrise/sunset for the given date and location');
+    }
+    return {
+      sunrise: this.#julianDayToUtcDate(ephemeris, rise[0]),
+      sunset: this.#julianDayToUtcDate(ephemeris, set[0]),
+    };
+  }
+
+  #localDateParts(datetime: Date, timeZone: string): [number, number, number] {
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    });
+    const parts = Object.fromEntries(
+      formatter.formatToParts(datetime).map((part) => [part.type, part.value]),
+    );
+    return [Number(parts['year']), Number(parts['month']) - 1, Number(parts['day'])];
+  }
+
+  #julianDayToUtcDate(ephemeris: SwissEphemeris, julianDay: number): Date {
+    const utc = ephemeris.jdut1_to_utc(julianDay, ephemeris.SE_GREG_CAL);
+    return new Date(Date.UTC(utc.year, utc.month - 1, utc.day, utc.hour, utc.minute, utc.second));
+  }
+
   #toGrahaPositions(
     grahaData: Record<Graha, GrahaLongitudeSpeed>,
     toRasi: (longitude: number) => number,
@@ -97,6 +168,7 @@ export class EphemerisService {
         isRetrograde: longitudeSpeed < 0,
         isCombust: combustionOrb !== undefined && this.#angularDistance(longitude, sunLongitude) <= combustionOrb,
         isFast: Math.abs(longitudeSpeed) > meanDailyMotion,
+        speed: longitudeSpeed,
       };
     });
   }

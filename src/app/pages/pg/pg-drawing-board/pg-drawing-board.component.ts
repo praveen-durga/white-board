@@ -17,6 +17,7 @@ import {
   ChartPoint,
   InkPoint,
   PgAspectKind,
+  PgBoardGroup,
   PgChartAspect,
   PgChartStyle,
   PgDraft,
@@ -60,6 +61,7 @@ import {
 })
 export class PgDrawingBoardComponent {
   chartStyle = input.required<PgChartStyle>();
+  group = input<PgBoardGroup>('d1');
   chart = input.required<D1Chart>();
   shapes = input.required<PgShape[]>();
   tool = input.required<PgTool>();

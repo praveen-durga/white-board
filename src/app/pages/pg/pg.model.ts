@@ -2,6 +2,28 @@ import { Graha } from '../../shared/services';
 
 export type PgChartStyle = 'north' | 'south';
 
+// The chart section's two board pairs: the birth chart and the selected varga. Each keeps its own drawings and hover state.
+export type PgBoardGroup = 'd1' | 'varga';
+
+export type PgGroupShapes = Record<PgBoardGroup, PgShape[]>;
+
+// One line of the birth panchang: value is the main reading, detail a short note under it.
+export type PgPanchangRow = { label: string; value: string; detail: string };
+
+// One row of the planet positions table (Lagna first, then the grahas).
+export type PgPositionRow = {
+  body: string;
+  rasi: string;
+  degree: string;
+  nakshatra: string;
+  pada: number;
+  flags: string;
+  jagradadi: string;
+  baladi: string;
+  speed: string;
+  gati: string;
+};
+
 // lagnaRasi null = use the chart's current Lagna (or no sign numbers when there is no chart).
 export type PgAspectKind = 'trines' | 'seventh' | 'mars' | 'saturn' | 'rasi';
 
