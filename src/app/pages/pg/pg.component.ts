@@ -257,7 +257,13 @@ export class PgComponent {
 
     const instant = wallTimeToUtc(details.dob, details.tob, details.timezone);
     const [chart, day] = await Promise.all([
-      this.ephemeris.calculateD1Chart(instant, details.lat, details.lng, details.ayanamsa),
+      this.ephemeris.calculateD1Chart(
+        instant,
+        details.lat,
+        details.lng,
+        details.ayanamsa,
+        details.nodeType,
+      ),
       this.ephemeris
         .calculateVedicDay(instant, details.lat, details.lng, details.timezone)
         .catch(() => null),

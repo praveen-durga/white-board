@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, input, output } f
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BirthDetails } from '../../../shared/models';
-import { Ayanamsa } from '../../../shared/services';
+import { Ayanamsa, NodeType } from '../../../shared/services';
 import { InputComponent, SelectComponent, SelectOption } from '../../../shared/ui/atoms';
 import { CITY_LABELS, findCityByLabel, TIME_ZONES } from '../../../shared/utils';
 
@@ -12,6 +12,11 @@ const AYANAMSA_OPTIONS: SelectOption[] = [
   { value: 'kp', label: 'KP (Krishnamurti)' },
   { value: 'yukteshwar', label: 'Sri Yukteshwar' },
   { value: 'fagan-bradley', label: 'Fagan–Bradley' },
+];
+
+const NODE_TYPE_OPTIONS: SelectOption[] = [
+  { value: 'true', label: 'True' },
+  { value: 'mean', label: 'Mean' },
 ];
 
 const TIMEZONE_OPTIONS: SelectOption[] = TIME_ZONES.map((timezone) => ({ label: timezone, value: timezone }));
@@ -38,12 +43,14 @@ export class BirthDetailsFormComponent {
     lat: new FormControl('', { nonNullable: true, validators: Validators.required }),
     lng: new FormControl('', { nonNullable: true, validators: Validators.required }),
     ayanamsa: new FormControl<Ayanamsa>('lahiri', { nonNullable: true }),
+    nodeType: new FormControl<NodeType>('true', { nonNullable: true }),
   });
 
   protected cityOptionsId = computed(() => `${this.formId()}-city-options`);
   protected cityOptions = CITY_LABELS;
   protected timezoneOptions = TIMEZONE_OPTIONS;
   protected ayanamsaOptions = AYANAMSA_OPTIONS;
+  protected nodeTypeOptions = NODE_TYPE_OPTIONS;
 
   private nameEvents = toSignal(this.form.controls.name.events);
   private dobEvents = toSignal(this.form.controls.dob.events);
@@ -102,7 +109,12 @@ export class BirthDetailsFormComponent {
         return;
       }
 
-      this.form.setValue({ ...details, lat: String(details.lat), lng: String(details.lng) });
+      this.form.setValue({
+        ...details,
+        nodeType: details.nodeType ?? 'true',
+        lat: String(details.lat),
+        lng: String(details.lng),
+      });
     });
   }
 
@@ -112,7 +124,8 @@ export class BirthDetailsFormComponent {
       return null;
     }
 
-    const { name, dob, tob, cityLabel, timezone, lat, lng, ayanamsa } = this.form.getRawValue();
+    const { name, dob, tob, cityLabel, timezone, lat, lng, ayanamsa, nodeType } =
+      this.form.getRawValue();
 
     return {
       name,
@@ -123,6 +136,7 @@ export class BirthDetailsFormComponent {
       lng: Number(lng),
       timezone,
       ayanamsa,
+      nodeType,
     };
   }
 

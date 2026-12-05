@@ -1,4 +1,4 @@
-import type { Ayanamsa } from '../services/ephemeris.model';
+import type { Ayanamsa, NodeType } from '../services/ephemeris.model';
 
 export type BirthDetails = {
   name: string;
@@ -9,4 +9,5 @@ export type BirthDetails = {
   lng: number;
   timezone: string;
   ayanamsa: Ayanamsa;
+  nodeType: NodeType;
 };

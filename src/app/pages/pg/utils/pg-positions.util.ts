@@ -90,7 +90,8 @@ export function buildPositionRows(chart: D1Chart): PgPositionRow[] {
       const { longitude, speed, isRetrograde, isCombust } = position;
       return {
         ...base(GRAHA_ABBREVIATIONS[graha], longitude),
-        flags: `${isRetrograde && !NODES.includes(graha) ? 'R' : ''}${isCombust ? 'C' : ''}`,
+        // Nodes included: the true node turns direct at times, so its R is worth showing too.
+        flags: `${isRetrograde ? 'R' : ''}${isCombust ? 'C' : ''}`,
         jagradadi: jagradadi(graha, longitude),
         baladi: baladi(longitude),
         speed: `${speed.toFixed(3)}°`,

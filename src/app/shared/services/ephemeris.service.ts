@@ -1,10 +1,10 @@
 import { Injectable } from '@angular/core';
 import type SwissEphemeris from 'swisseph-wasm';
-import { Ayanamsa, D1Chart, Graha, GrahaPosition, VedicDay } from './ephemeris.model';
+import { Ayanamsa, D1Chart, Graha, GrahaPosition, NodeType, VedicDay } from './ephemeris.model';
 
 const SWISSEPH_CDN_URL = 'https://cdn.jsdelivr.net/npm/swisseph-wasm@0.1.0/src/swisseph.js';
 
-const GRAHA_PLANET_IDS: Record<Exclude<Graha, 'Ketu'>, number> = {
+const GRAHA_PLANET_IDS: Record<Exclude<Graha, 'Rahu' | 'Ketu'>, number> = {
   Sun: 0,
   Moon: 1,
   Mercury: 2,
@@ -12,8 +12,10 @@ const GRAHA_PLANET_IDS: Record<Exclude<Graha, 'Ketu'>, number> = {
   Mars: 4,
   Jupiter: 5,
   Saturn: 6,
-  Rahu: 11,
 };
+
+// Swiss Ephemeris ids for Rahu (the north node); Ketu is always 180° from it.
+const NODE_PLANET_IDS: Record<NodeType, number> = { mean: 10, true: 11 };
 
 const EPHEMERIS_FLAG_SWISS = 2;
 const EPHEMERIS_FLAG_SIDEREAL = 65536;
@@ -72,12 +74,19 @@ export class EphemerisService {
   #swissEphemeris: SwissEphemeris | null = null;
   #initPromise: Promise<SwissEphemeris> | null = null;
 
-  async calculateD1Chart(datetime: Date, latitude: number, longitude: number, ayanamsa: Ayanamsa): Promise<D1Chart> {
+  async calculateD1Chart(
+    datetime: Date,
+    latitude: number,
+    longitude: number,
+    ayanamsa: Ayanamsa,
+    nodeType: NodeType = 'true',
+  ): Promise<D1Chart> {
     const { grahaData, ascendantLongitude } = await this.#calculateRawPositions(
       datetime,
       latitude,
       longitude,
       ayanamsa,
+      nodeType,
     );
 
     const grahas = this.#toGrahaPositions(grahaData, this.#toRasi);
@@ -183,20 +192,26 @@ export class EphemerisService {
     latitude: number,
     longitude: number,
     ayanamsa: Ayanamsa,
+    nodeType: NodeType,
   ): Promise<RawPositions> {
     const ephemeris = await this.#getEphemeris();
     ephemeris.set_sid_mode(SIDEREAL_MODE_BY_AYANAMSA[ayanamsa], 0, 0);
     const julianDay = this.#toJulianDay(ephemeris, datetime);
 
-    const grahaData = this.#calculateGrahaData(ephemeris, julianDay);
+    const grahaData = this.#calculateGrahaData(ephemeris, julianDay, nodeType);
     const houses = ephemeris.houses_ex(julianDay, EPHEMERIS_FLAG_SIDEREAL, latitude, longitude, 'W');
 
     return { grahaData, ascendantLongitude: houses.ascmc[0] };
   }
 
-  #calculateGrahaData(ephemeris: SwissEphemeris, julianDay: number): Record<Graha, GrahaLongitudeSpeed> {
+  #calculateGrahaData(
+    ephemeris: SwissEphemeris,
+    julianDay: number,
+    nodeType: NodeType,
+  ): Record<Graha, GrahaLongitudeSpeed> {
     const grahaData = {} as Record<Graha, GrahaLongitudeSpeed>;
-    for (const [graha, planetId] of Object.entries(GRAHA_PLANET_IDS)) {
+    const planetIds = { ...GRAHA_PLANET_IDS, Rahu: NODE_PLANET_IDS[nodeType] };
+    for (const [graha, planetId] of Object.entries(planetIds)) {
       const [longitude, , , longitudeSpeed] = ephemeris.calc_ut(
         julianDay,
         planetId,

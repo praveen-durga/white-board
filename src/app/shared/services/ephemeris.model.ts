@@ -1,5 +1,8 @@
 export type Graha = 'Sun' | 'Moon' | 'Mars' | 'Mercury' | 'Jupiter' | 'Venus' | 'Saturn' | 'Rahu' | 'Ketu';
 
+// Rahu/Ketu as the mean (always retrograde) or true (osculating, sometimes direct) lunar node.
+export type NodeType = 'mean' | 'true';
+
 export type Ayanamsa = 'lahiri' | 'raman' | 'kp' | 'yukteshwar' | 'fagan-bradley' | 'true-chitra';
 
 export type GrahaPosition = {
