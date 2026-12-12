@@ -14,9 +14,14 @@
   }
 
   .outer-border {
-    fill: none;
-    stroke: color-mix(in oklab, var(--color-primary) 40%, transparent);
-    stroke-width: 1;
+    fill: var(--color-base-100);
+    stroke: var(--color-primary);
+    stroke-width: 2;
+  }
+
+  .margin-line {
+    stroke: var(--color-primary);
+    stroke-width: 1.5;
   }
 
   .grid-line {
@@ -32,8 +37,10 @@
   }
 
   .graha-label {
-    @apply text-xs font-semibold;
+    @apply font-semibold;
+    font-size: calc(0.75rem * var(--label-fit, 1));
     fill: var(--color-base-content);
+    text-anchor: middle;
 
     &.overlay {
       fill: var(--color-secondary);
@@ -45,7 +52,9 @@
   }
 
   .outer-graha-label {
-    @apply text-[10px] font-semibold;
+    @apply font-semibold;
+    font-size: calc(10px * var(--label-fit, 1));
     fill: var(--color-primary);
+    text-anchor: middle;
   }
 }

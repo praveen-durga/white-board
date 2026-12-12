@@ -12,10 +12,12 @@ import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { BirthDetailsFormComponent } from '../../features/birth-chart';
 import { BirthDetails } from '../../shared/models';
-import { D1Chart, EphemerisService, Graha, VedicDay } from '../../shared/services';
+import { D1Chart, EphemerisService, Graha, GrahaPosition, VedicDay } from '../../shared/services';
 import { ButtonComponent } from '../../shared/ui';
 import {
+  bhavaChalitRasi,
   buildVargaChart,
+  equalBhavaStarts,
   findGraha,
   GRAHA_ORDER,
   RASI_NAMES,
@@ -38,6 +40,11 @@ import {
   PG_TOOLS,
   PG_WIDTHS,
   WB_SNAPSHOT_SIZE,
+  PG_ZOOM_MAX,
+  PG_ZOOM_MIN,
+  PG_ZOOM_STEP,
+  PG_BHAVA_CHALIT_OPTIONS,
+  PG_CHALIT_EQUAL,
 } from './pg.data';
 import {
   PgBoardGroup,
@@ -49,6 +56,13 @@ import {
   WbChartRenderer,
 } from './pg.model';
 import { buildPanchangRows } from './utils/pg-panchang.util';
+import {
+  arudhaPadas,
+  charaKarakas,
+  groupJaiminiLabels,
+  horaLagnaLongitude,
+  karakamshaRasi,
+} from './utils/pg-jaimini.util';
 import { buildPositionRows } from './utils/pg-positions.util';
 import { buildAspectView, buildDefaultPgDetails, incomingAspects } from './utils/pg.util';
 
@@ -87,6 +101,15 @@ export class PgComponent {
   };
   protected vargaKey = signal(PG_DEFAULT_VARGA);
   protected showPlanets = signal(true);
+  protected showTransit = signal(false);
+  protected showJaimini = signal(false);
+  protected zoom = signal(1);
+  protected zoomPercent = computed(() => Math.round(this.zoom() * 100));
+  protected zoomMin = PG_ZOOM_MIN;
+  protected zoomMax = PG_ZOOM_MAX;
+  // Planet positions at the moment Transit was switched on (or the chart was last shown with it on).
+  protected transitChart = signal<D1Chart | null>(null);
+  private sripatiStarts = signal<number[] | null>(null);
   protected lagnaKey = signal(LAGNA_ACTUAL);
   protected selectedShapeId = signal<number | null>(null);
   protected inkToShape = signal(true);
@@ -96,6 +119,7 @@ export class PgComponent {
   private boards = viewChildren(PgDrawingBoardComponent);
 
   private nextId = 1;
+  private birthPlace: Pick<BirthDetails, 'lat' | 'lng' | 'ayanamsa' | 'nodeType'> | null = null;
 
   protected isWriteSupported = isHandwritingSupported();
   protected tools = PG_TOOLS.filter((item) => item.value !== 'write' || this.isWriteSupported);
@@ -105,12 +129,46 @@ export class PgComponent {
   protected icons = PG_ICONS;
   protected signOptions = RASI_NAMES.map((name, rasi) => ({ value: `rasi-${rasi}`, label: name }));
   protected grahaOptions = GRAHA_ORDER.map((graha) => ({ value: graha, label: `${graha} Lagna` }));
-  protected vargaOptions = VARGA_OPTIONS;
+  protected vargaOptions = [
+    ...VARGA_OPTIONS.map(({ key, label }) => ({ key, label })),
+    ...PG_BHAVA_CHALIT_OPTIONS,
+  ];
+
+  // Sign of a longitude in the chosen varga; Bhava Chalit places it by the birth chart's houses instead.
+  private vargaRasi = computed<((longitude: number) => number) | null>(() => {
+    const key = this.vargaKey();
+    const option = VARGA_OPTIONS.find((entry) => entry.key === key);
+    if (option) {
+      return option.calculateRasi;
+    }
+    const chart = this.chart();
+    if (!chart) {
+      return null;
+    }
+    const starts =
+      key === PG_CHALIT_EQUAL
+        ? chart.ascendantLongitude === undefined
+          ? null
+          : equalBhavaStarts(chart.ascendantLongitude)
+        : this.sripatiStarts();
+    return starts ? bhavaChalitRasi(chart.ascendantRasi, starts) : null;
+  });
 
   protected vargaChart = computed<D1Chart | null>(() => {
     const chart = this.chart();
-    const option = VARGA_OPTIONS.find(({ key }) => key === this.vargaKey());
-    return chart && option ? buildVargaChart(chart, option.calculateRasi) : null;
+    const toRasi = this.vargaRasi();
+    return chart && toRasi ? buildVargaChart(chart, toRasi) : null;
+  });
+
+  protected transitGrahas = computed<GrahaPosition[] | null>(() =>
+    this.showTransit() ? (this.transitChart()?.grahas ?? null) : null,
+  );
+
+  protected vargaTransitGrahas = computed<GrahaPosition[] | null>(() => {
+    // Under Bhava Chalit, transits fall into the birth chart's houses.
+    const transit = this.transitChart();
+    const toRasi = this.vargaRasi();
+    return this.showTransit() && transit && toRasi ? buildVargaChart(transit, toRasi).grahas : null;
   });
 
   protected displayChart = computed(() => this.applyLagna(this.chart()));
@@ -119,7 +177,46 @@ export class PgComponent {
   // Lagna and planet positions of the birth chart, regardless of the chosen Lagna or the Show planets toggle.
   protected positionRows = computed(() => {
     const chart = this.chart();
-    return chart ? buildPositionRows(chart) : [];
+    return chart ? buildPositionRows(chart, this.showJaimini() ? charaKarakas(chart) : {}) : [];
+  });
+
+  // Hora Lagna longitude, from the birth moment and the sunrise of its Vedic day.
+  private horaLagna = computed(() => {
+    const chart = this.chart();
+    const birth = this.birth();
+    return chart && birth?.day ? horaLagnaLongitude(chart, birth.instant, birth.day.sunrise) : null;
+  });
+
+  // Jaimini points from the Lagna in use. D1 shows the Arudha padas, KL and HL; the varga boards
+  // show their own padas and HL's varga sign (none for Bhava Chalit, which has no signs of its own).
+  protected arudhas = computed(() => {
+    const chart = this.chart();
+    const shown = this.displayChart();
+    if (!this.showJaimini() || !chart || !shown) {
+      return [];
+    }
+    const karakamsha = karakamshaRasi(chart);
+    const hora = this.horaLagna();
+    return groupJaiminiLabels([
+      ...arudhaPadas({ ...chart, ascendantRasi: shown.ascendantRasi }),
+      ...(karakamsha === null ? [] : [{ rasi: karakamsha, name: 'KL' }]),
+      ...(hora === null ? [] : [{ rasi: Math.floor(hora / 30), name: 'HL' }]),
+    ]);
+  });
+
+  protected vargaArudhas = computed(() => {
+    const chart = this.vargaChart();
+    const shown = this.displayVargaChart();
+    const toRasi = this.vargaRasi();
+    const isChalit = PG_BHAVA_CHALIT_OPTIONS.some(({ key }) => key === this.vargaKey());
+    if (!this.showJaimini() || !chart || !shown || !toRasi || isChalit) {
+      return [];
+    }
+    const hora = this.horaLagna();
+    return groupJaiminiLabels([
+      ...arudhaPadas({ ...chart, ascendantRasi: shown.ascendantRasi }),
+      ...(hora === null ? [] : [{ rasi: toRasi(hora), name: 'HL' }]),
+    ]);
   });
 
   protected panchangRows = computed(() => {
@@ -193,6 +290,20 @@ export class PgComponent {
     this.clearHover();
   }
 
+  protected async onToggleTransit(isShown: boolean): Promise<void> {
+    this.showTransit.set(isShown);
+    if (isShown) {
+      await this.refreshTransit();
+    }
+  }
+
+  protected onZoom(direction: 1 | -1): void {
+    this.zoom.update((zoom) => {
+      const next = Math.round((zoom + direction * PG_ZOOM_STEP) * 100) / 100;
+      return Math.min(PG_ZOOM_MAX, Math.max(PG_ZOOM_MIN, next));
+    });
+  }
+
   protected onVargaChange(key: string): void {
     this.vargaKey.set(key);
     this.groups.varga.hoveredGraha.set(null);
@@ -256,7 +367,7 @@ export class PgComponent {
     }
 
     const instant = wallTimeToUtc(details.dob, details.tob, details.timezone);
-    const [chart, day] = await Promise.all([
+    const [chart, day, sripatiStarts] = await Promise.all([
       this.ephemeris.calculateD1Chart(
         instant,
         details.lat,
@@ -267,9 +378,37 @@ export class PgComponent {
       this.ephemeris
         .calculateVedicDay(instant, details.lat, details.lng, details.timezone)
         .catch(() => null),
+      this.ephemeris.calculateSripatiHouseStarts(
+        instant,
+        details.lat,
+        details.lng,
+        details.ayanamsa,
+      ),
     ]);
+    this.sripatiStarts.set(sripatiStarts);
     this.birth.set({ instant, timeZone: details.timezone, day });
     this.chart.set(chart);
+    this.birthPlace = details;
+    if (this.showTransit()) {
+      await this.refreshTransit();
+    }
+  }
+
+  // Transits are cast for now, at the birth place and with the chart's ayanamsa and node type.
+  private async refreshTransit(): Promise<void> {
+    const place = this.birthPlace;
+    if (!place) {
+      return;
+    }
+    this.transitChart.set(
+      await this.ephemeris.calculateD1Chart(
+        new Date(),
+        place.lat,
+        place.lng,
+        place.ayanamsa,
+        place.nodeType,
+      ),
+    );
   }
 
   // A chosen Lagna is applied to the live board just long enough to snapshot it, then the page's Lagna is restored.

@@ -8,8 +8,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { D1Chart, Graha } from '../../../shared/services';
-import { RasiChartComponent } from '../../../shared/ui';
+import { D1Chart, Graha, GrahaPosition } from '../../../shared/services';
+import { OUTER_MARGIN, RasiChartComponent } from '../../../shared/ui';
 import { RASI_NAMES } from '../../../shared/utils';
 import { PgAspectMenuComponent } from '../pg-aspect-menu/pg-aspect-menu.component';
 import { WB_HANDLE_SIZE, WB_SELECTION_PAD, WB_SNAPSHOT_SIZE } from '../pg.data';
@@ -63,6 +63,10 @@ export class PgDrawingBoardComponent {
   chartStyle = input.required<PgChartStyle>();
   group = input<PgBoardGroup>('d1');
   chart = input.required<D1Chart>();
+  // Transit planets, drawn in a band around the chart; null hides the band.
+  transitGrahas = input<GrahaPosition[] | null>(null);
+  // Extra sign labels, e.g. Jaimini Arudha padas.
+  extraLabels = input<{ rasi: number; text: string }[]>([]);
   shapes = input.required<PgShape[]>();
   tool = input.required<PgTool>();
   color = input.required<string>();
@@ -81,6 +85,13 @@ export class PgDrawingBoardComponent {
   chartAspectChange = output<PgChartAspect | null>();
   shapeSelected = output<number | null>();
   shapeChanged = output<PgShape>();
+
+  // Matches the chart's viewBox, so drawings stay over the same signs when the transit band widens it.
+  protected viewBox = computed(() =>
+    this.transitGrahas() === null
+      ? '0 0 400 400'
+      : `${-OUTER_MARGIN} ${-OUTER_MARGIN} ${400 + OUTER_MARGIN * 2} ${400 + OUTER_MARGIN * 2}`,
+  );
 
   protected draft = signal<InkPoint[]>([]);
   // Live copy of the shape being moved/resized; emitted once on release so undo gets one step.

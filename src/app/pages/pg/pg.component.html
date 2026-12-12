@@ -80,8 +80,35 @@
         <span class="tool-label">Show planets</span>
       </label>
 
-      <label class="field mobile-last">
-        Lagna
+      <label class="field toggle" title="Transit">
+        <input
+          type="checkbox"
+          [ngModel]="showTransit()"
+          (ngModelChange)="onToggleTransit($event)"
+        />
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="icons.transit" />
+        </svg>
+        <span class="tool-label">Transit</span>
+      </label>
+
+      <label class="field toggle" title="Jaimini">
+        <input
+          type="checkbox"
+          [ngModel]="showJaimini()"
+          (ngModelChange)="showJaimini.set($event)"
+        />
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="icons.jaimini" />
+        </svg>
+        <span class="tool-label">Jaimini</span>
+      </label>
+
+      <label class="field mobile-last" title="Lagna">
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="icons.lagna" />
+        </svg>
+        <span class="tool-label">Lagna</span>
         <select [ngModel]="lagnaKey()" (ngModelChange)="lagnaKey.set($event)">
           <option [value]="lagnaActual">Actual Asc</option>
           <optgroup label="Sign">
@@ -108,6 +135,24 @@
           <span class="tool-label">Reset</span>
         </button>
       </label>
+
+      <div class="tools">
+        <button type="button" title="Zoom out" [disabled]="zoom() <= zoomMin" (click)="onZoom(-1)">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="icons.zoomOut" />
+          </svg>
+          <span class="tool-label">Zoom out</span>
+        </button>
+        <button type="button" class="zoom-level" title="Reset zoom" (click)="zoom.set(1)">
+          {{ zoomPercent() }}%
+        </button>
+        <button type="button" title="Zoom in" [disabled]="zoom() >= zoomMax" (click)="onZoom(1)">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="icons.zoomIn" />
+          </svg>
+          <span class="tool-label">Zoom in</span>
+        </button>
+      </div>
 
       <div class="tools">
         <button type="button" title="Undo" [disabled]="!canUndo()" (click)="onUndo()">
@@ -156,55 +201,22 @@
     </p>
 
     <div class="chart-layout">
-      <div class="charts">
-        <div class="chart-head">
-          <h2>D1 · Rasi</h2>
-        </div>
-        <ng-container
-          *ngTemplateOutlet="
-            board;
-            context: {
-              style: 'north',
-              group: 'd1',
-              state: groups.d1,
-              drawn: shapes().d1,
-              chart: chart,
-            }
-          "
-        />
-        <ng-container
-          *ngTemplateOutlet="
-            board;
-            context: {
-              style: 'south',
-              group: 'd1',
-              state: groups.d1,
-              drawn: shapes().d1,
-              chart: chart,
-            }
-          "
-        />
-
-        <div class="chart-head">
-          <label class="varga-select">
-            <span class="sr-only">Varga</span>
-            <select [ngModel]="vargaKey()" (ngModelChange)="onVargaChange($event)">
-              @for (option of vargaOptions; track option.key) {
-                <option [value]="option.key">{{ option.label }}</option>
-              }
-            </select>
-          </label>
-        </div>
-        @if (displayVargaChart(); as varga) {
+      <div class="charts-viewport">
+        <div class="charts" [style.zoom]="zoom()">
+          <div class="chart-head">
+            <h2>D1 · Rasi</h2>
+          </div>
           <ng-container
             *ngTemplateOutlet="
               board;
               context: {
                 style: 'north',
-                group: 'varga',
-                state: groups.varga,
-                drawn: shapes().varga,
-                chart: varga,
+                group: 'd1',
+                state: groups.d1,
+                drawn: shapes().d1,
+                chart: chart,
+                transit: transitGrahas(),
+                arudhas: arudhas(),
               }
             "
           />
@@ -213,14 +225,57 @@
               board;
               context: {
                 style: 'south',
-                group: 'varga',
-                state: groups.varga,
-                drawn: shapes().varga,
-                chart: varga,
+                group: 'd1',
+                state: groups.d1,
+                drawn: shapes().d1,
+                chart: chart,
+                transit: transitGrahas(),
+                arudhas: arudhas(),
               }
             "
           />
-        }
+
+          <div class="chart-head">
+            <label class="varga-select">
+              <span class="sr-only">Varga</span>
+              <select [ngModel]="vargaKey()" (ngModelChange)="onVargaChange($event)">
+                @for (option of vargaOptions; track option.key) {
+                  <option [value]="option.key">{{ option.label }}</option>
+                }
+              </select>
+            </label>
+          </div>
+          @if (displayVargaChart(); as varga) {
+            <ng-container
+              *ngTemplateOutlet="
+                board;
+                context: {
+                  style: 'north',
+                  group: 'varga',
+                  state: groups.varga,
+                  drawn: shapes().varga,
+                  chart: varga,
+                  transit: vargaTransitGrahas(),
+                  arudhas: vargaArudhas(),
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                board;
+                context: {
+                  style: 'south',
+                  group: 'varga',
+                  state: groups.varga,
+                  drawn: shapes().varga,
+                  chart: varga,
+                  transit: vargaTransitGrahas(),
+                  arudhas: vargaArudhas(),
+                }
+              "
+            />
+          }
+        </div>
       </div>
 
       <aside class="positions" aria-label="Planet positions">
@@ -229,6 +284,9 @@
           <thead>
             <tr>
               <th></th>
+              @if (showJaimini()) {
+                <th title="Chara karaka (7-karaka scheme)">Karaka</th>
+              }
               <th>Rasi</th>
               <th>Degree</th>
               <th>Nakshatra</th>
@@ -246,6 +304,9 @@
                     <sup>{{ row.flags }}</sup>
                   }
                 </td>
+                @if (showJaimini()) {
+                  <td>{{ row.karaka }}</td>
+                }
                 <td>{{ row.rasi }}</td>
                 <td class="num">{{ row.degree }}</td>
                 <td>{{ row.nakshatra }}</td>
@@ -285,13 +346,17 @@
       let-state="state"
       let-drawn="drawn"
       let-chart="chart"
+      let-transit="transit"
+      let-arudhas="arudhas"
     >
-      <div class="chart-item">
+      <div class="chart-item" [class.transit]="!!transit">
         <h3>{{ style === 'north' ? 'North Indian' : 'South Indian' }}</h3>
         <app-pg-drawing-board
           [chartStyle]="style"
           [group]="group"
           [chart]="chart"
+          [transitGrahas]="transit"
+          [extraLabels]="arudhas"
           [shapes]="drawn"
           [tool]="tool()"
           [color]="color()"

@@ -25,10 +25,29 @@ export const PG_ICONS = {
   reset: 'M4 4v6h6M4.5 15a8 8 0 1 0 2 -8.5L4 10',
   inkToShape: 'M3 17c1.5 -5 3 -5 4.5 0M12 7h9v10h-9z',
   planets: 'M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0 -10zM2.5 16c1.5 2 17 -5 19 -9',
+  transit: 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0 -6zM12 3a9 9 0 0 1 9 9M12 21a9 9 0 0 1 -9 -9M19 9l2 3 2 -3M5 15l-2 -3 -2 3',
+  lagna: 'M3 11l9 -7 9 7M5 10v10h14V10M10 20v-5h4v5',
+  zoomIn: 'M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0zM20 20l-4 -4M8 11h6M11 8v6',
+  zoomOut: 'M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0zM20 20l-4 -4M8 11h6',
+  jaimini: 'M12 3l2.5 5.5L20 9l-4 4 1 6 -5 -3 -5 3 1 -6 -4 -4 5.5 -.5z',
   language: 'M4 5h8M8 3v2M5 11c3 -1 5 -3 6 -6M6 7c1 2 3 4 5 4M13 21l4 -10 4 10M14.5 17h5',
 };
 
 export const LAGNA_ACTUAL = 'asc';
+
+export const PG_CHALIT_EQUAL = 'chalit-equal';
+export const PG_CHALIT_SRIPATI = 'chalit-sripati';
+
+// Bhava Chalit in its two forms, offered after the vargas in the varga picker.
+export const PG_BHAVA_CHALIT_OPTIONS = [
+  { key: PG_CHALIT_EQUAL, label: 'Bhava Chalit - Equal (Lagna mid)' },
+  { key: PG_CHALIT_SRIPATI, label: 'Bhava Chalit - Sripati' },
+];
+
+// Zoom of the chart section: 50% to 200% in 10% steps.
+export const PG_ZOOM_MIN = 0.5;
+export const PG_ZOOM_MAX = 2;
+export const PG_ZOOM_STEP = 0.1;
 
 export const PG_WIDTHS = [1, 2, 3, 5, 8];
 

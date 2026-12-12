@@ -24,14 +24,14 @@
   }
 
   .palette {
-    @apply sticky top-0 z-10 flex flex-wrap items-center gap-4 p-3 mb-4 rounded-lg;
+    @apply sticky top-0 z-10 flex flex-nowrap items-center gap-4 p-3 mb-4 rounded-lg overflow-x-auto;
     border: 1px solid var(--color-base-300);
     background: var(--color-base-100);
     font-size: var(--font-size-sm);
   }
 
   .tools {
-    @apply flex flex-wrap gap-1;
+    @apply flex flex-nowrap gap-1;
 
     button {
       @apply px-3 py-1 rounded;
@@ -40,6 +40,11 @@
       &.active {
         color: var(--color-primary-content);
         background: var(--color-primary);
+      }
+
+      &.zoom-level {
+        @apply px-1 tabular-nums;
+        min-width: 3.25rem;
       }
 
       &.danger {
@@ -53,7 +58,7 @@
   }
 
   .field {
-    @apply inline-flex items-center gap-2;
+    @apply inline-flex items-center gap-2 shrink-0;
 
     select,
     .reset {
@@ -81,6 +86,12 @@
     }
   }
 
+  // Zooming scales the charts (CSS zoom keeps layout and pointer positions in step); zoomed past the column,
+  // they scroll here instead of running over the positions table.
+  .charts-viewport {
+    @apply min-w-0 overflow-auto;
+  }
+
   // Filled column by column (D1 head/north/south, then varga head/north/south) so the rows line up.
   .charts {
     @apply grid gap-x-6 gap-y-3;
@@ -97,9 +108,15 @@
 
   // Boards are square, so their width is capped by the window height: the North and South rows plus the sticky
   // toolbar, varga heading and captions (about 17rem) fit on one screen. Never wider than 75% of the column.
+  // With Transit on, the board grows by the transit band (400 + 2 x 70 of 400 units) so the chart itself keeps
+  // its size and the band takes up the spare room beside it, up to the full column width.
   .chart-item {
     @apply mx-auto;
     width: min(75%, calc((100dvh - 17rem) / 2));
+
+    &.transit {
+      width: min(100%, calc((100dvh - 17rem) / 2 * 1.35));
+    }
 
     @media (width < 48rem) {
       @apply w-full;
@@ -205,5 +222,5 @@
     color: color-mix(in oklch, var(--color-base-content) 65%, transparent);
   }
 
-  @include toolIcons.tool-icons;
+  @include toolIcons.tool-icons($always: true);
 }

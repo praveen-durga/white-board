@@ -18,6 +18,7 @@ export type PgPositionRow = {
   nakshatra: string;
   pada: number;
   flags: string;
+  karaka: string;
   jagradadi: string;
   baladi: string;
   speed: string;

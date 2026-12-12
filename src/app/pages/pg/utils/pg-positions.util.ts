@@ -78,10 +78,14 @@ function base(body: string, longitude: number) {
   };
 }
 
-export function buildPositionRows(chart: D1Chart): PgPositionRow[] {
+// karakas: chara karaka per planet (Jaimini), shown when given.
+export function buildPositionRows(
+  chart: D1Chart,
+  karakas: Partial<Record<Graha, string>> = {},
+): PgPositionRow[] {
   const ascendant = chart.ascendantLongitude ?? chart.ascendantRasi * 30;
   return [
-    { ...base('As', ascendant), flags: '', jagradadi: '', baladi: '', speed: '', gati: '' },
+    { ...base('As', ascendant), flags: '', karaka: '', jagradadi: '', baladi: '', speed: '', gati: '' },
     ...GRAHA_ORDER.flatMap((graha) => {
       const position = chart.grahas.find((item) => item.graha === graha);
       if (!position) {
@@ -92,6 +96,7 @@ export function buildPositionRows(chart: D1Chart): PgPositionRow[] {
         ...base(GRAHA_ABBREVIATIONS[graha], longitude),
         // Nodes included: the true node turns direct at times, so its R is worth showing too.
         flags: `${isRetrograde ? 'R' : ''}${isCombust ? 'C' : ''}`,
+        karaka: karakas[graha] ?? '',
         jagradadi: jagradadi(graha, longitude),
         baladi: baladi(longitude),
         speed: `${speed.toFixed(3)}°`,

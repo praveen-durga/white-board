@@ -73,3 +73,22 @@ export function buildVargaChart(
     grahas: d1.grahas.map((graha) => ({ ...graha, rasi: calculateRasi(graha.longitude) })),
   };
 }
+
+// Bhava Chalit, Equal house: every house is 30°, with the Lagna degree in the middle of the 1st.
+export function equalBhavaStarts(ascendantLongitude: number): number[] {
+  return Array.from({ length: 12 }, (_, house) => (((ascendantLongitude - 15 + house * 30) % 360) + 360) % 360);
+}
+
+// 0-based house whose span (from its start up to the next house's start) holds the longitude.
+export function bhavaIndex(longitude: number, starts: number[]): number {
+  const house = starts.findIndex((start, i) => {
+    const end = starts[(i + 1) % 12];
+    return start < end ? start <= longitude && longitude < end : longitude >= start || longitude < end;
+  });
+  return Math.max(house, 0);
+}
+
+// Bhava Chalit shown as a rasi chart: a planet in the nth bhava is drawn in the nth sign from the Lagna sign.
+export function bhavaChalitRasi(ascendantRasi: number, starts: number[]): (longitude: number) => number {
+  return (longitude) => (ascendantRasi + bhavaIndex(longitude, starts)) % 12;
+}

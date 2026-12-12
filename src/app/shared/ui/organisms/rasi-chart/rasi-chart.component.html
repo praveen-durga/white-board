@@ -1,10 +1,20 @@
 <svg
   class="chart"
-  [attr.viewBox]="hasOuterChart() ? '-100 -100 600 600' : '0 0 400 400'"
+  [attr.viewBox]="viewBox()"
   xmlns="http://www.w3.org/2000/svg"
 >
   @if (hasOuterChart()) {
-    <rect class="outer-border" x="-99" y="-99" width="598" height="598" rx="8" />
+    <rect
+      class="outer-border"
+      [attr.x]="outerBorder.at"
+      [attr.y]="outerBorder.at"
+      [attr.width]="outerBorder.size"
+      [attr.height]="outerBorder.size"
+      rx="8"
+    />
+    @for (line of marginLines(); track $index) {
+      <line class="margin-line" [attr.x1]="line[0]" [attr.y1]="line[1]" [attr.x2]="line[2]" [attr.y2]="line[3]" />
+    }
   }
 
   <rect class="border" x="1" y="1" width="398" height="398" rx="8" />
@@ -29,11 +39,11 @@
 
     @for (label of region.grahaLabels; track $index) {
       <!-- prettier-ignore -->
-      <text class="graha-label" [class.overlay]="label.isOverlay" [attr.data-graha]="label.graha ?? null" [attr.x]="label.x" [attr.y]="label.y" [attr.text-anchor]="region.grahaTextAnchor">{{ label.baseText }}@if (label.isCombust) {<tspan class="combust-marker" dy="-0.4em">*</tspan>}<tspan [attr.dy]="label.isCombust ? '0.4em' : null">{{ label.degreeSuffix }}</tspan></text>
+      <text class="graha-label" [class.overlay]="label.isOverlay" [attr.data-graha]="label.graha ?? null" [attr.x]="label.x" [attr.y]="label.y" [style.--label-fit]="region.labelFit">{{ label.baseText }}@if (label.isCombust) {<tspan class="combust-marker" dy="-0.4em">*</tspan>}<tspan [attr.dy]="label.isCombust ? '0.4em' : null">{{ label.degreeSuffix }}</tspan></text>
     }
 
     @for (line of region.outerLines; track $index) {
-      <text class="outer-graha-label" [attr.x]="line.x" [attr.y]="line.y" [attr.text-anchor]="region.outerTextAnchor">
+      <text class="outer-graha-label" [attr.x]="line.x" [attr.y]="line.y" [style.--label-fit]="region.outerFit">
         {{ line.text }}
       </text>
     }

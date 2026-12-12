@@ -93,6 +93,21 @@ export class EphemerisService {
     return { ascendantRasi: this.#toRasi(ascendantLongitude), ascendantLongitude, grahas };
   }
 
+  // Sripati house starts (Swiss Ephemeris 'S': Porphyry houses, which split each quadrant between the Ascendant
+  // and MC into thirds, with every house starting at the midpoint of two Porphyry cusps). Index 0 is the 1st house.
+  async calculateSripatiHouseStarts(
+    datetime: Date,
+    latitude: number,
+    longitude: number,
+    ayanamsa: Ayanamsa,
+  ): Promise<number[]> {
+    const ephemeris = await this.#getEphemeris();
+    ephemeris.set_sid_mode(SIDEREAL_MODE_BY_AYANAMSA[ayanamsa], 0, 0);
+    const julianDay = this.#toJulianDay(ephemeris, datetime);
+    const houses = ephemeris.houses_ex(julianDay, EPHEMERIS_FLAG_SIDEREAL, latitude, longitude, 'S');
+    return Array.from(houses.cusps).slice(1, 13);
+  }
+
   // Sunrise, sunset and the next sunrise around a birth, with the weekday counted from sunrise.
   async calculateVedicDay(
     datetime: Date,

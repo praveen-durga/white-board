@@ -3,13 +3,14 @@ import { ChartStyle } from '../../../models';
 import { ChartStyleService, D1Chart, Graha, GrahaPosition } from '../../../services';
 import { formatDegreeInRasi, GRAHA_ABBREVIATIONS } from '../../../utils';
 import {
-  GRAHA_LABEL_POSITIONS_BY_STYLE,
-  MARGIN_GRAHA_POSITIONS_BY_STYLE,
-  MARGIN_LINE_STEP,
+  MARGIN_LINES_BY_STYLE,
+  MARGIN_POLYGONS_BY_STYLE,
+  OUTER_MARGIN,
   RASI_LABEL_POSITIONS_BY_STYLE,
   REGION_POLYGONS_BY_STYLE,
 } from './rasi-chart-coordinates';
 import { GrahaLabelPosition, RasiHouseRegion } from './rasi-chart.model';
+import { fitLabels } from './rasi-chart.util';
 
 // Re-exported here (rather than from a barrel entry of its own) since
 // ashtakavarga-chart.component.ts is the one external consumer of the north
@@ -23,6 +24,14 @@ const IS_FIXED_RASI_STYLE: Record<ChartStyle, boolean> = {
   south: true,
   east: false,
 };
+
+// 0.75rem of the 15px root font, matching .graha-label's font-size.
+const LABEL_FONT_SIZE = 11.25;
+const LABEL_STEP = 15;
+// Matches .outer-graha-label's 10px font-size.
+const OUTER_FONT_SIZE = 10;
+const OUTER_STEP = 13;
+const OUTER_SIZE = 400 + OUTER_MARGIN * 2;
 
 type PendingLabel = { baseText: string; isCombust: boolean; degreeSuffix: string; isOverlay?: boolean; graha?: Graha };
 
@@ -46,6 +55,11 @@ export class RasiChartComponent {
 
   protected chartStyle = computed(() => this.styleOverride() ?? this.chartStyleService.style());
   protected hasOuterChart = computed(() => this.outerGrahas() !== null);
+  protected viewBox = computed(() =>
+    this.hasOuterChart() ? `${-OUTER_MARGIN} ${-OUTER_MARGIN} ${OUTER_SIZE} ${OUTER_SIZE}` : '0 0 400 400',
+  );
+  protected outerBorder = { at: -OUTER_MARGIN + 1, size: OUTER_SIZE - 2 };
+  protected marginLines = computed(() => MARGIN_LINES_BY_STYLE[this.chartStyle()]);
 
   protected regions = computed<RasiHouseRegion[]>(() => {
     const { ascendantRasi, ascendantLongitude, grahas } = this.chartData();
@@ -59,8 +73,7 @@ export class RasiChartComponent {
     const isFixedRasi = IS_FIXED_RASI_STYLE[chartStyle];
     const regionPolygons = REGION_POLYGONS_BY_STYLE[chartStyle];
     const rasiLabelPositions = RASI_LABEL_POSITIONS_BY_STYLE[chartStyle];
-    const grahaLabelPositions = GRAHA_LABEL_POSITIONS_BY_STYLE[chartStyle];
-    const marginGrahaPositions = MARGIN_GRAHA_POSITIONS_BY_STYLE[chartStyle];
+    const marginPolygons = MARGIN_POLYGONS_BY_STYLE[chartStyle];
 
     return regionPolygons.map((_, position) => {
       // North Indian rotates: array position 0 is always the Ascendant's
@@ -68,8 +81,6 @@ export class RasiChartComponent {
       // position IS the rasi directly (position 0 = Aries), never rotated.
       const rasi = isFixedRasi ? position : (((ascendantRasi - position) % 12) + 12) % 12;
       const [rasiX, rasiY] = rasiLabelPositions[position];
-      const [grahaX, grahaY, stackDirection, grahaTextAnchor] = grahaLabelPositions[position];
-      const marginAnchor = marginGrahaPositions[position];
 
       const labels: PendingLabel[] = [
         ...grahas
@@ -77,7 +88,7 @@ export class RasiChartComponent {
           .map((g) => ({ ...this.buildGrahaLabel(g, showDegrees), graha: g.graha })),
         ...overlayGrahas
           .filter((g) => g.rasi === rasi)
-          .map((g) => ({ ...this.buildGrahaLabel(g, false), isOverlay: true })),
+          .map((g) => ({ ...this.buildGrahaLabel(g, showDegrees), isOverlay: true })),
         ...extraLabels
           .filter((label) => label.rasi === rasi)
           .map((label) => ({ baseText: label.text, isCombust: false, degreeSuffix: '' })),
@@ -101,31 +112,31 @@ export class RasiChartComponent {
         labels.unshift({ baseText: 'Asc', isCombust: false, degreeSuffix });
       }
 
+      const { scale: labelFit, positions } = fitLabels(
+        regionPolygons[position],
+        labels.map((label) => `${label.baseText}${label.isCombust ? '*' : ''}${label.degreeSuffix}`),
+        LABEL_FONT_SIZE,
+        LABEL_STEP,
+      );
       const grahaLabels: GrahaLabelPosition[] = labels.map((label, i) => ({
         ...label,
-        x: grahaX,
-        y: grahaY + stackDirection * i * 15,
+        x: positions[i][0],
+        y: positions[i][1],
       }));
 
-      // Each transiting planet in this house gets its own line, stacked
-      // further out (away from the chart) rather than joined onto one line
-      // that could run past a neighboring house's margin space.
-      const outerLines = outerGrahas
-        .filter((g) => g.rasi === rasi)
-        .map((g) => this.buildOuterGrahaText(g))
-        .map((text, i) => ({
-          text,
-          x: marginAnchor.x,
-          y: marginAnchor.y + marginAnchor.stackDirection * i * MARGIN_LINE_STEP,
-        }));
+      // Each transiting planet in this house gets its own line, centred in
+      // the house's section of the outer band and shrunk until they all fit.
+      const outerTexts = outerGrahas.filter((g) => g.rasi === rasi).map((g) => this.buildOuterGrahaText(g));
+      const outer = fitLabels(marginPolygons[position], outerTexts, OUTER_FONT_SIZE, OUTER_STEP);
+      const outerLines = outerTexts.map((text, i) => ({ text, x: outer.positions[i][0], y: outer.positions[i][1] }));
 
       return {
         rasi: rasi + 1,
         rasiLabelX: rasiX,
         rasiLabelY: rasiY,
-        grahaTextAnchor,
+        labelFit,
         grahaLabels,
-        outerTextAnchor: marginAnchor.textAnchor,
+        outerFit: outer.scale,
         outerLines,
       };
     });

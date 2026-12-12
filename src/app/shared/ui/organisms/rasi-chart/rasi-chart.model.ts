@@ -1,9 +1,5 @@
 import { Graha } from '../../../services';
 
-export type TextAnchor = 'start' | 'middle' | 'end';
-
-export type MarginAnchor = { x: number; y: number; textAnchor: TextAnchor; stackDirection: 1 | -1 };
-
 export type GrahaLabelPosition = {
   baseText: string;
   isCombust: boolean;
@@ -24,8 +20,8 @@ export type RasiHouseRegion = {
   rasi: number;
   rasiLabelX: number;
   rasiLabelY: number;
-  grahaTextAnchor: TextAnchor;
+  labelFit: number;
   grahaLabels: GrahaLabelPosition[];
-  outerTextAnchor: TextAnchor;
+  outerFit: number;
   outerLines: MarginTextLine[];
 };
