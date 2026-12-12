@@ -30,6 +30,11 @@ export const PG_ICONS = {
   zoomIn: 'M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0zM20 20l-4 -4M8 11h6M11 8v6',
   zoomOut: 'M4 11a7 7 0 1 0 14 0a7 7 0 1 0 -14 0zM20 20l-4 -4M8 11h6',
   jaimini: 'M12 3l2.5 5.5L20 9l-4 4 1 6 -5 -3 -5 3 1 -6 -4 -4 5.5 -.5z',
+  light: 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4 -1.4M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0z',
+  board: 'M3 5h18v14H3zM7 9h4M7 13h10',
+  addNorth: 'M4 4h16v16H4zM4 4l16 16M20 4L4 20M12 4l8 8 -8 8 -8 -8z',
+  addSouth: 'M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16',
+  addSudarshana: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18zM12 7a5 5 0 1 0 0 10a5 5 0 1 0 0 -10zM12 3v4M12 17v4M3 12h4M17 12h4',
   language: 'M4 5h8M8 3v2M5 11c3 -1 5 -3 6 -6M6 7c1 2 3 4 5 4M13 21l4 -10 4 10M14.5 17h5',
 };
 

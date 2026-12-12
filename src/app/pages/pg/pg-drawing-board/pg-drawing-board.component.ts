@@ -9,7 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { D1Chart, Graha, GrahaPosition } from '../../../shared/services';
-import { OUTER_MARGIN, RasiChartComponent } from '../../../shared/ui';
+import { LongitudeArc, OUTER_MARGIN, RasiChartComponent } from '../../../shared/ui';
 import { RASI_NAMES } from '../../../shared/utils';
 import { PgAspectMenuComponent } from '../pg-aspect-menu/pg-aspect-menu.component';
 import { WB_HANDLE_SIZE, WB_SELECTION_PAD, WB_SNAPSHOT_SIZE } from '../pg.data';
@@ -67,6 +67,8 @@ export class PgDrawingBoardComponent {
   transitGrahas = input<GrahaPosition[] | null>(null);
   // Extra sign labels, e.g. Jaimini Arudha padas.
   extraLabels = input<{ rasi: number; text: string }[]>([]);
+  // Sun-to-Moon arc to shade (Light).
+  lightArc = input<LongitudeArc | null>(null);
   shapes = input.required<PgShape[]>();
   tool = input.required<PgTool>();
   color = input.required<string>();

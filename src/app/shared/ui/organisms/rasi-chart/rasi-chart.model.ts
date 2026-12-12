@@ -16,8 +16,11 @@ export type MarginTextLine = {
   text: string;
 };
 
+export type LongitudeArc = { from: number; to: number };
+
 export type RasiHouseRegion = {
   rasi: number;
+  polygon: string;
   rasiLabelX: number;
   rasiLabelY: number;
   labelFit: number;

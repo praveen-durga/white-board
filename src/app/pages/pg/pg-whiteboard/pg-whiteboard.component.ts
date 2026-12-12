@@ -14,6 +14,7 @@ import {
   HANDWRITING_LANGUAGES,
   PG_DEFAULT_COLOR,
   PG_DEFAULT_WIDTH,
+  PG_ICONS,
   PG_WIDTHS,
   WB_HANDLE_SIZE,
   WB_HEIGHT,
@@ -99,6 +100,7 @@ export class PgWhiteboardComponent {
   private writing = new HandwritingBuffer((strokes) => this.onWritingDone(strokes));
 
   protected isWriteSupported = isHandwritingSupported();
+  protected icons = PG_ICONS;
   protected tools = WB_TOOLS.filter((item) => item.value !== 'write' || this.isWriteSupported);
   protected languages = HANDWRITING_LANGUAGES;
   protected signOptions = RASI_NAMES.map((name, rasi) => ({ value: rasi, label: name }));

@@ -51,6 +51,11 @@
     }
   }
 
+  .arc-highlight {
+    fill: color-mix(in oklab, var(--color-warning) 30%, transparent);
+    pointer-events: none;
+  }
+
   .outer-graha-label {
     @apply font-semibold;
     font-size: calc(10px * var(--label-fit, 1));

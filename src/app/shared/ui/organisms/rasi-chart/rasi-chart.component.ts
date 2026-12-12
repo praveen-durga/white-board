@@ -9,8 +9,8 @@ import {
   RASI_LABEL_POSITIONS_BY_STYLE,
   REGION_POLYGONS_BY_STYLE,
 } from './rasi-chart-coordinates';
-import { GrahaLabelPosition, RasiHouseRegion } from './rasi-chart.model';
-import { fitLabels } from './rasi-chart.util';
+import { GrahaLabelPosition, LongitudeArc, RasiHouseRegion } from './rasi-chart.model';
+import { arcPolygons, fitLabels, toCellPoints } from './rasi-chart.util';
 
 // Re-exported here (rather than from a barrel entry of its own) since
 // ashtakavarga-chart.component.ts is the one external consumer of the north
@@ -33,7 +33,13 @@ const OUTER_FONT_SIZE = 10;
 const OUTER_STEP = 13;
 const OUTER_SIZE = 400 + OUTER_MARGIN * 2;
 
-type PendingLabel = { baseText: string; isCombust: boolean; degreeSuffix: string; isOverlay?: boolean; graha?: Graha };
+type PendingLabel = {
+  baseText: string;
+  isCombust: boolean;
+  degreeSuffix: string;
+  isOverlay?: boolean;
+  graha?: Graha;
+};
 
 @Component({
   selector: 'app-rasi-chart',
@@ -52,14 +58,23 @@ export class RasiChartComponent {
   showDegrees = input<boolean>(true);
   extraLabels = input<{ rasi: number; text: string }[]>([]);
   styleOverride = input<ChartStyle | null>(null);
+  // Zodiac arc (from -> to, forward) to shade, e.g. Sun to Moon for the chart's light.
+  arc = input<LongitudeArc | null>(null);
 
   protected chartStyle = computed(() => this.styleOverride() ?? this.chartStyleService.style());
   protected hasOuterChart = computed(() => this.outerGrahas() !== null);
   protected viewBox = computed(() =>
-    this.hasOuterChart() ? `${-OUTER_MARGIN} ${-OUTER_MARGIN} ${OUTER_SIZE} ${OUTER_SIZE}` : '0 0 400 400',
+    this.hasOuterChart()
+      ? `${-OUTER_MARGIN} ${-OUTER_MARGIN} ${OUTER_SIZE} ${OUTER_SIZE}`
+      : '0 0 400 400',
   );
   protected outerBorder = { at: -OUTER_MARGIN + 1, size: OUTER_SIZE - 2 };
   protected marginLines = computed(() => MARGIN_LINES_BY_STYLE[this.chartStyle()]);
+
+  protected arcSlices = computed(() => {
+    const arc = this.arc();
+    return arc ? arcPolygons(toCellPoints(this.regions()), arc.from, arc.to) : [];
+  });
 
   protected regions = computed<RasiHouseRegion[]>(() => {
     const { ascendantRasi, ascendantLongitude, grahas } = this.chartData();
@@ -108,13 +123,17 @@ export class RasiChartComponent {
       const isAscendantHouse = isFixedRasi ? rasi === ascendantRasi : position === 0;
       if (isAscendantHouse) {
         const degreeSuffix =
-          showDegrees && ascendantLongitude !== undefined ? ` ${formatDegreeInRasi(ascendantLongitude)}` : '';
+          showDegrees && ascendantLongitude !== undefined
+            ? ` ${formatDegreeInRasi(ascendantLongitude)}`
+            : '';
         labels.unshift({ baseText: 'Asc', isCombust: false, degreeSuffix });
       }
 
       const { scale: labelFit, positions } = fitLabels(
         regionPolygons[position],
-        labels.map((label) => `${label.baseText}${label.isCombust ? '*' : ''}${label.degreeSuffix}`),
+        labels.map(
+          (label) => `${label.baseText}${label.isCombust ? '*' : ''}${label.degreeSuffix}`,
+        ),
         LABEL_FONT_SIZE,
         LABEL_STEP,
       );
@@ -126,12 +145,19 @@ export class RasiChartComponent {
 
       // Each transiting planet in this house gets its own line, centred in
       // the house's section of the outer band and shrunk until they all fit.
-      const outerTexts = outerGrahas.filter((g) => g.rasi === rasi).map((g) => this.buildOuterGrahaText(g));
+      const outerTexts = outerGrahas
+        .filter((g) => g.rasi === rasi)
+        .map((g) => this.buildOuterGrahaText(g));
       const outer = fitLabels(marginPolygons[position], outerTexts, OUTER_FONT_SIZE, OUTER_STEP);
-      const outerLines = outerTexts.map((text, i) => ({ text, x: outer.positions[i][0], y: outer.positions[i][1] }));
+      const outerLines = outerTexts.map((text, i) => ({
+        text,
+        x: outer.positions[i][0],
+        y: outer.positions[i][1],
+      }));
 
       return {
         rasi: rasi + 1,
+        polygon: regionPolygons[position],
         rasiLabelX: rasiX,
         rasiLabelY: rasiY,
         labelFit,

@@ -13,7 +13,7 @@ import { FormsModule } from '@angular/forms';
 import { BirthDetailsFormComponent } from '../../features/birth-chart';
 import { BirthDetails } from '../../shared/models';
 import { D1Chart, EphemerisService, Graha, GrahaPosition, VedicDay } from '../../shared/services';
-import { ButtonComponent } from '../../shared/ui';
+import { ButtonComponent, LongitudeArc } from '../../shared/ui';
 import {
   bhavaChalitRasi,
   buildVargaChart,
@@ -103,6 +103,7 @@ export class PgComponent {
   protected showPlanets = signal(true);
   protected showTransit = signal(false);
   protected showJaimini = signal(false);
+  protected showLight = signal(false);
   protected zoom = signal(1);
   protected zoomPercent = computed(() => Math.round(this.zoom() * 100));
   protected zoomMin = PG_ZOOM_MIN;
@@ -178,6 +179,20 @@ export class PgComponent {
   protected positionRows = computed(() => {
     const chart = this.chart();
     return chart ? buildPositionRows(chart, this.showJaimini() ? charaKarakas(chart) : {}) : [];
+  });
+
+  // Light: the zodiac arc from the Sun to the Moon, taken the short way (under 180°) round, as in
+  // bhachakram-lite's Show light. Shaded on the D1 boards only, as varga signs don't follow these degrees.
+  protected lightArc = computed<LongitudeArc | null>(() => {
+    const chart = this.chart();
+    if (!this.showLight() || !chart) {
+      return null;
+    }
+    const sun = findGraha(chart.grahas, 'Sun').longitude;
+    const moon = findGraha(chart.grahas, 'Moon').longitude;
+    return (((moon - sun) % 360) + 360) % 360 < 180
+      ? { from: sun, to: moon }
+      : { from: moon, to: sun };
   });
 
   // Hora Lagna longitude, from the birth moment and the sunrise of its Vedic day.

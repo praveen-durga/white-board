@@ -1,8 +1,4 @@
-<svg
-  class="chart"
-  [attr.viewBox]="viewBox()"
-  xmlns="http://www.w3.org/2000/svg"
->
+<svg class="chart" [attr.viewBox]="viewBox()" xmlns="http://www.w3.org/2000/svg">
   @if (hasOuterChart()) {
     <rect
       class="outer-border"
@@ -13,7 +9,13 @@
       rx="8"
     />
     @for (line of marginLines(); track $index) {
-      <line class="margin-line" [attr.x1]="line[0]" [attr.y1]="line[1]" [attr.x2]="line[2]" [attr.y2]="line[3]" />
+      <line
+        class="margin-line"
+        [attr.x1]="line[0]"
+        [attr.y1]="line[1]"
+        [attr.x2]="line[2]"
+        [attr.y2]="line[3]"
+      />
     }
   }
 
@@ -34,8 +36,14 @@
     <polygon class="grid-line diamond" points="200,0 400,200 200,400 0,200" />
   }
 
+  @for (slice of arcSlices(); track $index) {
+    <polygon class="arc-highlight" [attr.points]="slice" />
+  }
+
   @for (region of regions(); track $index) {
-    <text class="rasi-number" [attr.x]="region.rasiLabelX" [attr.y]="region.rasiLabelY">{{ region.rasi }}</text>
+    <text class="rasi-number" [attr.x]="region.rasiLabelX" [attr.y]="region.rasiLabelY">
+      {{ region.rasi }}
+    </text>
 
     @for (label of region.grahaLabels; track $index) {
       <!-- prettier-ignore -->
@@ -43,7 +51,12 @@
     }
 
     @for (line of region.outerLines; track $index) {
-      <text class="outer-graha-label" [attr.x]="line.x" [attr.y]="line.y" [style.--label-fit]="region.outerFit">
+      <text
+        class="outer-graha-label"
+        [attr.x]="line.x"
+        [attr.y]="line.y"
+        [style.--label-fit]="region.outerFit"
+      >
         {{ line.text }}
       </text>
     }
