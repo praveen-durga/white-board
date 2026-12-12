@@ -112,6 +112,19 @@
         <span class="tool-label">Light</span>
       </label>
 
+      <label class="field" title="Aspects">
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="icons.aspects" />
+        </svg>
+        <span class="tool-label">Aspects</span>
+        <select [ngModel]="aspectMode()" (ngModelChange)="onAspectModeChange($event)">
+          @for (option of aspectOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+          <option value="none">No aspects</option>
+        </select>
+      </label>
+
       <label class="field mobile-last" title="Lagna">
         <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
           <path [attr.d]="icons.lagna" />
@@ -386,6 +399,8 @@
           (shapeSelected)="selectedShapeId.set($event)"
           (shapeChanged)="onShapeChanged($event)"
           (chartAspectChange)="state.chartAspect.set($event)"
+          [aspectMode]="aspectMode()"
+          (aspectModeChange)="onAspectModeChange($event)"
         />
       </div>
     </ng-template>

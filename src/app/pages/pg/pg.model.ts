@@ -26,7 +26,12 @@ export type PgPositionRow = {
 };
 
 // lagnaRasi null = use the chart's current Lagna (or no sign numbers when there is no chart).
-export type PgAspectKind = 'trines' | 'seventh' | 'mars' | 'saturn' | 'rasi';
+// Parashari: each planet's own aspects (7th for all; Mars 4, 8; Saturn 3, 10; Jupiter, Rahu, Ketu 5, 9).
+// Rasi: Jaimini sign aspects. Nadi: 5th, 7th and 9th.
+export type PgAspectKind = 'parashari' | 'rasi' | 'nadi';
+
+// The aspect system the chart section draws, or none.
+export type PgAspectMode = PgAspectKind | 'none';
 
 // Aspects drawn from one sign of the chart section's boards.
 export type PgChartAspect = { kind: PgAspectKind; rasi: number };
@@ -139,6 +144,8 @@ export type RenderedIncomingAspect = RenderedAspect & { key: string; text: strin
 
 export type RenderedAspect = {
   aspect: number;
+  // Index of the aspected cell (the zodiac sign on the chart section's boards).
+  rasi: number;
   path: string;
   arrowHead: string | null;
   label: ChartPoint;

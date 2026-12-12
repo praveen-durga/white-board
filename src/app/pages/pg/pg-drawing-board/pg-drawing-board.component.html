@@ -34,7 +34,7 @@
             <path class="aspect-line" [attr.d]="aspect.arrowHead" />
           }
           <text class="aspect-label" [attr.x]="aspect.label.x" [attr.y]="aspect.label.y">
-            {{ aspect.aspect }}
+            {{ arrowLabel(aspect) }}
           </text>
         </g>
       }
@@ -68,7 +68,7 @@
           <path class="aspect-line" [attr.d]="aspect.arrowHead" />
         }
         <text class="aspect-label" [attr.x]="aspect.label.x" [attr.y]="aspect.label.y">
-          {{ aspect.aspect }}
+          {{ arrowLabel(aspect) }}
         </text>
       </g>
     }

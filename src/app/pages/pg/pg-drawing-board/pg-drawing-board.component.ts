@@ -17,6 +17,7 @@ import {
   ChartPoint,
   InkPoint,
   PgAspectKind,
+  PgAspectMode,
   PgBoardGroup,
   PgChartAspect,
   PgChartStyle,
@@ -78,6 +79,8 @@ export class PgDrawingBoardComponent {
   inkToShape = input(true);
   writeLanguage = input('en');
   chartAspect = input<PgChartAspect | null>(null);
+  // Aspect system for hovers and the right-clicked sign's aspects.
+  aspectMode = input<PgAspectMode>('parashari');
   selectedShapeId = input<number | null>(null);
 
   shapeAdded = output<PgDraft>();
@@ -85,6 +88,7 @@ export class PgDrawingBoardComponent {
   grahaHovered = output<Graha | null>();
   rasiHovered = output<number | null>();
   chartAspectChange = output<PgChartAspect | null>();
+  aspectModeChange = output<PgAspectMode>();
   shapeSelected = output<number | null>();
   shapeChanged = output<PgShape>();
 
@@ -134,25 +138,47 @@ export class PgDrawingBoardComponent {
 
   protected renderedAspects = computed<RenderedAspect[]>(() => {
     const graha = this.hoveredGraha();
-    return graha ? renderAspects(this.cells(), buildAspectView(this.chart(), graha)) : [];
+    const mode = this.aspectMode();
+    return graha && mode !== 'none'
+      ? renderAspects(this.cells(), buildAspectView(this.chart(), graha, mode))
+      : [];
   });
 
   // Hovering a sign: arrows from every planet aspecting it.
   protected incomingView = computed(() => {
     const rasi = this.hoveredRasi();
-    if (rasi === null) {
+    const mode = this.aspectMode();
+    if (rasi === null || mode === 'none') {
       return null;
     }
+    // Rasi aspects: the signs the hovered sign activates, each arrow labelled with that sign's number.
+    if (mode === 'rasi') {
+      const { source, lines } = renderChartAspects(this.cells(), rasi, aspectCounts(mode, rasi));
+      return {
+        source,
+        lines: lines.map((line) => ({
+          ...line,
+          key: String(line.rasi),
+          text: String(line.rasi + 1),
+        })),
+      };
+    }
     const placements = this.chart().grahas.map(({ graha, rasi: at }) => ({ graha, at }));
-    return renderIncomingAspects(this.cells(), rasi, incomingAspects(placements, rasi));
+    return renderIncomingAspects(this.cells(), rasi, incomingAspects(placements, rasi, mode));
   });
 
   // Cells are indexed by rasi, so counting forward through them walks the zodiac from the clicked sign.
+  // Drawn in the current aspect system; Parashari uses the planets in that sign.
   protected chartAspectView = computed(() => {
     const aspect = this.chartAspect();
-    return aspect
-      ? renderChartAspects(this.cells(), aspect.rasi, aspectCounts(aspect.kind, aspect.rasi))
-      : null;
+    const mode = this.aspectMode();
+    if (!aspect || mode === 'none') {
+      return null;
+    }
+    const grahas = this.chart()
+      .grahas.filter(({ rasi }) => rasi === aspect.rasi)
+      .map(({ graha }) => graha);
+    return renderChartAspects(this.cells(), aspect.rasi, aspectCounts(mode, aspect.rasi, grahas));
   });
 
   protected menuHeading = computed(() => {
@@ -161,8 +187,8 @@ export class PgDrawingBoardComponent {
   });
 
   protected menuAspectKind = computed(() => {
-    const aspect = this.chartAspect();
-    return aspect && aspect.rasi === this.contextMenu()?.rasi ? aspect.kind : null;
+    const mode = this.aspectMode();
+    return mode === 'none' ? null : mode;
   });
 
   protected sourceCell = computed(() => {
@@ -193,6 +219,11 @@ export class PgDrawingBoardComponent {
 
   protected isEraser = computed(() => this.tool() === 'eraser');
 
+  // Arrow label: the aspected sign's number under rasi aspects, otherwise the aspect count.
+  protected arrowLabel(line: RenderedAspect): number {
+    return this.aspectMode() === 'rasi' ? line.rasi + 1 : line.aspect;
+  }
+
   snapshot(): string {
     return snapshotLayers(
       Array.from(this.wrap().nativeElement.querySelectorAll('svg')),
@@ -214,6 +245,7 @@ export class PgDrawingBoardComponent {
     const menu = this.contextMenu();
     this.contextMenu.set(null);
     if (menu) {
+      this.aspectModeChange.emit(kind ?? 'none');
       this.chartAspectChange.emit(kind ? { kind, rasi: menu.rasi } : null);
     }
   }
@@ -350,7 +382,7 @@ export class PgDrawingBoardComponent {
     }
     // Off a planet, the sign under the pointer shows the aspects coming into it (only when planets are shown).
     const rasi =
-      graha || !this.chart().grahas.length
+      graha || (!this.chart().grahas.length && this.aspectMode() !== 'rasi')
         ? null
         : toSignPoint(this.cells(), this.toChartPoint(event)).rasi;
     if (rasi !== this.hoveredRasi()) {

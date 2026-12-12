@@ -12,7 +12,13 @@
     {{ option.label }}
   </button>
 }
-@if (activeKind()) {
-  <button type="button" role="menuitem" (click)="picked.emit(null)">Clear aspects</button>
-}
+<button
+  type="button"
+  role="menuitemradio"
+  [attr.aria-checked]="activeKind() === null"
+  [class.active]="activeKind() === null"
+  (click)="picked.emit(null)"
+>
+  No aspects
+</button>
 <ng-content />

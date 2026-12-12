@@ -45,9 +45,12 @@ import {
   PG_ZOOM_STEP,
   PG_BHAVA_CHALIT_OPTIONS,
   PG_CHALIT_EQUAL,
+  PG_ASPECT_OPTIONS,
+  PG_DEFAULT_ASPECT_MODE,
 } from './pg.data';
 import {
   PgBoardGroup,
+  PgAspectMode,
   PgChartAspect,
   PgDraft,
   PgGroupShapes,
@@ -64,7 +67,12 @@ import {
   karakamshaRasi,
 } from './utils/pg-jaimini.util';
 import { buildPositionRows } from './utils/pg-positions.util';
-import { buildAspectView, buildDefaultPgDetails, incomingAspects } from './utils/pg.util';
+import {
+  aspectCounts,
+  buildAspectView,
+  buildDefaultPgDetails,
+  incomingAspects,
+} from './utils/pg.util';
 
 @Component({
   selector: 'app-pg',
@@ -104,6 +112,8 @@ export class PgComponent {
   protected showTransit = signal(false);
   protected showJaimini = signal(false);
   protected showLight = signal(false);
+  protected aspectMode = signal<PgAspectMode>(PG_DEFAULT_ASPECT_MODE);
+  protected aspectOptions = PG_ASPECT_OPTIONS;
   protected zoom = signal(1);
   protected zoomPercent = computed(() => Math.round(this.zoom() * 100));
   protected zoomMin = PG_ZOOM_MIN;
@@ -258,10 +268,23 @@ export class PgComponent {
 
   private groupSummary(group: PgBoardGroup, chart: D1Chart | null, shown: D1Chart | null): string {
     const { hoveredGraha, hoveredRasi } = this.groups[group];
+    const mode = this.aspectMode();
+    if (mode === 'none') {
+      return '';
+    }
     const rasi = hoveredRasi();
+    if (rasi !== null && shown && mode === 'rasi') {
+      const targets = aspectCounts(mode, rasi).map((count) => {
+        const target = (rasi + count - 1) % 12;
+        const grahas = shown.grahas.filter((position) => position.rasi === target);
+        const names = grahas.map(({ graha }) => graha).join(', ');
+        return `${RASI_NAMES[target]} (${target + 1})${names ? ` – ${names}` : ''}`;
+      });
+      return `${RASI_NAMES[rasi]} (${rasi + 1}) activates ${targets.join('; ')}.`;
+    }
     if (rasi !== null && shown) {
       const placements = shown.grahas.map(({ graha, rasi: at }) => ({ graha, at }));
-      const names = incomingAspects(placements, rasi).map(
+      const names = incomingAspects(placements, rasi, mode).map(
         ({ graha, from, aspect }) =>
           `${graha} from ${RASI_NAMES[from]} (${HOUSE_ORDINALS[aspect - 1]})`,
       );
@@ -273,7 +296,7 @@ export class PgComponent {
     if (!chart || !graha) {
       return '';
     }
-    const view = buildAspectView(chart, graha);
+    const view = buildAspectView(chart, graha, mode);
     const targets = view.aspects.map(
       ({ rasi, aspect, grahas }) =>
         `${RASI_NAMES[rasi]} (${HOUSE_ORDINALS[aspect - 1]})${grahas.length ? ` – ${grahas.join(', ')}` : ''}`,
@@ -317,6 +340,16 @@ export class PgComponent {
       const next = Math.round((zoom + direction * PG_ZOOM_STEP) * 100) / 100;
       return Math.min(PG_ZOOM_MAX, Math.max(PG_ZOOM_MIN, next));
     });
+  }
+
+  // Switching to No aspects also drops the right-click aspects pinned on the boards.
+  protected onAspectModeChange(mode: PgAspectMode): void {
+    this.aspectMode.set(mode);
+    if (mode === 'none') {
+      for (const { chartAspect } of Object.values(this.groups)) {
+        chartAspect.set(null);
+      }
+    }
   }
 
   protected onVargaChange(key: string): void {

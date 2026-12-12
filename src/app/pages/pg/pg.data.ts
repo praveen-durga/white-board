@@ -35,6 +35,7 @@ export const PG_ICONS = {
   addNorth: 'M4 4h16v16H4zM4 4l16 16M20 4L4 20M12 4l8 8 -8 8 -8 -8z',
   addSouth: 'M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16',
   addSudarshana: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18zM12 7a5 5 0 1 0 0 10a5 5 0 1 0 0 -10zM12 3v4M12 17v4M3 12h4M17 12h4',
+  aspects: 'M5 19L19 5M19 5h-6M19 5v6M5 5l5 5M5 5v4M5 5h4',
   language: 'M4 5h8M8 3v2M5 11c3 -1 5 -3 6 -6M6 7c1 2 3 4 5 4M13 21l4 -10 4 10M14.5 17h5',
 };
 
@@ -107,19 +108,14 @@ export const PG_ASPECTS: Record<Graha, number[]> = {
 };
 
 export const PG_ASPECT_OPTIONS: { value: PgAspectKind; label: string }[] = [
-  { value: 'trines', label: 'Show trines' },
-  { value: 'seventh', label: '7th aspect' },
-  { value: 'mars', label: 'Mars aspect' },
-  { value: 'saturn', label: 'Saturn aspect' },
-  { value: 'rasi', label: 'Rasi aspects' },
+  { value: 'parashari', label: 'Parashari aspects' },
+  { value: 'rasi', label: 'Rasi aspects (Jaimini)' },
+  { value: 'nadi', label: 'Nadi aspects (5, 7, 9)' },
 ];
 
-export const PG_ASPECT_COUNTS: Record<Exclude<PgAspectKind, 'rasi'>, number[]> = {
-  trines: [5, 9],
-  seventh: [7],
-  mars: [4, 7, 8],
-  saturn: [3, 7, 10],
-};
+export const PG_DEFAULT_ASPECT_MODE = 'parashari';
+
+export const NADI_ASPECT_COUNTS = [5, 7, 9];
 
 // Indexed by sign % 3. Movable signs aspect the fixed signs except the next one; fixed signs aspect the movable
 // signs except the previous one; dual signs aspect the other dual signs.

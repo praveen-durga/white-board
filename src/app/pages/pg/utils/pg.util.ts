@@ -7,7 +7,7 @@ import {
   ASPECT_ARROW_GAP,
   ASPECT_LABEL_AT,
   DOTTED_TOOLS,
-  PG_ASPECT_COUNTS,
+  NADI_ASPECT_COUNTS,
   PG_ASPECTS,
   PG_DEFAULT_CITY,
   PULL_IN_STEPS,
@@ -166,12 +166,16 @@ export function renderShape(cells: PgCell[], shape: PgShape): RenderedShape {
   };
 }
 
-export function buildAspectView(chart: D1Chart, graha: Graha): PgAspectView {
+export function buildAspectView(
+  chart: D1Chart,
+  graha: Graha,
+  kind: PgAspectKind = 'parashari',
+): PgAspectView {
   const fromRasi = chart.grahas.find((position) => position.graha === graha)!.rasi;
   return {
     graha,
     fromRasi,
-    aspects: PG_ASPECTS[graha].map((aspect) => {
+    aspects: aspectCounts(kind, fromRasi, [graha]).map((aspect) => {
       const rasi = (fromRasi + aspect - 1) % 12;
       return {
         rasi,
@@ -184,9 +188,17 @@ export function buildAspectView(chart: D1Chart, graha: Graha): PgAspectView {
   };
 }
 
-// sign = the zodiac sign aspecting (only rasi aspects depend on it); counts are inclusive, 7 = the 7th from it.
-export function aspectCounts(kind: PgAspectKind, sign: number): number[] {
-  return kind === 'rasi' ? RASI_ASPECT_COUNTS[sign % 3] : PG_ASPECT_COUNTS[kind];
+// Counts (inclusive, 7 = the 7th) aspected from a sign. sign = the zodiac sign aspecting (rasi aspects depend on
+// it); grahas = the planets aspecting from it (Parashari depends on them; with none, the 7th that all planets cast).
+export function aspectCounts(kind: PgAspectKind, sign: number, grahas: Graha[] = []): number[] {
+  if (kind === 'rasi') {
+    return RASI_ASPECT_COUNTS[sign % 3];
+  }
+  if (kind === 'nadi') {
+    return NADI_ASPECT_COUNTS;
+  }
+  const counts = grahas.length ? grahas.flatMap((graha) => PG_ASPECTS[graha]) : [7];
+  return [...new Set(counts)].sort((a, b) => a - b);
 }
 
 const cellPoints = (cell: PgCell) => cell.polygon.map((point) => `${point.x},${point.y}`).join(' ');
@@ -218,6 +230,7 @@ export function renderAspects(
     };
     return {
       aspect,
+      rasi,
       path: `M${format(from)} L${format(end)}`,
       arrowHead: arrowHead([from, end]),
       label: {
@@ -229,21 +242,25 @@ export function renderAspects(
   });
 }
 
-// Planets (each at a cell index) whose Parashari aspect lands on the target cell.
+// Planets (each at a cell index) whose aspect lands on the target cell. Rasi aspects need the cell index to be
+// the zodiac sign.
 export function incomingAspects(
   placements: { graha: Graha; at: number }[],
   target: number,
+  kind: PgAspectKind = 'parashari',
 ): PgIncomingAspect[] {
   return placements
     .map(({ graha, at }) => ({ graha, from: at, aspect: ((target - at + 12) % 12) + 1 }))
-    .filter(({ graha, aspect }) => PG_ASPECTS[graha].includes(aspect));
+    .filter(({ graha, from, aspect }) => aspectCounts(kind, from, [graha]).includes(aspect));
 }
 
-// One arrow per aspecting cell into the target, labelled with the planets there and the aspect count (e.g. "Ma Ju 8"); cells must be in zodiac/house order.
+// One arrow per aspecting cell into the target, labelled with the planets there and the aspect count (e.g. "Ma Ju 8"),
+// or with bySign the aspecting cell's sign number instead of the count; cells must be in zodiac/house order.
 export function renderIncomingAspects(
   cells: PgCell[],
   target: number,
   incoming: PgIncomingAspect[],
+  bySign = false,
 ): { source: string; lines: RenderedIncomingAspect[] } {
   const froms = [...new Set(incoming.map(({ from }) => from))];
   return {
@@ -258,7 +275,7 @@ export function renderIncomingAspects(
         ...line,
         key: String(from),
         cell: cellPoints(cells[from]),
-        text: `${grahas.map(({ graha }) => GRAHA_ABBREVIATIONS[graha]).join(' ')} ${grahas[0].aspect}`,
+        text: `${grahas.map(({ graha }) => GRAHA_ABBREVIATIONS[graha]).join(' ')} ${bySign ? from + 1 : grahas[0].aspect}`,
       };
     }),
   };

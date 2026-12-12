@@ -149,7 +149,13 @@ function renderWbChartAspects(item: WbItem): WbRenderedItem['chartAspects'] {
   if (aspect.kind === 'rasi' && (lagna === null || item.chart.style === 'sudarshana')) {
     return null;
   }
-  const counts = aspectCounts(aspect.kind, ((lagna ?? 0) + aspect.house) % 12);
+  // Parashari uses the planets in the house where they are known (Sudarshana hotspots, any ring); otherwise the 7th.
+  const grahas = (item.chart.hotspots ?? [])
+    .filter(({ house }) => house === aspect.house)
+    .map(({ graha }) => graha);
+  const counts = aspectCounts(aspect.kind, ((lagna ?? 0) + aspect.house) % 12, [
+    ...new Set(grahas),
+  ]);
   return {
     ...renderChartAspects(houseCells(item.chart.style), aspect.house, counts),
     transform: chartTransform(item.box),
