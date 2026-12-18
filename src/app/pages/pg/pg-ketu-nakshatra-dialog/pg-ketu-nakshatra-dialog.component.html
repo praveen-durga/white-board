@@ -1,0 +1,140 @@
+<dialog
+  #dialog
+  class="kn-dialog"
+  [attr.data-nakshatra]="nakshatra()"
+  aria-labelledby="kn-title"
+  (close)="closed.emit()"
+>
+  <header>
+    <div>
+      <h2 id="kn-title">{{ graha() }} in {{ nakshatra() }} · Pada {{ pada() }}</h2>
+      <p class="sub">
+        {{ rasi() }} · Ketu nakshatra · Navamsa {{ navamsa().rasi }} (lord {{ navamsa().lord }}) ·
+        {{ navamsa().theme }}
+      </p>
+    </div>
+    <button type="button" class="close" aria-label="Close" (click)="dialog.close()">✕</button>
+  </header>
+
+  <div class="body">
+    @if (padaHighlights().length) {
+      <section class="pada-card">
+        <h3>Pada {{ pada() }} predictions</h3>
+        @for (item of padaHighlights(); track item.title) {
+          <h4>{{ item.title }}</h4>
+          <ul>
+            @for (line of item.lines; track $index) {
+              <li>{{ line }}</li>
+            }
+          </ul>
+        }
+      </section>
+    }
+
+    @for (block of visibleBlocks(); track block.title) {
+      <section class="block">
+        <h3>{{ block.title }}</h3>
+        @if (block.note) {
+          <p class="note">{{ block.note }}</p>
+        }
+
+        @switch (block.kind) {
+          @case ('compare') {
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ block.head }}</th>
+                  <th [class]="'nk-' + nakshatra()">{{ nakshatra() }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of block.rows; track $index) {
+                  <tr>
+                    <th scope="row">{{ row[0] }}</th>
+                    <td>{{ row[column() + 1] }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+
+          @case ('lists') {
+            <ul class="list">
+              @for (item of block.lists[nakshatra()]; track $index) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          }
+
+          @case ('fields') {
+            <table>
+              <thead>
+                <tr>
+                  <th [class]="'nk-' + block.nakshatra">{{ block.head[0] }}</th>
+                  <th>{{ block.head[1] }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of block.rows; track $index) {
+                  <tr>
+                    <th scope="row">{{ row[0] }}</th>
+                    <td>{{ row[1] }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+
+          @case ('padas') {
+            <table>
+              <thead>
+                <tr>
+                  <th>Pada</th>
+                  <th>Navamsa</th>
+                  <th [class]="'nk-' + nakshatra()">{{ nakshatra() }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (navamsa of navamsas; track $index; let i = $index) {
+                  <tr [class.current-pada]="i + 1 === pada()">
+                    <th scope="row">{{ i + 1 }}</th>
+                    <td>{{ navamsa.rasi }}</td>
+                    <td>
+                      <ul>
+                        @for (line of block.padas[nakshatra()][i]; track $index) {
+                          <li>{{ line }}</li>
+                        }
+                      </ul>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+
+          @case ('table') {
+            <table>
+              <thead>
+                <tr>
+                  @for (cell of block.head; track $index) {
+                    <th>{{ cell }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of block.rows; track $index) {
+                  <tr [class.current-pada]="row[0] === nakshatra() + ' Pada ' + pada()">
+                    <th scope="row">{{ row[0] }}</th>
+                    @for (cell of row.slice(1); track $index) {
+                      <td>{{ cell }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        }
+      </section>
+    }
+  </div>
+</dialog>

@@ -13,6 +13,8 @@ export type PgPanchangRow = { label: string; value: string; detail: string };
 // One row of the planet positions table (Lagna first, then the grahas).
 export type PgPositionRow = {
   body: string;
+  // The planet the row is about (null for the Lagna row).
+  graha: Graha | null;
   rasi: string;
   degree: string;
   nakshatra: string;

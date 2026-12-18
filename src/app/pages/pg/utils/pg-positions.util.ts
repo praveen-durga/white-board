@@ -85,7 +85,7 @@ export function buildPositionRows(
 ): PgPositionRow[] {
   const ascendant = chart.ascendantLongitude ?? chart.ascendantRasi * 30;
   return [
-    { ...base('As', ascendant), flags: '', karaka: '', jagradadi: '', baladi: '', speed: '', gati: '' },
+    { ...base('As', ascendant), graha: null, flags: '', karaka: '', jagradadi: '', baladi: '', speed: '', gati: '' },
     ...GRAHA_ORDER.flatMap((graha) => {
       const position = chart.grahas.find((item) => item.graha === graha);
       if (!position) {
@@ -94,6 +94,7 @@ export function buildPositionRows(
       const { longitude, speed, isRetrograde, isCombust } = position;
       return {
         ...base(GRAHA_ABBREVIATIONS[graha], longitude),
+        graha,
         // Nodes included: the true node turns direct at times, so its R is worth showing too.
         flags: `${isRetrograde ? 'R' : ''}${isCombust ? 'C' : ''}`,
         karaka: karakas[graha] ?? '',

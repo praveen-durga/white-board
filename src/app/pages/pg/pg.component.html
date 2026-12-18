@@ -332,7 +332,40 @@
                 }
                 <td>{{ row.rasi }}</td>
                 <td class="num">{{ row.degree }}</td>
-                <td>{{ row.nakshatra }}</td>
+                <td>
+                  @if (row.graha && isKetuNakshatra(row.nakshatra)) {
+                    <a
+                      href="#"
+                      class="inline-flex items-center gap-1 underline"
+                      style="color: var(--color-primary)"
+                      [title]="
+                        row.graha + ' in ' + row.nakshatra + ' (Ketu nakshatra): view predictions'
+                      "
+                      (click)="openKetuNakshatraNotes($event, row)"
+                    >
+                      {{ row.nakshatra }}
+                      <svg class="w-3 h-3 shrink-0" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle
+                          cx="8"
+                          cy="8"
+                          r="7"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                        />
+                        <circle cx="8" cy="4.75" r="1" fill="currentColor" />
+                        <path
+                          d="M8 7v5"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </a>
+                  } @else {
+                    {{ row.nakshatra }}
+                  }
+                </td>
                 <td class="num">{{ row.pada }}</td>
                 <td>
                   @if (row.jagradadi) {
@@ -348,7 +381,18 @@
             }
           </tbody>
         </table>
-        <p class="legend">R = retrograde, C = combust. Speed is degrees per day.</p>
+        <p class="legend">
+          R = retrograde, C = combust. Speed is degrees per day. A linked nakshatra is a Ketu
+          nakshatra: click it for predictions.
+        </p>
+        @if (ketuNakshatraNotes(); as notes) {
+          <app-pg-ketu-nakshatra-dialog
+            [graha]="notes.graha"
+            [nakshatra]="notes.nakshatra"
+            [pada]="notes.pada"
+            (closed)="ketuNakshatraNotes.set(null)"
+          />
+        }
 
         <h2 class="panchang-title">Panchang</h2>
         <dl class="panchang">
