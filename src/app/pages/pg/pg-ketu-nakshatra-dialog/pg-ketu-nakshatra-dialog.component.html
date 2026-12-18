@@ -95,19 +95,17 @@
                 </tr>
               </thead>
               <tbody>
-                @for (navamsa of navamsas; track $index; let i = $index) {
-                  <tr [class.current-pada]="i + 1 === pada()">
-                    <th scope="row">{{ i + 1 }}</th>
-                    <td>{{ navamsa.rasi }}</td>
-                    <td>
-                      <ul>
-                        @for (line of block.padas[nakshatra()][i]; track $index) {
-                          <li>{{ line }}</li>
-                        }
-                      </ul>
-                    </td>
-                  </tr>
-                }
+                <tr class="current-pada">
+                  <th scope="row">{{ pada() }}</th>
+                  <td>{{ navamsa().rasi }}</td>
+                  <td>
+                    <ul>
+                      @for (line of block.padas[nakshatra()][pada() - 1]; track $index) {
+                        <li>{{ line }}</li>
+                      }
+                    </ul>
+                  </td>
+                </tr>
               </tbody>
             </table>
           }
@@ -123,7 +121,7 @@
               </thead>
               <tbody>
                 @for (row of block.rows; track $index) {
-                  <tr [class.current-pada]="row[0] === nakshatra() + ' Pada ' + pada()">
+                  <tr>
                     <th scope="row">{{ row[0] }}</th>
                     @for (cell of row.slice(1); track $index) {
                       <td>{{ cell }}</td>

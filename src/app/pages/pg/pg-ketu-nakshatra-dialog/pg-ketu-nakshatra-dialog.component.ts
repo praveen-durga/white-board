@@ -21,6 +21,9 @@ import {
 // Predictions for a planet in a Ketu nakshatra (Ashwini, Magha, Moola), opened from the planet positions table
 // as a panel on the right, over the positions table.
 // Shows only the planet's own nakshatra column of each table.
+// A table row label naming one nakshatra pada, such as "Ashwini Pada 1".
+const PADA_ROW = /^(Ashwini|Magha|Moola) Pada [1-4]$/;
+
 @Component({
   selector: 'app-pg-ketu-nakshatra-dialog',
   templateUrl: './pg-ketu-nakshatra-dialog.component.html',
@@ -36,8 +39,6 @@ export class PgKetuNakshatraDialogComponent {
   closed = output<void>();
 
   protected dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
-
-  protected navamsas = KETU_PADA_NAVAMSA;
 
   protected rasi = computed(() => KETU_NAKSHATRA_RASI[this.nakshatra()]);
   protected column = computed(() => KETU_NAKSHATRAS.indexOf(this.nakshatra()));
@@ -55,11 +56,21 @@ export class PgKetuNakshatraDialogComponent {
   );
 
   // Blocks about one nakshatra only are shown for that nakshatra alone.
-  protected visibleBlocks = computed(() =>
-    this.blocks().filter(
-      (block) => block.kind !== 'fields' || block.nakshatra === this.nakshatra(),
-    ),
-  );
+  // Tables with one row per nakshatra pada (e.g. "Magha Pada 1") keep only this planet's pada, and are dropped
+  // when it has none.
+  protected visibleBlocks = computed(() => {
+    const ownPada = `${this.nakshatra()} Pada ${this.pada()}`;
+    return this.blocks().flatMap((block): KnBlock[] => {
+      if (block.kind === 'fields') {
+        return block.nakshatra === this.nakshatra() ? [block] : [];
+      }
+      if (block.kind === 'table' && block.rows.some((row) => PADA_ROW.test(row[0]))) {
+        const rows = block.rows.filter((row) => row[0] === ownPada);
+        return rows.length ? [{ ...block, rows }] : [];
+      }
+      return [block];
+    });
+  });
 
   // Opened without a backdrop, as a panel over the planet positions, so the charts stay visible and usable.
   constructor() {
