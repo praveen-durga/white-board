@@ -145,7 +145,7 @@ function renderWbChartAspects(item: WbItem): WbRenderedItem['chartAspects'] {
     return null;
   }
   const lagna = item.chart.resolvedLagna ?? null;
-  // A Sudarshana house holds three different signs, so sign-based (rasi) aspects don't apply.
+  // A Sudarshana house holds   signs, so sign-based (rasi) aspects don't apply.
   if (aspect.kind === 'rasi' && (lagna === null || item.chart.style === 'sudarshana')) {
     return null;
   }

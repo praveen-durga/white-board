@@ -516,7 +516,7 @@ const MERCURY: KnBlock[] = [
     'Main Challenge|Impatience|Intellectual ego|Excessive questioning',
     'Higher Expression|Practical wisdom|Responsible intellectual leadership|Transformative knowledge',
   ]),
-  compare('Mercury and Communication: Three Different Expressions', 'Factor', [
+  compare('Mercury and Communication:   Expressions', 'Factor', [
     'Type of Intelligence|Quick and practical|Authoritative and structured|Investigative and philosophical',
     'Learning Speed|Rapid|Systematic|Deep and methodical',
     'Preferred Subject|Applied knowledge|Established knowledge|Fundamental principles',
@@ -815,7 +815,7 @@ const VENUS: KnBlock[] = [
       'Independent Business|Creative or philosophy-led enterprises',
     ],
   ),
-  compare('Venus and Love: Three Different Expressions', 'Relationship Factor', [
+  compare('Venus and Love:   Expressions', 'Relationship Factor', [
     'Nature of Attraction|Quick and spontaneous|Strong and dignified|Deep and meaningful',
     'Romantic Motivation|Excitement|Recognition|Emotional and philosophical connection',
     'Preferred Partner|Independent and active|Confident and respected|Thoughtful and independent',
@@ -1056,7 +1056,7 @@ const SATURN: KnBlock[] = [
     'Major Life Lesson|Patience|Humility|Acceptance',
     'Higher Expression|Disciplined pioneer|Responsible leader|Wise reformer',
   ]),
-  compare('Saturn and Discipline: Three Different Expressions', 'Factor', [
+  compare('Saturn and Discipline:   Expressions', 'Factor', [
     'Nature of Discipline|Action-oriented|Authority-oriented|Transformation-oriented',
     'Primary Challenge|Impatience|Pride|Resistance to change',
     'Motivation|Achievement|Responsibility|Long-term improvement',
@@ -1260,7 +1260,7 @@ const JUPITER: KnBlock[] = [
       'Social Entrepreneur|Application of wisdom to social development',
     ],
   ),
-  compare('Jupiter and Wisdom: Three Different Expressions', 'Factor', [
+  compare('Jupiter and Wisdom:   Expressions', 'Factor', [
     'Nature of Wisdom|Practical|Authoritative|Philosophical',
     'Intellectual Motivation|New understanding|Preservation|Discovery',
     'Learning Method|Exploration|Formal instruction|Independent research',
@@ -1271,7 +1271,7 @@ const JUPITER: KnBlock[] = [
     'Main Weakness|Impatience|Pride|Excessive questioning',
     'Higher Development|Wisdom in action|Responsible guidance|Transformative understanding',
   ]),
-  compare('Jupiter and Gurus: Three Different Relationships', 'Factor', [
+  compare('Jupiter and Gurus:   Relationships', 'Factor', [
     'Guru Archetype|Inspirational Teacher|Traditional Authority|Philosophical Guide',
     'Nature of Guidance|Encourages beginnings|Preserves wisdom|Encourages inquiry',
     "Student's Motivation|Learn and apply|Learn and achieve|Learn and discover",
