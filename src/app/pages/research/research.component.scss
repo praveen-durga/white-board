@@ -1,0 +1,24 @@
+@reference 'tailwindcss';
+
+:host {
+  .research-title {
+    @apply mt-5;
+  }
+
+  // Matches the filled pills the symbols get on the charts.
+  .badge {
+    @apply inline-block px-1.5 rounded-full font-semibold whitespace-nowrap;
+    color: #fff;
+    font-size: var(--font-size-xs, 0.75rem);
+    line-height: 1.4;
+  }
+
+  .symbol-legend {
+    @apply flex flex-wrap gap-x-4 gap-y-1 mt-3;
+    font-size: var(--font-size-sm);
+  }
+
+  .body-section {
+    @apply mt-8;
+  }
+}

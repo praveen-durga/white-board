@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { BirthDetailsFormComponent } from '../../features/birth-chart';
 import { BirthDetails } from '../../shared/models';
 import { D1Chart, EphemerisService, Graha, GrahaPosition, VedicDay } from '../../shared/services';
@@ -82,6 +83,7 @@ import {
   imports: [
     NgTemplateOutlet,
     FormsModule,
+    RouterLink,
     BirthDetailsFormComponent,
     ButtonComponent,
     PgDrawingBoardComponent,

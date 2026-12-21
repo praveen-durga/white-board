@@ -46,8 +46,19 @@
     </text>
 
     @for (label of region.grahaLabels; track $index) {
+      @if (label.badge; as badge) {
+        <rect
+          class="label-badge"
+          [attr.x]="badge.x"
+          [attr.y]="badge.y"
+          [attr.width]="badge.width"
+          [attr.height]="badge.height"
+          [attr.rx]="badge.height / 2"
+          [style.fill]="badge.fill"
+        />
+      }
       <!-- prettier-ignore -->
-      <text class="graha-label" [class.overlay]="label.isOverlay" [attr.data-graha]="label.graha ?? null" [attr.x]="label.x" [attr.y]="label.y" [style.--label-fit]="region.labelFit">{{ label.baseText }}@if (label.isCombust) {<tspan class="combust-marker" dy="-0.4em">*</tspan>}<tspan [attr.dy]="label.isCombust ? '0.4em' : null">{{ label.degreeSuffix }}</tspan></text>
+      <text class="graha-label" [class.overlay]="label.isOverlay" [class.badged]="!!label.badge" [attr.data-graha]="label.graha ?? null" [attr.x]="label.x" [attr.y]="label.y" [style.--label-fit]="region.labelFit">{{ label.baseText }}@if (label.isCombust) {<tspan class="combust-marker" dy="-0.4em">*</tspan>}<tspan [attr.dy]="label.isCombust ? '0.4em' : null">{{ label.degreeSuffix }}</tspan></text>
     }
 
     @for (line of region.outerLines; track $index) {

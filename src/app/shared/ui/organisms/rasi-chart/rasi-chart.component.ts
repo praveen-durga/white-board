@@ -9,7 +9,12 @@ import {
   RASI_LABEL_POSITIONS_BY_STYLE,
   REGION_POLYGONS_BY_STYLE,
 } from './rasi-chart-coordinates';
-import { GrahaLabelPosition, LongitudeArc, RasiHouseRegion } from './rasi-chart.model';
+import {
+  ChartExtraLabel,
+  GrahaLabelPosition,
+  LongitudeArc,
+  RasiHouseRegion,
+} from './rasi-chart.model';
 import { arcPolygons, fitLabels, toCellPoints } from './rasi-chart.util';
 
 // Re-exported here (rather than from a barrel entry of its own) since
@@ -32,6 +37,12 @@ const LABEL_STEP = 15;
 const OUTER_FONT_SIZE = 10;
 const OUTER_STEP = 13;
 const OUTER_SIZE = 400 + OUTER_MARGIN * 2;
+// Badge pill around a label: character width and padding relative to the font size; the pill is centred this far
+// above the text baseline.
+const BADGE_CHAR_WIDTH = 0.62;
+const BADGE_PADDING = 0.7;
+const BADGE_HEIGHT = 1.3;
+const BADGE_RAISE = 0.35;
 
 type PendingLabel = {
   baseText: string;
@@ -39,6 +50,7 @@ type PendingLabel = {
   degreeSuffix: string;
   isOverlay?: boolean;
   graha?: Graha;
+  badgeFill?: string;
 };
 
 @Component({
@@ -56,7 +68,7 @@ export class RasiChartComponent {
   dagdhaRasis = input<number[]>([]);
   munthaRasi = input<number | null>(null);
   showDegrees = input<boolean>(true);
-  extraLabels = input<{ rasi: number; text: string }[]>([]);
+  extraLabels = input<ChartExtraLabel[]>([]);
   styleOverride = input<ChartStyle | null>(null);
   // Zodiac arc (from -> to, forward) to shade, e.g. Sun to Moon for the chart's light.
   arc = input<LongitudeArc | null>(null);
@@ -106,7 +118,12 @@ export class RasiChartComponent {
           .map((g) => ({ ...this.buildGrahaLabel(g, showDegrees), isOverlay: true })),
         ...extraLabels
           .filter((label) => label.rasi === rasi)
-          .map((label) => ({ baseText: label.text, isCombust: false, degreeSuffix: '' })),
+          .map((label) => ({
+            baseText: label.text,
+            isCombust: false,
+            degreeSuffix: '',
+            badgeFill: label.badge,
+          })),
       ];
 
       if (dagdhaRasis.includes(rasi)) {
@@ -137,11 +154,26 @@ export class RasiChartComponent {
         LABEL_FONT_SIZE,
         LABEL_STEP,
       );
-      const grahaLabels: GrahaLabelPosition[] = labels.map((label, i) => ({
-        ...label,
-        x: positions[i][0],
-        y: positions[i][1],
-      }));
+      const fontSize = LABEL_FONT_SIZE * labelFit;
+      const grahaLabels: GrahaLabelPosition[] = labels.map(({ badgeFill, ...label }, i) => {
+        const [x, y] = positions[i];
+        const width = (label.baseText.length * BADGE_CHAR_WIDTH + BADGE_PADDING) * fontSize;
+        const height = BADGE_HEIGHT * fontSize;
+        return {
+          ...label,
+          x,
+          y,
+          badge: badgeFill
+            ? {
+                x: x - width / 2,
+                y: y - BADGE_RAISE * fontSize - height / 2,
+                width,
+                height,
+                fill: badgeFill,
+              }
+            : undefined,
+        };
+      });
 
       // Each transiting planet in this house gets its own line, centred in
       // the house's section of the outer band and shrunk until they all fit.

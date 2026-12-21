@@ -1,0 +1,534 @@
+<header class="flex items-start justify-between gap-4">
+  <h1>Research</h1>
+  <a
+    class="inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-full font-bold no-underline"
+    style="color: var(--color-primary-content); background: var(--color-primary)"
+    routerLink="/"
+    title="Back to Whiteboard"
+    aria-label="Back to Whiteboard"
+    >W</a
+  >
+</header>
+
+<section class="query">
+  <app-birth-details-form
+    #pgForm
+    formId="pg-details"
+    [initialDetails]="formDetails()"
+    (submitted)="onShowChart()"
+  />
+</section>
+
+<div class="actions">
+  <app-button (click)="onShowChart()">Show Chart</app-button>
+</div>
+
+@if (displayChart(); as chart) {
+  <section class="chart-section">
+    <div class="palette" role="toolbar" aria-label="Drawing tools">
+      <div class="tools">
+        @for (item of tools; track item.value) {
+          <button
+            type="button"
+            [class.active]="tool() === item.value"
+            [title]="item.label"
+            (click)="tool.set(item.value)"
+          >
+            <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path [attr.d]="item.icon" />
+            </svg>
+            <span class="tool-label">{{ item.label }}</span>
+          </button>
+        }
+      </div>
+
+      <label class="field" title="Colour">
+        <span class="tool-label">Colour</span>
+        <input type="color" [ngModel]="color()" (ngModelChange)="color.set($event)" />
+      </label>
+
+      <label class="field" title="Width">
+        <span class="tool-label">Width</span>
+        <select [ngModel]="width()" (ngModelChange)="width.set(+$event)">
+          @for (option of widths; track option) {
+            <option [value]="option">{{ option }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="field toggle" title="Ink to shape">
+        <input type="checkbox" [ngModel]="inkToShape()" (ngModelChange)="inkToShape.set($event)" />
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="icons.inkToShape" />
+        </svg>
+        <span class="tool-label">Ink to shape</span>
+      </label>
+
+      @if (isWriteSupported) {
+        <label class="field mobile-last" title="Write in">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="icons.language" />
+          </svg>
+          <span class="tool-label">Write in</span>
+          <select [ngModel]="writeLanguage()" (ngModelChange)="writeLanguage.set($event)">
+            @for (option of languages; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+      }
+
+      <label class="field toggle" title="Show planets">
+        <input
+          type="checkbox"
+          [ngModel]="showPlanets()"
+          (ngModelChange)="onTogglePlanets($event)"
+        />
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="icons.planets" />
+        </svg>
+        <span class="tool-label">Show planets</span>
+      </label>
+
+      <label class="field toggle" title="Transit">
+        <input
+          type="checkbox"
+          [ngModel]="showTransit()"
+          (ngModelChange)="onToggleTransit($event)"
+        />
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="icons.transit" />
+        </svg>
+        <span class="tool-label">Transit</span>
+      </label>
+
+      <label class="field toggle" title="Jaimini">
+        <input
+          type="checkbox"
+          [ngModel]="showJaimini()"
+          (ngModelChange)="showJaimini.set($event)"
+        />
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="icons.jaimini" />
+        </svg>
+        <span class="tool-label">Jaimini</span>
+      </label>
+
+      <label class="field toggle" title="Light">
+        <input type="checkbox" [ngModel]="showLight()" (ngModelChange)="showLight.set($event)" />
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="icons.light" />
+        </svg>
+        <span class="tool-label">Light</span>
+      </label>
+
+      @for (group of researchGroups; track group.key) {
+        <label class="field toggle" [title]="group.label">
+          <input
+            type="checkbox"
+            [ngModel]="shownGroups().includes(group.key)"
+            (ngModelChange)="onToggleGroup(group.key, $event)"
+          />
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true" [style.color]="group.color">
+            <path [attr.d]="group.icon" />
+          </svg>
+          <span class="tool-label">{{ group.label }}</span>
+        </label>
+      }
+
+      <label class="field" title="Aspects">
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="icons.aspects" />
+        </svg>
+        <span class="tool-label">Aspects</span>
+        <select [ngModel]="aspectMode()" (ngModelChange)="onAspectModeChange($event)">
+          @for (option of aspectOptions; track option.value) {
+            <option [value]="option.value">{{ option.label }}</option>
+          }
+          <option value="none">No aspects</option>
+        </select>
+      </label>
+
+      <label class="field mobile-last" title="Lagna">
+        <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path [attr.d]="icons.lagna" />
+        </svg>
+        <span class="tool-label">Lagna</span>
+        <select [ngModel]="lagnaKey()" (ngModelChange)="lagnaKey.set($event)">
+          <option [value]="lagnaActual">Actual Asc</option>
+          <optgroup label="Sign">
+            @for (option of signOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </optgroup>
+          <optgroup label="Planet">
+            @for (option of grahaOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </optgroup>
+        </select>
+        <button
+          type="button"
+          class="reset"
+          title="Reset Lagna"
+          [disabled]="lagnaKey() === lagnaActual"
+          (click)="lagnaKey.set(lagnaActual)"
+        >
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="icons.reset" />
+          </svg>
+          <span class="tool-label">Reset</span>
+        </button>
+      </label>
+
+      <div class="tools">
+        <button type="button" title="Zoom out" [disabled]="zoom() <= zoomMin" (click)="onZoom(-1)">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="icons.zoomOut" />
+          </svg>
+          <span class="tool-label">Zoom out</span>
+        </button>
+        <button type="button" class="zoom-level" title="Reset zoom" (click)="zoom.set(1)">
+          {{ zoomPercent() }}%
+        </button>
+        <button type="button" title="Zoom in" [disabled]="zoom() >= zoomMax" (click)="onZoom(1)">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="icons.zoomIn" />
+          </svg>
+          <span class="tool-label">Zoom in</span>
+        </button>
+      </div>
+
+      <div class="tools">
+        <button type="button" title="Undo" [disabled]="!canUndo()" (click)="onUndo()">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="icons.undo" />
+          </svg>
+          <span class="tool-label">Undo</span>
+        </button>
+        <button type="button" title="Redo" [disabled]="!canRedo()" (click)="onRedo()">
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="icons.redo" />
+          </svg>
+          <span class="tool-label">Redo</span>
+        </button>
+        <button
+          type="button"
+          title="Delete"
+          [disabled]="!hasSelection()"
+          (click)="onDeleteSelected()"
+        >
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="icons.delete" />
+          </svg>
+          <span class="tool-label">Delete</span>
+        </button>
+        <button
+          type="button"
+          title="Clear all"
+          class="danger"
+          [disabled]="allShapes().length === 0"
+          (click)="onClearAll()"
+        >
+          <svg class="tool-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path [attr.d]="icons.clear" />
+          </svg>
+          <span class="tool-label">Clear all</span>
+        </button>
+      </div>
+    </div>
+
+    <p class="aspect-summary">
+      {{
+        aspectSummary() ||
+          'Hover over a planet to see its aspects, or over a sign to see which planets aspect it.'
+      }}
+    </p>
+
+    <div class="chart-layout">
+      <div class="charts-viewport">
+        <div class="charts" [style.zoom]="zoom()">
+          <div class="chart-head">
+            <h2>D1 · Rasi</h2>
+          </div>
+          <ng-container
+            *ngTemplateOutlet="
+              board;
+              context: {
+                style: 'south',
+                group: 'd1',
+                state: groups.d1,
+                drawn: shapes().d1,
+                chart: chart,
+                transit: transitGrahas(),
+                arudhas: d1Labels(),
+                light: lightArc(),
+              }
+            "
+          />
+          <ng-container
+            *ngTemplateOutlet="
+              board;
+              context: {
+                style: 'north',
+                group: 'd1',
+                state: groups.d1,
+                drawn: shapes().d1,
+                chart: chart,
+                transit: transitGrahas(),
+                arudhas: d1Labels(),
+                light: lightArc(),
+              }
+            "
+          />
+
+          <div class="chart-head">
+            <label class="varga-select">
+              <span class="sr-only">Varga</span>
+              <select [ngModel]="vargaKey()" (ngModelChange)="onVargaChange($event)">
+                @for (option of vargaOptions; track option.key) {
+                  <option [value]="option.key">{{ option.label }}</option>
+                }
+              </select>
+            </label>
+          </div>
+          @if (displayVargaChart(); as varga) {
+            <ng-container
+              *ngTemplateOutlet="
+                board;
+                context: {
+                  style: 'south',
+                  group: 'varga',
+                  state: groups.varga,
+                  drawn: shapes().varga,
+                  chart: varga,
+                  transit: vargaTransitGrahas(),
+                  arudhas: vargaLabels(),
+                }
+              "
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                board;
+                context: {
+                  style: 'north',
+                  group: 'varga',
+                  state: groups.varga,
+                  drawn: shapes().varga,
+                  chart: varga,
+                  transit: vargaTransitGrahas(),
+                  arudhas: vargaLabels(),
+                }
+              "
+            />
+          }
+        </div>
+      </div>
+
+      <aside class="positions" aria-label="Planet positions">
+        <h2>Planet positions</h2>
+        <table>
+          <thead>
+            <tr>
+              <th></th>
+              @if (showJaimini()) {
+                <th title="Chara karaka (7-karaka scheme)">Karaka</th>
+              }
+              <th>Rasi</th>
+              <th>Degree</th>
+              <th>Nakshatra</th>
+              <th title="Pada">P</th>
+              <th title="Jagradadi / Baladi avastha">Avastha</th>
+              <th title="Daily motion and gati">Speed</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of positionRows(); track row.body) {
+              <tr>
+                <td class="body">
+                  {{ row.body }}
+                  @if (row.flags) {
+                    <sup>{{ row.flags }}</sup>
+                  }
+                </td>
+                @if (showJaimini()) {
+                  <td>{{ row.karaka }}</td>
+                }
+                <td>{{ row.rasi }}</td>
+                <td class="num">{{ row.degree }}</td>
+                <td>
+                  @if (row.graha && isKetuNakshatra(row.nakshatra)) {
+                    <a
+                      href="#"
+                      class="inline-flex items-center gap-1 underline"
+                      style="color: var(--color-primary)"
+                      [title]="
+                        row.graha + ' in ' + row.nakshatra + ' (Ketu nakshatra): view predictions'
+                      "
+                      (click)="openKetuNakshatraNotes($event, row)"
+                    >
+                      {{ row.nakshatra }}
+                      <svg class="w-3 h-3 shrink-0" viewBox="0 0 16 16" aria-hidden="true">
+                        <circle
+                          cx="8"
+                          cy="8"
+                          r="7"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                        />
+                        <circle cx="8" cy="4.75" r="1" fill="currentColor" />
+                        <path
+                          d="M8 7v5"
+                          stroke="currentColor"
+                          stroke-width="1.5"
+                          stroke-linecap="round"
+                        />
+                      </svg>
+                    </a>
+                  } @else {
+                    {{ row.nakshatra }}
+                  }
+                </td>
+                <td class="num">{{ row.pada }}</td>
+                <td>
+                  @if (row.jagradadi) {
+                    {{ row.jagradadi }}<span class="sub">{{ row.baladi }}</span>
+                  }
+                </td>
+                <td class="num">
+                  @if (row.speed) {
+                    {{ row.speed }}<span class="sub">{{ row.gati }}</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="legend">
+          R = retrograde, C = combust. Speed is degrees per day. A linked nakshatra is a Ketu
+          nakshatra: click it for predictions.
+        </p>
+        @if (ketuNakshatraNotes(); as notes) {
+          <app-pg-ketu-nakshatra-dialog
+            [graha]="notes.graha"
+            [nakshatra]="notes.nakshatra"
+            [pada]="notes.pada"
+            (closed)="ketuNakshatraNotes.set(null)"
+          />
+        }
+
+        <h2 class="research-title">Additional information</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Point</th>
+              <th>Position</th>
+              <th>Nakshatra</th>
+              <th>Sign</th>
+              <th>Lord</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of researchRows(); track row.key) {
+              <tr>
+                <td class="body">
+                  {{ row.label }}
+                  <span class="sub"
+                    ><span class="badge" [style.background]="row.color">{{
+                      row.symbol
+                    }}</span></span
+                  >
+                </td>
+                <td class="num">{{ row.position }}</td>
+                <td>{{ row.nakshatra }}</td>
+                <td>{{ row.sign }}</td>
+                <td>{{ row.lord }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="legend">
+          The 22nd Drekkana and 64th Navamsa fall 210° on from the Lagna or Moon; Sign is their D3
+          or D9 sign. The 4th from a node is 90° on, the Rahu–Ketu midpoint.
+        </p>
+
+        <h2 class="panchang-title">Panchang</h2>
+        <dl class="panchang">
+          @for (row of panchangRows(); track row.label) {
+            <dt>{{ row.label }}</dt>
+            <dd>
+              {{ row.value }}<span class="sub">{{ row.detail }}</span>
+            </dd>
+          }
+        </dl>
+      </aside>
+    </div>
+
+    <ng-template
+      #board
+      let-style="style"
+      let-group="group"
+      let-state="state"
+      let-drawn="drawn"
+      let-chart="chart"
+      let-transit="transit"
+      let-arudhas="arudhas"
+      let-light="light"
+    >
+      <div class="chart-item" [class.transit]="!!transit">
+        <h3>{{ style === 'north' ? 'North Indian' : 'South Indian' }}</h3>
+        <app-pg-drawing-board
+          [chartStyle]="style"
+          [group]="group"
+          [chart]="chart"
+          [transitGrahas]="transit"
+          [extraLabels]="arudhas"
+          [lightArc]="light ?? null"
+          [shapes]="drawn"
+          [tool]="tool()"
+          [color]="color()"
+          [width]="width()"
+          (shapeAdded)="onShapeAdded(group, $event)"
+          (shapeErased)="onShapeErased($event)"
+          [inkToShape]="inkToShape()"
+          [writeLanguage]="writeLanguage()"
+          [hoveredGraha]="state.hoveredGraha()"
+          (grahaHovered)="state.hoveredGraha.set($event)"
+          [hoveredRasi]="state.hoveredRasi()"
+          (rasiHovered)="state.hoveredRasi.set($event)"
+          [chartAspect]="state.chartAspect()"
+          [selectedShapeId]="selectedShapeId()"
+          (shapeSelected)="selectedShapeId.set($event)"
+          (shapeChanged)="onShapeChanged($event)"
+          (chartAspectChange)="state.chartAspect.set($event)"
+          [aspectMode]="aspectMode()"
+          (aspectModeChange)="onAspectModeChange($event)"
+        />
+      </div>
+    </ng-template>
+
+    <p class="symbol-legend">
+      @for (item of symbolLegend(); track item.symbol) {
+        <span
+          ><span class="badge" [style.background]="item.color">{{ item.symbol }}</span>
+          {{ item.label }}</span
+        >
+      }
+    </p>
+
+    <p class="note">
+      Drawings follow the sign: whatever you draw in a sign’s house appears in the same sign on the
+      other chart of that column. Use Select to move a drawing, resize it with the corner square or
+      press Delete; or use Eraser and click a drawing to remove it. Hover over a planet to see its
+      Parashari aspects on both charts of its column (D1 or the selected varga). Right-click a sign
+      for trines, 7th, Mars, Saturn or Rasi aspects.
+    </p>
+  </section>
+}
+
+@if (chart(); as birthChart) {
+  <section class="body-section">
+    <app-research-body [chart]="birthChart" />
+  </section>
+}

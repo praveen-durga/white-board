@@ -1,0 +1,84 @@
+<h2>Body</h2>
+<p class="intro">
+  Planets placed on the body by house. Red = malefic (scar / injury / affliction), green = benefic
+  (mole / birthmark / strength). Hover a planet for details.
+</p>
+
+<div class="figures">
+  @for (figure of figures(); track figure.key) {
+    <figure class="figure">
+      <figcaption>
+        <span class="figure-title">{{ figure.title }}</span>
+        <span class="figure-subtitle">{{ figure.subtitle }}</span>
+      </figcaption>
+      <svg viewBox="0 0 200 440" role="img" [attr.aria-label]="figure.title">
+        <ng-container *ngTemplateOutlet="person" />
+        @for (chip of figure.chips; track chip.graha) {
+          <g class="chip" [class.malefic]="chip.isMalefic">
+            <title>{{ chip.tooltip }}</title>
+            <circle [attr.cx]="chip.x" [attr.cy]="chip.y" r="6.5" />
+            <text [attr.x]="chip.x" [attr.y]="chip.y + 2.3">{{ abbreviations[chip.graha] }}</text>
+          </g>
+        }
+      </svg>
+    </figure>
+  }
+</div>
+
+<div class="details">
+  @for (figure of figures(); track figure.key) {
+    <div class="table-container">
+      <h3>{{ figure.title }}</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Planet</th>
+            <th>House</th>
+            <th>Body part</th>
+            <th>Indication</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (placement of figure.placements; track placement.graha) {
+            <tr>
+              <td class="planet" [class.malefic]="placement.isMalefic">{{ placement.graha }}</td>
+              <td>{{ placement.house }}</td>
+              <td>{{ placement.part.label }}</td>
+              <td>{{ placement.note }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+<ng-template #person>
+  <svg:g class="silhouette">
+    <svg:ellipse cx="78" cy="38" rx="3.5" ry="6" />
+    <svg:ellipse cx="122" cy="38" rx="3.5" ry="6" />
+    <svg:circle cx="100" cy="36" r="22" />
+    <svg:rect x="92" y="56" width="16" height="18" rx="4" />
+    <svg:path d="M70 76 Q100 70 130 76 L136 190 Q100 204 64 190 Z" />
+    <svg:path d="M64 188 L136 188 L132 238 L68 238 Z" />
+    <svg:path d="M70 80 L48 92 L36 200 L48 203 L62 112 Z" />
+    <svg:path d="M130 80 L152 92 L164 200 L152 203 L138 112 Z" />
+    <svg:path d="M70 234 L98 234 L94 420 L74 420 Z" />
+    <svg:path d="M102 234 L130 234 L126 420 L106 420 Z" />
+    <svg:circle cx="42" cy="207" r="6" />
+    <svg:circle cx="158" cy="207" r="6" />
+    <svg:ellipse cx="84" cy="423" rx="11" ry="5" />
+    <svg:ellipse cx="116" cy="423" rx="11" ry="5" />
+  </svg:g>
+  <svg:g class="face">
+    <svg:path class="hair" d="M78 34 Q78 13 100 13 Q122 13 122 34 Q114 21 100 21 Q86 21 78 34 Z" />
+    <svg:path d="M86 29 Q91 26.5 96 29" />
+    <svg:path d="M104 29 Q109 26.5 114 29" />
+    <svg:ellipse class="eye" cx="91" cy="34" rx="3.5" ry="2" />
+    <svg:ellipse class="eye" cx="109" cy="34" rx="3.5" ry="2" />
+    <svg:circle class="pupil" cx="91" cy="34" r="1.2" />
+    <svg:circle class="pupil" cx="109" cy="34" r="1.2" />
+    <svg:path d="M100 35 L97.5 43 Q100 44.5 102.5 43" />
+    <svg:path class="lips" d="M93.5 50 Q100 47.5 106.5 50 Q100 54 93.5 50 Z" />
+  </svg:g>
+</ng-template>

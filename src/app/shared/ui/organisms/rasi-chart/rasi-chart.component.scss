@@ -46,9 +46,18 @@
       fill: var(--color-secondary);
     }
 
+    &.badged {
+      fill: #fff;
+    }
+
     .combust-marker {
       font-size: 0.7em;
     }
+  }
+
+  .label-badge {
+    stroke: var(--color-base-100);
+    stroke-width: 1;
   }
 
   .arc-highlight {
