@@ -211,6 +211,13 @@
       white-space: nowrap;
     }
 
+    .chart-link {
+      margin-left: 0.375rem;
+      color: var(--color-primary);
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
     .tick {
       margin-right: 0.25rem;
     }

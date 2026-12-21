@@ -301,7 +301,17 @@
           }
           <td class="nowrap">
             @for (match of row.matches; track match.start.getTime()) {
-              <div>{{ day(match.start) }} – {{ day(match.end) }}</div>
+              <div class="match">
+                {{ day(match.start) }} – {{ day(match.end) }}
+                <button
+                  type="button"
+                  class="chart-link"
+                  title="Natal chart with this window's transits"
+                  (click)="transitView.set({ row, start: match.start, end: match.end })"
+                >
+                  Chart
+                </button>
+              </div>
             }
           </td>
           <td>{{ row.count }}</td>
@@ -321,3 +331,11 @@
   whole expression held. Sade sati and the Ashtamas count Saturn from the natal Moon; the research
   points are the signs they mark on the charts.
 </p>
+
+<app-research-transit-dialog
+  [chart]="chart()"
+  [ayanamsa]="ayanamsa()"
+  [nodeType]="nodeType()"
+  [view]="transitView()"
+  (closed)="transitView.set(null)"
+/>

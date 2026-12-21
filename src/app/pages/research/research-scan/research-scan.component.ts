@@ -40,6 +40,10 @@ import {
   ScanTarget,
 } from './research-scan.model';
 import { runScan } from './research-scan.util';
+import {
+  ResearchTransitDialogComponent,
+  TransitView,
+} from './research-transit-dialog/research-transit-dialog.component';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -49,7 +53,7 @@ const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 // to 100 years; the result is one row per Vimshottari Dasha–Antar (from the Moon).
 @Component({
   selector: 'app-research-scan',
-  imports: [NgTemplateOutlet, FormsModule, ButtonComponent],
+  imports: [NgTemplateOutlet, FormsModule, ButtonComponent, ResearchTransitDialogComponent],
   templateUrl: './research-scan.component.html',
   styleUrl: './research-scan.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -84,6 +88,8 @@ export class ResearchScanComponent {
   protected scannedRules = signal<ScanRule[]>([]);
   protected scannedExpression = signal('');
   protected isRunning = signal(false);
+  // The match window whose natal + transit chart is open in the modal.
+  protected transitView = signal<TransitView | null>(null);
   protected onlyMatches = signal(true);
 
   protected shownRows = computed(() =>

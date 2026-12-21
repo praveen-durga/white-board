@@ -1,0 +1,67 @@
+<dialog #dialog class="transit-dialog" (click)="onDialogClick($event)" (close)="closed.emit()">
+  @if (view(); as current) {
+    <div class="head">
+      <h2>
+        {{ current.row.maha }}–{{ current.row.antar }}
+        <span class="sub">natal chart, transits on the outer ring</span>
+      </h2>
+      <button type="button" class="close" aria-label="Close" (click)="dialog.close()">×</button>
+    </div>
+
+    <div class="date-bar">
+      <button type="button" title="Previous week" (click)="onStep(-7)">«</button>
+      <button type="button" title="Previous day" (click)="onStep(-1)">‹</button>
+      <input
+        type="date"
+        [min]="minDate()"
+        [max]="maxDate()"
+        [ngModel]="date()"
+        (ngModelChange)="onDateChange($event)"
+      />
+      <button type="button" title="Next day" (click)="onStep(1)">›</button>
+      <button type="button" title="Next week" (click)="onStep(7)">»</button>
+      <span class="window">Match window {{ minDate() }} to {{ maxDate() }}</span>
+    </div>
+
+    @if (transit(); as outer) {
+      <div class="charts">
+        <figure>
+          <figcaption>North Indian</figcaption>
+          <app-rasi-chart
+            [chartData]="chart()"
+            [outerGrahas]="outer"
+            [extraLabels]="labels()"
+            styleOverride="north"
+          />
+        </figure>
+        <figure>
+          <figcaption>South Indian</figcaption>
+          <app-rasi-chart
+            [chartData]="chart()"
+            [outerGrahas]="outer"
+            [extraLabels]="labels()"
+            styleOverride="south"
+          />
+        </figure>
+      </div>
+
+      <ul class="positions">
+        @for (row of transitRows(); track row.graha) {
+          <li>
+            <strong>{{ abbreviations[row.graha] }}</strong> {{ row.position }}
+          </li>
+        }
+      </ul>
+    }
+
+    <p class="rules">
+      @for (entry of current.row.rules | keyvalue; track entry.key) {
+        @if (entry.value.length) {
+          <span
+            ><strong>{{ entry.key }}</strong> {{ entry.value.join(', ') }}</span
+          >
+        }
+      }
+    </p>
+  }
+</dialog>
