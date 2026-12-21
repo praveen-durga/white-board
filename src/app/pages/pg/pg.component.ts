@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { BirthDetailsFormComponent } from '../../features/birth-chart';
 import { BirthDetails } from '../../shared/models';
 import { D1Chart, EphemerisService, Graha, GrahaPosition, VedicDay } from '../../shared/services';
@@ -83,7 +82,6 @@ import {
   imports: [
     NgTemplateOutlet,
     FormsModule,
-    RouterLink,
     BirthDetailsFormComponent,
     ButtonComponent,
     PgDrawingBoardComponent,
@@ -132,7 +130,7 @@ export class PgComponent {
   protected inkToShape = signal(true);
   protected writeLanguage = signal(HANDWRITING_LANGUAGES[0].value);
 
-  private pgForm = viewChild.required<BirthDetailsFormComponent>('pgForm');
+  protected pgForm = viewChild.required<BirthDetailsFormComponent>('pgForm');
   private boards = viewChildren(PgDrawingBoardComponent);
 
   private nextId = 1;
@@ -434,10 +432,12 @@ export class PgComponent {
 
   protected async onShowChart(): Promise<void> {
     const details = this.pgForm().readValidDetails();
-    if (!details) {
-      return;
+    if (details) {
+      await this.showChart(details);
     }
+  }
 
+  protected async showChart(details: BirthDetails): Promise<void> {
     const instant = wallTimeToUtc(details.dob, details.tob, details.timezone);
     const [chart, day, sripatiStarts] = await Promise.all([
       this.ephemeris.calculateD1Chart(

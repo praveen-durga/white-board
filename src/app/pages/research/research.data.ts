@@ -1,5 +1,5 @@
 // Body figure data, ported from bhachakram's Body page (pages/body/body.data.ts).
-import { Graha } from '../../shared/services';
+import { Graha, NodeType } from '../../shared/services';
 import {
   BodyPartSpot,
   ResearchGroup,
@@ -9,6 +9,12 @@ import {
 
 // Varga shown beside D1 when the page opens.
 export const RESEARCH_DEFAULT_VARGA = 'D3';
+
+// Rahu/Ketu node type the page opens with, and imported profiles take when the CSV has none.
+export const RESEARCH_DEFAULT_NODE_TYPE: NodeType = 'mean';
+
+// Saved Research profiles (Research only; the Whiteboard keeps none).
+export const RESEARCH_PROFILES_KEY = 'white-board:research-profiles';
 
 // Toolbar toggles; color fills the symbols' badges on the charts. icon = SVG path data on a 24x24 stroked grid.
 export const RESEARCH_GROUPS: ResearchGroupOption[] = [

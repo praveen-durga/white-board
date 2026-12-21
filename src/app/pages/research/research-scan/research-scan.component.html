@@ -1,0 +1,323 @@
+<h2>Rule scan</h2>
+<p class="intro">
+  Vimshottari Dasha–Antar from the Moon, birth to {{ years }} years. Transits are checked by sign
+  every week, and day by day in any week a planet changes sign.
+</p>
+
+<div class="engine-bar">
+  <label class="field">
+    <span>Engine</span>
+    <select [ngModel]="engine().id" (ngModelChange)="onLoadEngine($event)">
+      @for (option of engineOptions(); track option.id) {
+        <option [value]="option.id">{{ option.name }}</option>
+      }
+    </select>
+  </label>
+  <app-button size="sm" variant="primary-outline" (click)="isEditing.set(!isEditing())">{{
+    isEditing() ? 'Hide rules' : 'Edit rules'
+  }}</app-button>
+  <app-button size="sm" variant="primary-outline" (click)="onSaveEngine(false)">Save</app-button>
+  <app-button size="sm" variant="primary-outline" (click)="onSaveEngine(true)"
+    >Save as new</app-button
+  >
+  <app-button
+    size="sm"
+    variant="danger-outline"
+    [disabled]="engine().id === 'default'"
+    (click)="onDeleteEngine()"
+    >Delete</app-button
+  >
+  <app-button size="sm" variant="primary-outline" (click)="onExportEngines()">Export</app-button>
+  <app-button size="sm" variant="primary-outline" (click)="engineFile.click()">Import</app-button>
+  <input
+    #engineFile
+    type="file"
+    accept=".json,application/json"
+    hidden
+    (change)="onImportEngines($event)"
+  />
+  @if (message()) {
+    <span class="message">{{ message() }}</span>
+  }
+</div>
+
+<div class="expression">
+  <label class="field grow">
+    <span>Run when</span>
+    <input
+      type="text"
+      [ngModel]="engine().expression"
+      (ngModelChange)="setExpression($event)"
+      (keydown.enter)="onRun()"
+      placeholder="2 of (R1, R2, R3) and R6"
+    />
+  </label>
+  <app-button [disabled]="!!expressionError() || isRunning()" (click)="onRun()">{{
+    isRunning() ? 'Scanning…' : 'Run scan'
+  }}</app-button>
+</div>
+@if (expressionError(); as error) {
+  <p class="error">Expression: {{ error }}</p>
+} @else {
+  <p class="hint">
+    Use rule ids with <code>and</code>, <code>or</code>, <code>not</code>, brackets and
+    <code>2 of (R1, R2, R3)</code> (also <code>any two of</code>, <code>any of</code>,
+    <code>all of</code>).
+  </p>
+}
+
+@if (!isEditing()) {
+  <ul class="rule-summary">
+    @for (rule of engine().rules; track rule.id) {
+      <li>
+        <strong>{{ rule.id }}</strong> {{ rule.name || '(unnamed)' }}
+      </li>
+    }
+  </ul>
+} @else {
+  <div class="engine-name">
+    <label class="field grow">
+      <span>Engine name</span>
+      <input type="text" [ngModel]="engine().name" (ngModelChange)="setName($event)" />
+    </label>
+  </div>
+
+  <div class="rules">
+    @for (rule of engine().rules; track rule.id; let ruleIndex = $index) {
+      <div class="rule">
+        <div class="rule-head">
+          <span class="rule-id">{{ rule.id }}</span>
+          <input
+            type="text"
+            placeholder="Rule name"
+            [ngModel]="rule.name"
+            (ngModelChange)="setRuleName(ruleIndex, $event)"
+          />
+          <button type="button" class="remove" title="Remove rule" (click)="removeRule(ruleIndex)">
+            ×
+          </button>
+        </div>
+        <p class="either">Active when any of these holds:</p>
+
+        @for (condition of rule.conditions; track $index; let conditionIndex = $index) {
+          <div class="condition">
+            <button
+              type="button"
+              class="remove"
+              title="Remove condition"
+              (click)="removeCondition(ruleIndex, conditionIndex)"
+            >
+              ×
+            </button>
+            @switch (condition.kind) {
+              @case ('transitFrom') {
+                <div class="line">
+                  <span class="label">Transit</span>
+                  <ng-container
+                    *ngTemplateOutlet="
+                      grahaChips;
+                      context: { $implicit: condition.grahas, r: ruleIndex, c: conditionIndex }
+                    "
+                  />
+                </div>
+                <div class="line">
+                  <span class="label">in houses</span>
+                  @for (house of houses; track house) {
+                    <button
+                      type="button"
+                      class="chip"
+                      [class.on]="includes(condition.houses, house)"
+                      (click)="toggle(ruleIndex, conditionIndex, 'houses', house)"
+                    >
+                      {{ house }}
+                    </button>
+                  }
+                </div>
+                <div class="line">
+                  <span class="label">from natal</span>
+                  <select
+                    [ngModel]="condition.from"
+                    (ngModelChange)="setFrom(ruleIndex, conditionIndex, $event)"
+                  >
+                    <option value="Lagna">Lagna</option>
+                    @for (graha of grahas; track graha) {
+                      <option [value]="graha">{{ graha }}</option>
+                    }
+                  </select>
+                </div>
+              }
+              @case ('transitOn') {
+                <div class="line">
+                  <span class="label">Transit</span>
+                  <ng-container
+                    *ngTemplateOutlet="
+                      grahaChips;
+                      context: { $implicit: condition.grahas, r: ruleIndex, c: conditionIndex }
+                    "
+                  />
+                </div>
+                <div class="line">
+                  <span class="label">on natal</span>
+                  @for (graha of grahas; track graha) {
+                    <button
+                      type="button"
+                      class="chip"
+                      [class.on]="includes(condition.targets, graha)"
+                      [title]="graha"
+                      (click)="toggle(ruleIndex, conditionIndex, 'targets', graha)"
+                    >
+                      {{ abbreviations[graha] }}
+                    </button>
+                  }
+                  @for (point of points; track point) {
+                    <button
+                      type="button"
+                      class="chip"
+                      [class.on]="includes(condition.targets, point)"
+                      [title]="pointTitles[point]"
+                      (click)="toggle(ruleIndex, conditionIndex, 'targets', point)"
+                    >
+                      {{ pointLabels[point] }}
+                    </button>
+                  }
+                </div>
+              }
+              @case ('dashaLord') {
+                <div class="line">
+                  <select
+                    [ngModel]="condition.level"
+                    (ngModelChange)="setLevel(ruleIndex, conditionIndex, $event)"
+                  >
+                    @for (option of levelOptions; track option.value) {
+                      <option [value]="option.value">{{ option.label }}</option>
+                    }
+                  </select>
+                  <span class="label">lord is</span>
+                  <ng-container
+                    *ngTemplateOutlet="
+                      grahaChips;
+                      context: { $implicit: condition.grahas, r: ruleIndex, c: conditionIndex }
+                    "
+                  />
+                </div>
+                <div class="line">
+                  <span class="label">or lords house</span>
+                  @for (house of houses; track house) {
+                    <button
+                      type="button"
+                      class="chip"
+                      [class.on]="includes(condition.houses, house)"
+                      (click)="toggle(ruleIndex, conditionIndex, 'houses', house)"
+                    >
+                      {{ house }}
+                    </button>
+                  }
+                </div>
+                <div class="line">
+                  <span class="label">or is</span>
+                  @for (role of roles; track role) {
+                    <button
+                      type="button"
+                      class="chip"
+                      [class.on]="includes(condition.roles, role)"
+                      (click)="toggle(ruleIndex, conditionIndex, 'roles', role)"
+                    >
+                      {{ role === 'badhaka' ? 'Badhaka' : 'Maraka' }}
+                    </button>
+                  }
+                </div>
+              }
+            }
+          </div>
+        }
+
+        <div class="add-condition">
+          <button type="button" (click)="addCondition(ruleIndex, 'transitFrom')">
+            + Transit from
+          </button>
+          <button type="button" (click)="addCondition(ruleIndex, 'transitOn')">+ Transit on</button>
+          <button type="button" (click)="addCondition(ruleIndex, 'dashaLord')">+ Dasha lord</button>
+        </div>
+      </div>
+    }
+  </div>
+  <app-button size="sm" variant="primary-outline" (click)="addRule()">+ Add rule</app-button>
+}
+
+<ng-template #grahaChips let-selected let-r="r" let-c="c">
+  @for (graha of grahas; track graha) {
+    <button
+      type="button"
+      class="chip"
+      [class.on]="includes(selected, graha)"
+      [title]="graha"
+      (click)="toggle(r, c, 'grahas', graha)"
+    >
+      {{ abbreviations[graha] }}
+    </button>
+  }
+</ng-template>
+
+<div class="results-bar">
+  <span
+    >{{ matchCount() }} of {{ rows().length }} Dasha–Antar periods match
+    <code>{{ scannedExpression() }}</code></span
+  >
+  <label class="toggle">
+    <input type="checkbox" [ngModel]="onlyMatches()" (ngModelChange)="onlyMatches.set($event)" />
+    Only matching periods
+  </label>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Age</th>
+        <th>Period</th>
+        <th>Dasha</th>
+        @for (rule of scannedRules(); track rule.id) {
+          <th [title]="rule.name">
+            {{ rule.id }}<span class="sub">{{ rule.name }}</span>
+          </th>
+        }
+        <th>Match<span class="sub">engine true</span></th>
+        <th>Count<span class="sub">rules active</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of shownRows(); track row.key) {
+        <tr [class.matched]="row.matches.length">
+          <td>{{ age(row) }}</td>
+          <td class="nowrap">{{ month(row.start) }} –<br />{{ month(row.end) }}</td>
+          <td>{{ dasha(row) }}</td>
+          @for (rule of scannedRules(); track rule.id) {
+            <td>
+              @if (row.rules[rule.id].length) {
+                <span class="tick">✓</span>
+                <span class="detail">{{ row.rules[rule.id].join(', ') }}</span>
+              }
+            </td>
+          }
+          <td class="nowrap">
+            @for (match of row.matches; track match.start.getTime()) {
+              <div>{{ day(match.start) }} – {{ day(match.end) }}</div>
+            }
+          </td>
+          <td>{{ row.count }}</td>
+        </tr>
+      } @empty {
+        <tr>
+          <td class="empty" [attr.colspan]="scannedRules().length + 5">
+            {{ isRunning() ? 'Scanning…' : 'No Dasha–Antar period matches.' }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<p class="note">
+  A rule's column lists what it matched at any time in the period; Match gives the dates when the
+  whole expression held. Sade sati and the Ashtamas count Saturn from the natal Moon; the research
+  points are the signs they mark on the charts.
+</p>

@@ -1,0 +1,67 @@
+@reference 'tailwindcss';
+
+// Header and chart dialog, following bhachakram-lite's header (features/header).
+:host {
+  .research-header {
+    @apply grid items-center gap-3 min-h-14 px-4 py-2 -mx-6 -mt-6 mb-6 sm:px-6;
+    grid-template-columns: minmax(0, 1fr) auto;
+    background: var(--color-primary);
+
+    .brand {
+      @apply text-lg font-semibold shrink-0 no-underline;
+      color: var(--color-primary-content);
+    }
+
+    .tools {
+      @apply flex items-center gap-3;
+    }
+
+    .whiteboard-link {
+      @apply inline-flex items-center justify-center w-9 h-9 shrink-0 rounded-full font-bold no-underline;
+      color: var(--color-primary);
+      background: var(--color-primary-content);
+    }
+
+    .header-actions {
+      @apply flex flex-col items-stretch justify-end gap-3 col-span-full;
+
+      .item {
+        flex: 1 1 auto;
+      }
+
+      .current {
+        @apply truncate;
+      }
+
+      .edit-icon {
+        @apply inline-block w-4 h-4 ml-2 shrink-0 align-middle;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    }
+
+    @media (min-width: 48rem) {
+      @apply flex flex-row;
+
+      .tools {
+        order: 1;
+      }
+
+      .header-actions {
+        @apply flex-1 flex-row items-center;
+
+        .item {
+          flex-grow: 0;
+        }
+      }
+    }
+  }
+
+  .empty-state {
+    @apply text-center;
+    color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
+  }
+}

@@ -93,6 +93,26 @@ export class EphemerisService {
     return { ascendantRasi: this.#toRasi(ascendantLongitude), ascendantLongitude, grahas };
   }
 
+  // Sidereal longitudes of all grahas at many moments at once (no houses), for scans over long spans.
+  async calculateGrahaLongitudes(
+    datetimes: Date[],
+    ayanamsa: Ayanamsa,
+    nodeType: NodeType = 'true',
+  ): Promise<Record<Graha, number>[]> {
+    const ephemeris = await this.#getEphemeris();
+    ephemeris.set_sid_mode(SIDEREAL_MODE_BY_AYANAMSA[ayanamsa], 0, 0);
+    return datetimes.map((datetime) => {
+      const grahaData = this.#calculateGrahaData(
+        ephemeris,
+        this.#toJulianDay(ephemeris, datetime),
+        nodeType,
+      );
+      return Object.fromEntries(
+        Object.entries(grahaData).map(([graha, { longitude }]) => [graha, longitude]),
+      ) as Record<Graha, number>;
+    });
+  }
+
   // Sripati house starts (Swiss Ephemeris 'S': Porphyry houses, which split each quadrant between the Ascendant
   // and MC into thirds, with every house starting at the midpoint of two Porphyry cusps). Index 0 is the 1st house.
   async calculateSripatiHouseStarts(
@@ -104,7 +124,13 @@ export class EphemerisService {
     const ephemeris = await this.#getEphemeris();
     ephemeris.set_sid_mode(SIDEREAL_MODE_BY_AYANAMSA[ayanamsa], 0, 0);
     const julianDay = this.#toJulianDay(ephemeris, datetime);
-    const houses = ephemeris.houses_ex(julianDay, EPHEMERIS_FLAG_SIDEREAL, latitude, longitude, 'S');
+    const houses = ephemeris.houses_ex(
+      julianDay,
+      EPHEMERIS_FLAG_SIDEREAL,
+      latitude,
+      longitude,
+      'S',
+    );
     return Array.from(houses.cusps).slice(1, 13);
   }
 
@@ -146,7 +172,16 @@ export class EphemerisService {
     const julianDay = this.#toJulianDay(ephemeris, midnightUtc);
     const geopos = [longitude, latitude, 0];
     const find = (kind: number) =>
-      ephemeris.rise_trans(julianDay, ephemeris.SE_SUN, '', EPHEMERIS_FLAG_SWISS, kind, geopos, 0, 0);
+      ephemeris.rise_trans(
+        julianDay,
+        ephemeris.SE_SUN,
+        '',
+        EPHEMERIS_FLAG_SWISS,
+        kind,
+        geopos,
+        0,
+        0,
+      );
     const rise = find(RISE_TRANSIT_RISE);
     const set = find(RISE_TRANSIT_SET);
     if (!rise || !set) {
@@ -190,7 +225,9 @@ export class EphemerisService {
         longitude,
         rasi: toRasi(longitude),
         isRetrograde: longitudeSpeed < 0,
-        isCombust: combustionOrb !== undefined && this.#angularDistance(longitude, sunLongitude) <= combustionOrb,
+        isCombust:
+          combustionOrb !== undefined &&
+          this.#angularDistance(longitude, sunLongitude) <= combustionOrb,
         isFast: Math.abs(longitudeSpeed) > meanDailyMotion,
         speed: longitudeSpeed,
       };
@@ -214,7 +251,13 @@ export class EphemerisService {
     const julianDay = this.#toJulianDay(ephemeris, datetime);
 
     const grahaData = this.#calculateGrahaData(ephemeris, julianDay, nodeType);
-    const houses = ephemeris.houses_ex(julianDay, EPHEMERIS_FLAG_SIDEREAL, latitude, longitude, 'W');
+    const houses = ephemeris.houses_ex(
+      julianDay,
+      EPHEMERIS_FLAG_SIDEREAL,
+      latitude,
+      longitude,
+      'W',
+    );
 
     return { grahaData, ascendantLongitude: houses.ascmc[0] };
   }

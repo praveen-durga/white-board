@@ -1,0 +1,150 @@
+@reference 'tailwindcss';
+
+// Chart dialog: saved profiles, CSV import and the birth details form.
+:host {
+  .chart-dialog {
+    @apply m-auto p-0 rounded-lg;
+    width: min(42rem, calc(100vw - 2rem));
+    min-height: 400px;
+    max-height: calc(100vh - 2rem);
+    border: 1px solid var(--color-base-300);
+    background: var(--color-base-100);
+    color: var(--color-base-content);
+    box-shadow: var(--box-shadow);
+
+    &::backdrop {
+      background: var(--backdrop-color);
+    }
+
+    .dialog-head {
+      @apply flex items-center justify-between px-4 pt-4;
+
+      h2 {
+        @apply m-0 text-lg font-semibold;
+      }
+
+      .close {
+        @apply text-2xl leading-none px-2 cursor-pointer;
+      }
+    }
+
+    .dialog-tabs {
+      @apply flex gap-1 px-4 mt-3;
+      border-bottom: 1px solid var(--color-base-300);
+
+      button {
+        @apply px-3 py-2 -mb-px cursor-pointer;
+        border-bottom: 2px solid transparent;
+
+        &.active {
+          @apply font-semibold;
+          color: var(--color-primary);
+          border-bottom-color: var(--color-primary);
+        }
+      }
+    }
+
+    .dialog-body {
+      @apply p-4;
+    }
+
+    .dialog-footer {
+      @apply flex justify-end gap-2 mt-4;
+    }
+  }
+
+  .profile-toolbar {
+    @apply flex flex-wrap items-center gap-2 mb-3;
+
+    .profile-message {
+      @apply text-sm;
+      color: var(--color-success-content);
+    }
+  }
+
+  .import-panel {
+    @apply flex flex-col gap-2 p-3 mb-3 rounded-lg text-sm;
+    border: 1px solid var(--color-base-300);
+
+    .import-header {
+      @apply flex flex-wrap items-center justify-between gap-2;
+
+      .import-links {
+        @apply flex gap-3;
+
+        button {
+          @apply underline cursor-pointer;
+          color: var(--color-primary);
+        }
+      }
+    }
+
+    .import-list {
+      @apply flex flex-col gap-1 max-h-64 overflow-y-auto;
+
+      label {
+        @apply flex flex-wrap items-center gap-2 cursor-pointer;
+      }
+
+      .import-tag {
+        @apply text-xs;
+        color: var(--color-warning-content);
+      }
+    }
+
+    .import-skipped {
+      @apply font-semibold;
+      color: var(--color-error);
+    }
+
+    .import-errors {
+      @apply pl-5 list-disc text-xs;
+      color: var(--color-error);
+    }
+
+    .import-actions {
+      @apply flex justify-end gap-2;
+    }
+  }
+
+  .profile-list {
+    @apply flex flex-col rounded-lg;
+    border: 1px solid var(--color-base-300);
+
+    li {
+      @apply flex items-center justify-between gap-2 p-3 cursor-pointer;
+      border-bottom: 1px solid var(--color-base-300);
+
+      &:last-child {
+        border-bottom: 0;
+      }
+
+      &:hover {
+        background: color-mix(in oklch, var(--color-base-content) 5%, transparent);
+      }
+
+      .profile-summary {
+        @apply text-sm;
+      }
+
+      .profile-delete {
+        @apply shrink-0 cursor-pointer;
+        color: var(--color-error);
+
+        svg {
+          @apply w-4 h-4;
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 2;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+      }
+    }
+  }
+
+  .profile-empty {
+    font-size: var(--font-size-sm);
+    color: color-mix(in oklch, var(--color-base-content) 60%, transparent);
+  }
+}
