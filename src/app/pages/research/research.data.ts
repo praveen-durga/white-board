@@ -127,8 +127,6 @@ export const DREKKANA_PARTS: Record<number, BodyPartSpot>[] = [
   },
 ];
 
-export const DREKKANA_ZONE_LABELS = ['head to neck', 'neck to navel', 'navel to feet'];
-
 export const BODY_MALEFICS: Graha[] = ['Sun', 'Mars', 'Saturn', 'Rahu', 'Ketu'];
 
 // Classical cause of a wound/mark by the planet (Saravali).

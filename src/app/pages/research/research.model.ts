@@ -54,7 +54,6 @@ export type BodyChip = { graha: Graha; x: number; y: number; isMalefic: boolean;
 export type BodyFigure = {
   key: 'D1' | 'D3';
   title: string;
-  subtitle: string;
   placements: BodyPlacement[];
   chips: BodyChip[];
 };

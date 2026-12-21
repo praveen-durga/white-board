@@ -14,7 +14,6 @@ import {
   BODY_CHIP_SPREAD,
   BODY_MALEFICS,
   DREKKANA_PARTS,
-  DREKKANA_ZONE_LABELS,
   KALAPURUSHA_PARTS,
   MARK_CAUSE,
   NATURAL_FRIENDS,
@@ -202,14 +201,12 @@ export function buildBodyFigures(chart: D1Chart): BodyFigure[] {
     {
       key: 'D1',
       title: 'D1 – Kalapurusha',
-      subtitle: `Lagna ${RASI_NAMES[chart.ascendantRasi]}; houses mapped head (1st) to feet (12th)`,
       placements: d1,
       chips: buildChips(d1),
     },
     {
       key: 'D3',
       title: 'D3 – Drekkana',
-      subtitle: `D3 Lagna ${RASI_NAMES[d3AscendantRasi]}; Lagna in drekkana ${zone + 1} → ${DREKKANA_ZONE_LABELS[zone]} zone`,
       placements: d3,
       chips: buildChips(d3),
     },

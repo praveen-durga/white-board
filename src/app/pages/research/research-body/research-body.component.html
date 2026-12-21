@@ -1,15 +1,10 @@
-<h2>Body</h2>
-<p class="intro">
-  Planets placed on the body by house. Red = malefic (scar / injury / affliction), green = benefic
-  (mole / birthmark / strength). Hover a planet for details.
-</p>
+<h2>Medical figure</h2>
 
 <div class="figures">
   @for (figure of figures(); track figure.key) {
     <figure class="figure">
       <figcaption>
         <span class="figure-title">{{ figure.title }}</span>
-        <span class="figure-subtitle">{{ figure.subtitle }}</span>
       </figcaption>
       <svg viewBox="0 0 200 440" role="img" [attr.aria-label]="figure.title">
         <ng-container *ngTemplateOutlet="person" />
@@ -25,59 +20,125 @@
   }
 </div>
 
-<div class="details">
-  @for (figure of figures(); track figure.key) {
-    <div class="table-container">
-      <h3>{{ figure.title }}</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>Planet</th>
-            <th>House</th>
-            <th>Body part</th>
-            <th>Indication</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (placement of figure.placements; track placement.graha) {
-            <tr>
-              <td class="planet" [class.malefic]="placement.isMalefic">{{ placement.graha }}</td>
-              <td>{{ placement.house }}</td>
-              <td>{{ placement.part.label }}</td>
-              <td>{{ placement.note }}</td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  }
-</div>
-
+<!-- Anatomical (medical chart) figure, front view on a 200 x 440 grid; the person's right is the viewer's left. -->
 <ng-template #person>
-  <svg:g class="silhouette">
+  <svg:g class="skin">
     <svg:ellipse cx="78" cy="38" rx="3.5" ry="6" />
     <svg:ellipse cx="122" cy="38" rx="3.5" ry="6" />
-    <svg:circle cx="100" cy="36" r="22" />
-    <svg:rect x="92" y="56" width="16" height="18" rx="4" />
-    <svg:path d="M70 76 Q100 70 130 76 L136 190 Q100 204 64 190 Z" />
-    <svg:path d="M64 188 L136 188 L132 238 L68 238 Z" />
-    <svg:path d="M70 80 L48 92 L36 200 L48 203 L62 112 Z" />
-    <svg:path d="M130 80 L152 92 L164 200 L152 203 L138 112 Z" />
-    <svg:path d="M70 234 L98 234 L94 420 L74 420 Z" />
-    <svg:path d="M102 234 L130 234 L126 420 L106 420 Z" />
-    <svg:circle cx="42" cy="207" r="6" />
-    <svg:circle cx="158" cy="207" r="6" />
-    <svg:ellipse cx="84" cy="423" rx="11" ry="5" />
-    <svg:ellipse cx="116" cy="423" rx="11" ry="5" />
+    <svg:path
+      d="M91 56 C90 70 84 75 72 78 C60 81 52 86 50 96 C47 110 45 125 44 140 C42 160 38 180 37 198 C35 204 36 213 40 216 C44 219 48 214 47 208 C48 204 49 201 50 198 C53 180 56 160 58 140 C59 128 61 118 62 112 C63 106 65 101 67 98 C68 120 68 150 66 175 C64 190 66 205 68 225 C70 260 72 300 75 330 C74 360 74 390 76 412 C71 418 71 425 80 427 C86 427 92 427 96 426 C98 422 96 416 95 412 C96 380 96 350 95 330 C97 300 98 270 100 240 C102 270 103 300 105 330 C104 350 104 380 105 412 C104 416 102 422 104 426 C108 427 114 427 120 427 C129 425 129 418 124 412 C126 390 126 360 125 330 C128 300 130 260 132 225 C134 205 136 190 134 175 C132 150 132 120 133 98 C135 101 137 106 138 112 C139 118 141 128 142 140 C144 160 147 180 150 198 C151 201 152 204 153 208 C152 214 156 219 160 216 C164 213 165 204 163 198 C162 180 158 160 156 140 C155 125 153 110 150 96 C148 86 140 81 128 78 C116 75 110 70 109 56 Z"
+    />
+    <svg:ellipse cx="100" cy="36" rx="21" ry="23" />
+  </svg:g>
+  <svg:g class="bones">
+    <svg:path d="M71 81 Q85 85 98 79 M129 81 Q115 85 102 79" />
+    <svg:path class="faint" d="M100 80 V230" />
+    <svg:path
+      class="faint"
+      d="M76 98 Q100 92 124 98 M74 112 Q100 104 126 112 M74 126 Q100 118 126 126 M76 140 Q100 132 124 140"
+    />
+    <svg:path
+      d="M72 196 C74 216 88 226 100 224 C112 226 126 216 128 196 M88 214 Q100 206 112 214"
+    />
+    <svg:circle cx="84" cy="312" r="5" />
+    <svg:circle cx="116" cy="312" r="5" />
+  </svg:g>
+  <svg:g class="organs">
+    <svg:path
+      class="brain"
+      fill="#f4a6b7"
+      stroke="#c46a80"
+      d="M86 22 C86 12 114 12 114 22 C114 28 86 28 86 22 Z"
+    >
+      <svg:title>Brain</svg:title>
+    </svg:path>
+    <svg:path
+      class="gyri"
+      fill="none"
+      stroke="#c46a80"
+      d="M100 14 V27 M90 19 Q93 22 90 25 M110 19 Q107 22 110 25 M95 15 Q97 18 95 21 M105 15 Q103 18 105 21"
+    />
+    <svg:path
+      class="trachea"
+      fill="#ecdccb"
+      stroke="#b49a80"
+      d="M97 60 H103 V92 H97 Z M97 66 H103 M97 72 H103 M97 78 H103 M97 84 H103"
+    >
+      <svg:title>Trachea</svg:title>
+    </svg:path>
+    <svg:path
+      class="lung"
+      fill="#f7b2a8"
+      stroke="#cf7468"
+      d="M96 92 C84 88 74 98 72 120 C71 136 76 146 95 144 C97 128 97 108 96 92 Z"
+    >
+      <svg:title>Right lung</svg:title>
+    </svg:path>
+    <svg:path
+      class="lung"
+      fill="#f7b2a8"
+      stroke="#cf7468"
+      d="M104 92 C116 88 126 98 128 120 C129 136 124 146 112 145 C116 136 110 126 104 124 C105 112 105 100 104 92 Z"
+    >
+      <svg:title>Left lung</svg:title>
+    </svg:path>
+    <svg:path
+      class="heart"
+      fill="#d64545"
+      stroke="#a12c2c"
+      d="M103 112 C99 106 92 110 95 118 C97 124 104 130 108 134 C113 128 119 122 118 115 C117 108 108 107 103 112 Z"
+    >
+      <svg:title>Heart</svg:title>
+    </svg:path>
+    <svg:path
+      class="liver"
+      fill="#a0522d"
+      stroke="#6e3417"
+      d="M70 150 C80 144 104 145 112 150 C108 160 90 166 74 162 C70 160 69 154 70 150 Z"
+    >
+      <svg:title>Liver</svg:title>
+    </svg:path>
+    <svg:path
+      class="stomach"
+      fill="#e8a87c"
+      stroke="#b9754a"
+      d="M110 148 C124 144 131 154 126 164 C121 172 108 170 108 162 C112 160 112 154 110 148 Z"
+    >
+      <svg:title>Stomach</svg:title>
+    </svg:path>
+    <svg:ellipse class="kidney" fill="#b5523b" stroke="#7e3423" cx="82" cy="170" rx="5" ry="8">
+      <svg:title>Right kidney</svg:title>
+    </svg:ellipse>
+    <svg:ellipse class="kidney" fill="#b5523b" stroke="#7e3423" cx="118" cy="170" rx="5" ry="8">
+      <svg:title>Left kidney</svg:title>
+    </svg:ellipse>
+    <svg:path
+      class="colon"
+      fill="none"
+      stroke="#c99a6a"
+      stroke-width="4"
+      d="M80 202 V174 H120 V202 H104"
+    >
+      <svg:title>Large intestine</svg:title>
+    </svg:path>
+    <svg:path
+      class="intestine"
+      fill="none"
+      stroke="#e2b98d"
+      stroke-width="3"
+      d="M86 180 H114 Q118 184 114 188 H86 Q82 192 86 196 H112"
+    >
+      <svg:title>Small intestine</svg:title>
+    </svg:path>
+    <svg:ellipse class="bladder" fill="#f2d16b" stroke="#b89a35" cx="100" cy="212" rx="7" ry="5">
+      <svg:title>Bladder</svg:title>
+    </svg:ellipse>
   </svg:g>
   <svg:g class="face">
-    <svg:path class="hair" d="M78 34 Q78 13 100 13 Q122 13 122 34 Q114 21 100 21 Q86 21 78 34 Z" />
     <svg:path d="M86 29 Q91 26.5 96 29" />
     <svg:path d="M104 29 Q109 26.5 114 29" />
     <svg:ellipse class="eye" cx="91" cy="34" rx="3.5" ry="2" />
     <svg:ellipse class="eye" cx="109" cy="34" rx="3.5" ry="2" />
-    <svg:circle class="pupil" cx="91" cy="34" r="1.2" />
-    <svg:circle class="pupil" cx="109" cy="34" r="1.2" />
     <svg:path d="M100 35 L97.5 43 Q100 44.5 102.5 43" />
     <svg:path class="lips" d="M93.5 50 Q100 47.5 106.5 50 Q100 54 93.5 50 Z" />
   </svg:g>
