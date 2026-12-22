@@ -28,7 +28,7 @@ function tithiName(tithi: number): string {
 }
 
 // Karana = half-tithi (1-60): the first is Kimstughna, the last three Shakuni/Chatushpada/Naga, the rest cycle.
-function karanaName(karana: number): string {
+export function karanaName(karana: number): string {
   if (karana === 1) {
     return FIXED_KARANA_NAMES[3];
   }
@@ -39,7 +39,7 @@ function karanaName(karana: number): string {
 }
 
 // 12 day horas from sunrise to sunset and 12 night horas to the next sunrise.
-function hora(birthTime: Date, day: VedicDay) {
+export function hora(birthTime: Date, day: VedicDay) {
   const isDay = birthTime >= day.sunrise && birthTime < day.sunset;
   const start = isDay ? day.sunrise : day.sunset;
   const end = isDay ? day.sunset : day.nextSunrise;

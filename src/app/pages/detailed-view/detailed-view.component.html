@@ -1,0 +1,370 @@
+@let tx = tr();
+<a class="skip-link" href="#dv-main">{{ tx.text.skip }}</a>
+
+<header class="dv-header">
+  <div class="dv-header-inner">
+    <a class="home-link" routerLink="/">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 11l9 -7 9 7M5 10v10h14V10M10 20v-5h4v5" />
+      </svg>
+      {{ tx.text.home }}
+    </a>
+
+    <div class="identity">
+      <h1>{{ details?.name || tx.text.birthChart }}</h1>
+      @if (details; as info) {
+        <ul class="birth-facts" [attr.aria-label]="tx.text.birthDetails">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />
+            </svg>
+            <span class="sr-only">{{ tx.text.dateOfBirth }}</span>
+            {{ birthDate() }}
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18zM12 7v5l3 2" />
+            </svg>
+            <span class="sr-only">{{ tx.text.timeOfBirth }}</span>
+            {{ birthTime() }}
+          </li>
+          @if (info.cityLabel) {
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 21s-7 -6.2 -7 -11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 7a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0 -5z" />
+              </svg>
+              <span class="sr-only">{{ tx.text.placeOfBirth }}</span>
+              {{ info.cityLabel }}
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <div class="controls">
+      <div class="segmented" role="radiogroup" [attr.aria-label]="tx.text.language">
+        <svg class="segment-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5h8M8 3v2M5 11c3 -1 5 -3 6 -6M6 7c1 2 3 4 5 4M13 21l4 -10 4 10M14.5 17h5" />
+        </svg>
+        @for (option of languages; track option.value) {
+          <label
+            class="segment"
+            [class.selected]="lang() === option.value"
+            [attr.lang]="option.value"
+            [title]="option.english"
+          >
+            <input
+              type="radio"
+              name="dv-language"
+              class="sr-only"
+              [value]="option.value"
+              [checked]="lang() === option.value"
+              (change)="lang.set(option.value)"
+            />
+            {{ option.label }}
+          </label>
+        }
+      </div>
+
+      <div class="segmented" role="radiogroup" [attr.aria-label]="tx.text.chartStyle">
+        @for (option of styleOptions; track option.value) {
+          <label class="segment" [class.selected]="chartStyle() === option.value">
+            <input
+              type="radio"
+              name="dv-chart-style"
+              class="sr-only"
+              [value]="option.value"
+              [checked]="chartStyle() === option.value"
+              (change)="onStyleChange(option.value)"
+            />
+            @if (option.value === 'north') {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4h16v16H4zM4 4l16 16M20 4L4 20M12 4l8 8 -8 8 -8 -8z" />
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16" />
+              </svg>
+            }
+            {{ option.value === 'north' ? tx.text.north : tx.text.south }}
+          </label>
+        }
+      </div>
+
+      <div class="text-size" role="group" [attr.aria-label]="tx.text.textSize">
+        <button
+          type="button"
+          [disabled]="!canShrinkText()"
+          (click)="onTextSize(-1)"
+          [attr.aria-label]="tx.text.smaller"
+          [title]="tx.text.smaller"
+        >
+          A<span aria-hidden="true" class="minus">−</span>
+        </button>
+        <span class="text-size-value" aria-live="polite">{{ textPercent() }}%</span>
+        <button
+          type="button"
+          class="bigger"
+          [disabled]="!canGrowText()"
+          (click)="onTextSize(1)"
+          [attr.aria-label]="tx.text.larger"
+          [title]="tx.text.larger"
+        >
+          A<span aria-hidden="true">+</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="dv-main" class="dv-main" tabindex="-1">
+  @switch (status()) {
+    @case ('invalid') {
+      <section class="state-card">
+        <h2>{{ tx.text.missingTitle }}</h2>
+        <p>{{ tx.text.missingBody }}</p>
+        <a class="primary-action" routerLink="/">{{ tx.text.goHome }}</a>
+      </section>
+    }
+    @case ('error') {
+      <section class="state-card">
+        <h2>{{ tx.text.errorTitle }}</h2>
+        <p>{{ tx.text.errorBody }}</p>
+        <a class="primary-action" routerLink="/">{{ tx.text.goHome }}</a>
+      </section>
+    }
+    @case ('loading') {
+      <section class="state-card loading" aria-busy="true">
+        <span class="spinner" aria-hidden="true"></span>
+        <p>{{ tx.text.preparing }}</p>
+      </section>
+    }
+    @case ('ready') {
+      @if (anyTransit()) {
+        <div class="transit-banner" role="status">
+          <span>{{ tx.t('transitBanner', { time: transitTime() }) }}</span>
+          <button type="button" class="link-button" (click)="onRefreshTransit()">
+            {{ tx.text.updateNow }}
+          </button>
+        </div>
+      }
+
+      <section class="options-bar" [attr.aria-label]="tx.text.chartOptionsAria">
+        <span class="options-title">{{ tx.text.chartOptions }}</span>
+
+        <button
+          type="button"
+          class="toggle"
+          role="switch"
+          [attr.aria-checked]="showTransit()"
+          [class.on]="showTransit()"
+          (click)="onToggleTransit(!showTransit())"
+        >
+          <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+          {{ tx.text.showTransits }}
+        </button>
+
+        <button
+          type="button"
+          class="toggle"
+          role="switch"
+          [attr.aria-checked]="showArudhas()"
+          [class.on]="showArudhas()"
+          [title]="tx.text.arudhaHint"
+          (click)="showArudhas.set(!showArudhas())"
+        >
+          <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+          {{ tx.text.arudhaPadas }}
+        </button>
+
+        <div class="aspect-group" role="radiogroup" [attr.aria-label]="tx.text.aspects">
+          <span class="group-label">{{ tx.text.aspects }}</span>
+          @for (option of aspectOptions; track option.value) {
+            <button
+              type="button"
+              role="radio"
+              class="aspect-choice"
+              [attr.aria-checked]="aspectMode() === option.value"
+              [class.selected]="aspectMode() === option.value"
+              (click)="onPickAspect(option.value)"
+            >
+              {{ tx.aspectKind(option.value) }}
+            </button>
+          }
+        </div>
+
+        <button
+          type="button"
+          class="clear-button"
+          [disabled]="aspectMode() === 'none'"
+          (click)="onAspectModeChange('none')"
+        >
+          <span aria-hidden="true">✕</span> {{ tx.text.clearAspects }}
+        </button>
+      </section>
+
+      <section class="charts" [attr.aria-label]="tx.text.charts">
+        @if (chart(); as d1) {
+          <app-detailed-chart
+            [label]="tx.text.d1Label"
+            [tr]="tx"
+            [chart]="d1"
+            [chartStyle]="chartStyle()"
+            [transitGrahas]="d1Transit()"
+            [showTransit]="showTransit()"
+            [aspectMode]="aspectMode()"
+            [pinnedRasi]="pinnedRasi.d1()"
+            [extraLabels]="d1Arudhas()"
+            [showArudhas]="showArudhas()"
+            (arudhasToggled)="showArudhas.set($event)"
+            (transitToggled)="onToggleTransit($event)"
+            (aspectModeChange)="onAspectModeChange($event)"
+            (pinnedRasiChange)="pinnedRasi.d1.set($event)"
+          >
+            <h2 chartTitle class="chart-title">
+              D1 <span class="chart-subtitle">{{ tx.text.d1Subtitle }}</span>
+            </h2>
+          </app-detailed-chart>
+        }
+
+        @if (vargaChart(); as varga) {
+          <app-detailed-chart
+            [label]="vargaLabel()"
+            [tr]="tx"
+            [chart]="varga"
+            [chartStyle]="chartStyle()"
+            [transitGrahas]="vargaTransit()"
+            [showTransit]="showTransit()"
+            [aspectMode]="aspectMode()"
+            [pinnedRasi]="pinnedRasi.varga()"
+            [extraLabels]="vargaArudhas()"
+            [showArudhas]="showArudhas()"
+            (arudhasToggled)="showArudhas.set($event)"
+            (transitToggled)="onToggleTransit($event)"
+            (aspectModeChange)="onAspectModeChange($event)"
+            (pinnedRasiChange)="pinnedRasi.varga.set($event)"
+          >
+            <label chartTitle class="varga-picker">
+              <span class="sr-only">{{ tx.text.divisionalChart }}</span>
+              <select [ngModel]="vargaKey()" (ngModelChange)="onVargaChange($event)">
+                @for (option of vargaOptions; track option.key) {
+                  <option [value]="option.key">{{ tx.varga(option.key, option.label) }}</option>
+                }
+              </select>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6 -6" /></svg>
+            </label>
+          </app-detailed-chart>
+        }
+      </section>
+
+      <section class="details">
+        <article class="panel" aria-labelledby="dv-planets-title">
+          <h2 id="dv-planets-title" class="panel-title">{{ tx.text.planetPositions }}</h2>
+          <div class="table-scroll">
+            <table class="planets">
+              <thead>
+                <tr>
+                  <th scope="col">{{ tx.text.colPlanet }}</th>
+                  <th scope="col">{{ tx.text.colSign }}</th>
+                  <th scope="col">{{ tx.text.colDegree }}</th>
+                  <th scope="col">{{ tx.text.colNakshatra }}</th>
+                  <th scope="col">{{ tx.text.colPada }}</th>
+                  <th scope="col" [title]="tx.text.avasthaHint">{{ tx.text.colAvastha }}</th>
+                  <th scope="col" [title]="tx.text.speedHint">{{ tx.text.colSpeed }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of positionRows(); track row.body) {
+                  <tr [class.lagna-row]="!row.graha">
+                    <th scope="row" class="body">
+                      <span class="body-badge" aria-hidden="true">{{
+                        row.graha ? tx.abbr(row.graha) : tx.terms.ascendantAbbr
+                      }}</span>
+                      {{ row.graha ? tx.planet(row.graha) : tx.terms.ascendant }}
+                      @if (row.flags.includes('R')) {
+                        <span class="flag retro" [title]="tx.text.retrograde">{{ tx.text.retro }}</span>
+                      }
+                      @if (row.flags.includes('C')) {
+                        <span class="flag combust" [title]="tx.text.combust">{{ tx.text.combust }}</span>
+                      }
+                    </th>
+                    <td>{{ tx.rasiFromEnglish(row.rasi) }}</td>
+                    <td class="num">{{ row.degree }}</td>
+                    <td>
+                      @if (row.graha && isKetuNakshatra(row.nakshatra)) {
+                        <button
+                          type="button"
+                          class="nakshatra-link"
+                          [title]="tx.t('ketuLink', { graha: tx.planet(row.graha), nakshatra: tx.nakshatraFromEnglish(row.nakshatra) })"
+                          (click)="openKetuNakshatraNotes(row)"
+                        >
+                          {{ tx.nakshatraFromEnglish(row.nakshatra) }}
+                          <svg class="plain" viewBox="0 0 16 16" aria-hidden="true">
+                            <circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.5" />
+                            <circle cx="8" cy="4.75" r="1" fill="currentColor" />
+                            <path d="M8 7v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                          </svg>
+                        </button>
+                      } @else {
+                        {{ tx.nakshatraFromEnglish(row.nakshatra) }}
+                      }
+                    </td>
+                    <td class="num">{{ row.pada }}</td>
+                    <td>
+                      @if (row.jagradadi) {
+                        {{ tx.jagradadi(row.jagradadi) }}<span class="sub">{{ tx.baladi(row.baladi) }}</span>
+                      }
+                    </td>
+                    <td class="num">
+                      @if (row.speed) {
+                        {{ row.speed }}<span class="sub">{{ tx.gati(row.gati) }}</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="legend">{{ tx.text.positionsLegend }}</p>
+        </article>
+
+        <article class="panel" aria-labelledby="dv-panchang-title">
+          <h2 id="dv-panchang-title" class="panel-title">{{ tx.text.panchang }}</h2>
+          <dl class="panchang">
+            @for (row of panchangRows(); track row.label) {
+              <div class="panchang-row">
+                <dt>{{ row.label }}</dt>
+                <dd>
+                  <span class="value">{{ row.value }}</span>
+                  <span class="sub">{{ row.detail }}</span>
+                </dd>
+              </div>
+            }
+          </dl>
+
+          <h3 class="panel-subtitle">{{ tx.text.specialPoints }}</h3>
+          <dl class="panchang">
+            @for (row of specialPointRows(); track row.label) {
+              <div class="panchang-row">
+                <dt>{{ row.label }}</dt>
+                <dd>
+                  <span class="value">{{ row.value }}</span>
+                  <span class="sub">{{ row.detail }}</span>
+                </dd>
+              </div>
+            }
+          </dl>
+        </article>
+      </section>
+
+      @if (ketuNakshatraNotes(); as notes) {
+        <app-pg-ketu-nakshatra-dialog
+          [graha]="notes.graha"
+          [nakshatra]="notes.nakshatra"
+          [pada]="notes.pada"
+          (closed)="ketuNakshatraNotes.set(null)"
+        />
+      }
+    }
+  }
+</main>

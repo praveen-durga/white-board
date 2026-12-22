@@ -1,0 +1,135 @@
+<article class="card" [attr.aria-label]="label()">
+  <header class="card-head">
+    <div class="card-title">
+      <ng-content select="[chartTitle]" />
+    </div>
+  </header>
+
+  <div class="chart-frame" [class.with-transit]="!!transitGrahas()">
+    <app-rasi-chart
+      [chartData]="chart()"
+      [styleOverride]="chartStyle()"
+      [outerGrahas]="transitGrahas()"
+      [extraLabels]="extraLabels()"
+      [grahaAbbreviations]="tr().terms.planetAbbr"
+      [ascendantLabel]="tr().terms.ascendant"
+    />
+    <svg
+      #overlay
+      class="overlay"
+      [class.hoverable]="aspectMode() !== 'none'"
+      [attr.viewBox]="viewBox()"
+      preserveAspectRatio="xMidYMin meet"
+      xmlns="http://www.w3.org/2000/svg"
+      role="img"
+      [attr.aria-label]="tr().t('chartAria', { label: label() })"
+      (pointermove)="onPointerMove($event)"
+      (pointerleave)="onPointerLeave()"
+      (contextmenu)="onContextMenu($event)"
+    >
+      @if (shownView(); as view) {
+        <polygon class="aspect-source" [attr.points]="view.source" />
+        @for (line of view.lines; track line.key) {
+          <g class="aspect">
+            <polygon class="aspect-cell" [attr.points]="line.cell" />
+            <path class="aspect-line" [attr.d]="line.path" />
+            @if (line.arrowHead) {
+              <path class="aspect-line" [attr.d]="line.arrowHead" />
+            }
+            <text class="aspect-label" [attr.x]="line.label.x" [attr.y]="line.label.y">
+              {{ line.text }}
+            </text>
+          </g>
+        }
+      }
+    </svg>
+  </div>
+
+  @if (hoverSummary()) {
+    <p class="hover-summary">{{ hoverSummary() }}</p>
+  } @else if (pinnedSummary(); as summary) {
+    <section class="aspect-summary" aria-live="polite">
+      <h4>{{ summary.title }}</h4>
+      <ul>
+        @for (target of summary.targets; track target.key) {
+          <li>
+            <strong>{{ target.sign }}</strong>
+            <span class="muted">· {{ target.house }}</span>
+            @if (target.planets) {
+              <span class="planets">· {{ target.planets }}</span>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+  } @else if (aspectMode() !== 'none') {
+    <p class="hint">{{ tr().text.tipHover }}</p>
+  } @else {
+    <p class="hint">{{ tr().text.tipNone }}</p>
+  }
+</article>
+
+@if (menu(); as current) {
+  <div
+    #menuElement
+    class="menu"
+    role="menu"
+    [attr.aria-label]="menuHeading()"
+    [style.left.px]="menuPosition()!.left"
+    [style.top.px]="menuPosition()!.top"
+    (keydown)="onMenuKeyDown($event)"
+  >
+    <div class="menu-title">{{ menuHeading() }}</div>
+
+    <button
+      type="button"
+      role="menuitemcheckbox"
+      class="menu-item"
+      [attr.aria-checked]="showTransit()"
+      [class.checked]="showTransit()"
+      (click)="onToggleTransit()"
+    >
+      <span class="check" aria-hidden="true">{{ showTransit() ? '✓' : '' }}</span>
+      {{ tr().text.showTransits }}
+    </button>
+
+    <button
+      type="button"
+      role="menuitemcheckbox"
+      class="menu-item"
+      [attr.aria-checked]="showArudhas()"
+      [class.checked]="showArudhas()"
+      (click)="onToggleArudhas()"
+    >
+      <span class="check" aria-hidden="true">{{ showArudhas() ? '✓' : '' }}</span>
+      {{ tr().text.showArudhas }}
+    </button>
+
+    <div class="menu-section">{{ tr().text.aspectsFromSign }}</div>
+    @for (option of aspectOptions; track option.value) {
+      <button
+        type="button"
+        role="menuitemradio"
+        class="menu-item"
+        [attr.aria-checked]="isPinned(option.value)"
+        [class.checked]="isPinned(option.value)"
+        (click)="onPickAspect(option.value)"
+      >
+        <span class="check" aria-hidden="true">{{ isPinned(option.value) ? '✓' : '' }}</span>
+        {{ tr().aspectKind(option.value) }}
+      </button>
+    }
+
+    <div class="menu-divider" role="separator"></div>
+    <button
+      type="button"
+      role="menuitem"
+      class="menu-item danger"
+      [disabled]="aspectMode() === 'none'"
+      (click)="onClearAspects()"
+    >
+      <span class="check" aria-hidden="true">✕</span>
+      {{ tr().text.clearAspects }}
+    </button>
+  </div>
+}

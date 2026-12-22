@@ -72,6 +72,9 @@ export class RasiChartComponent {
   styleOverride = input<ChartStyle | null>(null);
   // Zodiac arc (from -> to, forward) to shade, e.g. Sun to Moon for the chart's light.
   arc = input<LongitudeArc | null>(null);
+  // Planet abbreviations and the Ascendant's label, for charts shown in another language.
+  grahaAbbreviations = input<Record<Graha, string>>(GRAHA_ABBREVIATIONS);
+  ascendantLabel = input('Asc');
 
   protected chartStyle = computed(() => this.styleOverride() ?? this.chartStyleService.style());
   protected hasOuterChart = computed(() => this.outerGrahas() !== null);
@@ -96,6 +99,7 @@ export class RasiChartComponent {
     const munthaRasi = this.munthaRasi();
     const showDegrees = this.showDegrees();
     const extraLabels = this.extraLabels();
+    const ascendantLabel = this.ascendantLabel();
     const chartStyle = this.chartStyle();
     const isFixedRasi = IS_FIXED_RASI_STYLE[chartStyle];
     const regionPolygons = REGION_POLYGONS_BY_STYLE[chartStyle];
@@ -143,7 +147,7 @@ export class RasiChartComponent {
           showDegrees && ascendantLongitude !== undefined
             ? ` ${formatDegreeInRasi(ascendantLongitude)}`
             : '';
-        labels.unshift({ baseText: 'Asc', isCombust: false, degreeSuffix });
+        labels.unshift({ baseText: ascendantLabel, isCombust: false, degreeSuffix });
       }
 
       const { scale: labelFit, positions } = fitLabels(
@@ -201,7 +205,7 @@ export class RasiChartComponent {
   });
 
   private buildGrahaLabel(graha: GrahaPosition, showDegrees: boolean): PendingLabel {
-    const abbreviation = GRAHA_ABBREVIATIONS[graha.graha];
+    const abbreviation = this.grahaAbbreviations()[graha.graha];
     const baseText = graha.isRetrograde ? `(${abbreviation})` : abbreviation;
     const degreeSuffix = showDegrees ? ` ${formatDegreeInRasi(graha.longitude)}` : '';
 
@@ -209,7 +213,7 @@ export class RasiChartComponent {
   }
 
   private buildOuterGrahaText(graha: GrahaPosition): string {
-    const abbreviation = GRAHA_ABBREVIATIONS[graha.graha];
+    const abbreviation = this.grahaAbbreviations()[graha.graha];
     const baseText = graha.isRetrograde ? `(${abbreviation})` : abbreviation;
     const withCombust = graha.isCombust ? `${baseText}*` : baseText;
     return `${withCombust} ${formatDegreeInRasi(graha.longitude)}`;

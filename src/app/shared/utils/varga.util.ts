@@ -54,12 +54,72 @@ export function calculateD10Rasi(longitude: number): number {
   return (start + Math.floor(degreeInRasi / 3)) % 12;
 }
 
+// D12 (Dwadasamsa): twelve 2°30' parts counted from the sign itself.
+export function calculateD12Rasi(longitude: number): number {
+  const { rasi, degreeInRasi } = toRasiAndDegree(longitude);
+  return (rasi + Math.floor(degreeInRasi / 2.5)) % 12;
+}
+
+// D16 (Shodasamsa): sixteen 1°52'30" parts; movable signs start from Aries, fixed from Leo, dual from Sagittarius.
+export function calculateD16Rasi(longitude: number): number {
+  const { rasi, degreeInRasi } = toRasiAndDegree(longitude);
+  const start = [0, 4, 8][modality(rasi)];
+  return (start + Math.floor(degreeInRasi / (30 / 16))) % 12;
+}
+
+// D24 (Chaturvimsamsa): twenty-four 1°15' parts; odd signs start from Leo, even signs from Cancer.
+export function calculateD24Rasi(longitude: number): number {
+  const { rasi, degreeInRasi } = toRasiAndDegree(longitude);
+  const start = isOddRasi(rasi) ? 4 : 3;
+  return (start + Math.floor(degreeInRasi / 1.25)) % 12;
+}
+
+// D30 (Trimsamsa): unequal parts ruled by Mars, Saturn, Jupiter, Mercury and Venus, each mapped to that planet's
+// odd sign in odd signs (Aries, Aquarius, Sagittarius, Gemini, Libra) and to its even sign, in reverse order, in even
+// signs (Taurus, Virgo, Pisces, Capricorn, Scorpio).
+const D30_ODD: [number, number][] = [
+  [5, 0],
+  [10, 10],
+  [18, 8],
+  [25, 2],
+  [30, 6],
+];
+const D30_EVEN: [number, number][] = [
+  [5, 1],
+  [12, 5],
+  [20, 11],
+  [25, 9],
+  [30, 7],
+];
+
+export function calculateD30Rasi(longitude: number): number {
+  const { rasi, degreeInRasi } = toRasiAndDegree(longitude);
+  const parts = isOddRasi(rasi) ? D30_ODD : D30_EVEN;
+  return (parts.find(([end]) => degreeInRasi < end) ?? parts[parts.length - 1])[1];
+}
+
+// D60 (Shashtiamsa): sixty 0°30' parts counted from the sign itself.
+export function calculateD60Rasi(longitude: number): number {
+  const { rasi, degreeInRasi } = toRasiAndDegree(longitude);
+  return (rasi + Math.floor(degreeInRasi * 2)) % 12;
+}
+
 export const VARGA_OPTIONS: VargaOption[] = [
   { key: 'D2', label: 'D2 - Hora', calculateRasi: calculateD2Rasi },
   { key: 'D3', label: 'D3 - Drekkana', calculateRasi: calculateD3Rasi },
   { key: 'D4', label: 'D4 - Chaturthamsa', calculateRasi: calculateD4Rasi },
   { key: 'D9', label: 'D9 - Navamsa', calculateRasi: calculateD9Rasi },
   { key: 'D10', label: 'D10 - Dasamsa', calculateRasi: calculateD10Rasi },
+];
+
+// The detailed view's varga picker: the vargas above plus the finer divisions.
+export const EXTENDED_VARGA_OPTIONS: VargaOption[] = [
+  ...VARGA_OPTIONS,
+  { key: 'D12', label: 'D12 - Dwadasamsa', calculateRasi: calculateD12Rasi },
+  { key: 'D16', label: 'D16 - Shodasamsa', calculateRasi: calculateD16Rasi },
+  { key: 'D24', label: 'D24 - Chaturvimsamsa', calculateRasi: calculateD24Rasi },
+  { key: 'D30', label: 'D30 - Trimsamsa', calculateRasi: calculateD30Rasi },
+  { key: 'D60', label: 'D60 - Shashtiamsa', calculateRasi: calculateD60Rasi },
 ];
 
 // Every planet (and the Lagna, when its degree is known) moved into its varga sign.

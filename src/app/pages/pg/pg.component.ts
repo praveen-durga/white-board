@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { BirthDetailsFormComponent } from '../../features/birth-chart';
 import { BirthDetails } from '../../shared/models';
 import { D1Chart, EphemerisService, Graha, GrahaPosition, VedicDay } from '../../shared/services';
@@ -24,6 +25,7 @@ import {
   VARGA_OPTIONS,
   wallTimeToUtc,
 } from '../../shared/utils';
+import { saveDetailedViewDetails } from '../detailed-view/detailed-view.util';
 import { PgDrawingBoardComponent } from './pg-drawing-board/pg-drawing-board.component';
 import { PgWhiteboardComponent } from './pg-whiteboard/pg-whiteboard.component';
 import { PgKetuNakshatraDialogComponent } from './pg-ketu-nakshatra-dialog/pg-ketu-nakshatra-dialog.component';
@@ -82,6 +84,7 @@ import {
   imports: [
     NgTemplateOutlet,
     FormsModule,
+    RouterLink,
     BirthDetailsFormComponent,
     ButtonComponent,
     PgDrawingBoardComponent,
@@ -100,6 +103,8 @@ export class PgComponent {
   // Birth moment, its timezone and Vedic day, for the panchang (day is null where the Sun doesn't rise or set).
   protected birth = signal<{ instant: Date; timeZone: string; day: VedicDay | null } | null>(null);
   protected formDetails = signal<BirthDetails>(buildDefaultPgDetails(new Date()));
+  // Id of the "Detailed view" link: the chart last shown, saved in the browser so its details stay out of the URL.
+  protected detailedViewId = signal<string | null>(null);
   protected tool = signal<PgTool>('line');
   protected color = signal(PG_DEFAULT_COLOR);
   protected width = signal(PG_DEFAULT_WIDTH);
@@ -461,6 +466,7 @@ export class PgComponent {
     this.birth.set({ instant, timeZone: details.timezone, day });
     this.chart.set(chart);
     this.birthPlace = details;
+    this.detailedViewId.set(saveDetailedViewDetails(details));
     if (this.showTransit()) {
       await this.refreshTransit();
     }
