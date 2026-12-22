@@ -21,7 +21,6 @@ import {
 } from '../../shared/utils';
 import { KETU_NAKSHATRAS, KetuNakshatra } from '../pg/ketu-nakshatra.data';
 import {
-  PG_ASPECT_OPTIONS,
   PG_BHAVA_CHALIT_OPTIONS,
   PG_CHALIT_EQUAL,
   PG_DEFAULT_VARGA,
@@ -30,6 +29,9 @@ import { PgAspectKind, PgAspectMode, PgChartStyle, PgPositionRow } from '../pg/p
 import { PgKetuNakshatraDialogComponent } from '../pg/pg-ketu-nakshatra-dialog/pg-ketu-nakshatra-dialog.component';
 import { buildPositionRows } from '../pg/utils/pg-positions.util';
 import { DetailedChartComponent } from './detailed-chart/detailed-chart.component';
+import { DvDetailsComponent } from './dv-details/dv-details.component';
+import { DvHeaderComponent } from './dv-header/dv-header.component';
+import { DvOptionsBarComponent } from './dv-options-bar/dv-options-bar.component';
 import {
   arudhaPadas,
   groupJaiminiLabels,
@@ -52,7 +54,15 @@ type DetailedViewPrefs = { style: PgChartStyle; textScale: number; lang?: DvLang
 // larger text: big type, high contrast, generous touch targets and a text-size control.
 @Component({
   selector: 'app-detailed-view',
-  imports: [FormsModule, RouterLink, DetailedChartComponent, PgKetuNakshatraDialogComponent],
+  imports: [
+    FormsModule,
+    RouterLink,
+    DetailedChartComponent,
+    DvHeaderComponent,
+    DvOptionsBarComponent,
+    DvDetailsComponent,
+    PgKetuNakshatraDialogComponent,
+  ],
   templateUrl: './detailed-view.component.html',
   styleUrl: './detailed-view.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -89,15 +99,12 @@ export class DetailedViewComponent {
   // Sign whose aspects stay drawn on each chart, picked from that chart's right-click menu.
   protected pinnedRasi = { d1: signal<number | null>(null), varga: signal<number | null>(null) };
 
-  protected aspectOptions = PG_ASPECT_OPTIONS;
   protected vargaOptions = [
     ...EXTENDED_VARGA_OPTIONS.map(({ key, label }) => ({ key, label })),
     ...PG_BHAVA_CHALIT_OPTIONS,
   ];
-  protected styleOptions: { value: PgChartStyle }[] = [{ value: 'north' }, { value: 'south' }];
 
   // The page's language (English, Telugu or Hindi); everything on the page follows it.
-  protected languages = DV_LANGUAGES;
   protected lang = signal<DvLang>('en');
   protected tr = computed(() => dvTranslator(this.lang()));
 

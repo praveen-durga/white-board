@@ -1,0 +1,104 @@
+@use '../dv-shared';
+@reference 'tailwindcss';
+
+:host {
+  @apply block;
+}
+
+@include dv-shared.base;
+
+// One row of options used by both charts.
+.options-bar {
+  @apply flex items-center gap-x-6 gap-y-3 flex-wrap px-5 py-4 rounded-2xl;
+  background: var(--color-base-100);
+  border: 1px solid var(--dv-border);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 8px 24px rgb(30 27 75 / 6%);
+}
+
+.options-title {
+  @apply font-bold;
+  font-size: calc(1.2rem * var(--dv-scale, 1));
+}
+
+.toggle {
+  @apply inline-flex items-center gap-3 px-3 rounded-xl font-semibold;
+  min-height: 3rem;
+
+  &:hover {
+    background: var(--dv-tint);
+  }
+
+  .switch {
+    @apply relative inline-block shrink-0 rounded-full;
+    width: 3.25rem;
+    height: 1.9rem;
+    background: var(--dv-border-strong);
+    transition: background 0.15s;
+  }
+
+  .knob {
+    @apply absolute rounded-full;
+    top: 0.2rem;
+    left: 0.2rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: #fff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+    transition: transform 0.15s;
+  }
+
+  &.on {
+    color: var(--color-primary);
+
+    .switch {
+      background: var(--color-primary);
+    }
+
+    .knob {
+      transform: translateX(1.35rem);
+    }
+  }
+}
+
+.aspect-group {
+  @apply inline-flex items-center gap-2 flex-wrap;
+
+  .group-label {
+    @apply font-semibold mr-1;
+    color: var(--dv-muted);
+  }
+}
+
+.aspect-choice {
+  @apply px-4 rounded-xl font-semibold;
+  min-height: 3rem;
+  color: var(--dv-ink);
+  border: 2px solid var(--dv-border-strong);
+  transition: background 0.15s, border-color 0.15s;
+
+  &:hover {
+    border-color: var(--color-primary);
+    background: var(--dv-tint);
+  }
+
+  &.selected {
+    color: #fff;
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+}
+
+.clear-button {
+  @apply inline-flex items-center gap-2 px-4 rounded-xl font-semibold ml-auto;
+  min-height: 3rem;
+  color: oklch(48% 0.2 25);
+  border: 2px solid color-mix(in oklch, oklch(48% 0.2 25) 40%, transparent);
+
+  &:hover:not(:disabled) {
+    background: oklch(96% 0.02 25);
+  }
+
+  &:disabled {
+    @apply opacity-40 cursor-not-allowed;
+  }
+}

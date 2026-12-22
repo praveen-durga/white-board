@@ -10,7 +10,6 @@ import {
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { BirthDetailsFormComponent } from '../../features/birth-chart';
 import { BirthDetails } from '../../shared/models';
 import { D1Chart, EphemerisService, Graha, GrahaPosition, VedicDay } from '../../shared/services';
@@ -25,6 +24,7 @@ import {
   VARGA_OPTIONS,
   wallTimeToUtc,
 } from '../../shared/utils';
+import { DetailedViewLinkComponent } from '../detailed-view/detailed-view-link/detailed-view-link.component';
 import { saveDetailedViewDetails } from '../detailed-view/detailed-view.util';
 import { PgDrawingBoardComponent } from './pg-drawing-board/pg-drawing-board.component';
 import { PgWhiteboardComponent } from './pg-whiteboard/pg-whiteboard.component';
@@ -84,7 +84,7 @@ import {
   imports: [
     NgTemplateOutlet,
     FormsModule,
-    RouterLink,
+    DetailedViewLinkComponent,
     BirthDetailsFormComponent,
     ButtonComponent,
     PgDrawingBoardComponent,

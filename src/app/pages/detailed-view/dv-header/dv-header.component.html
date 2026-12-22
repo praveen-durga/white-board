@@ -1,0 +1,116 @@
+@let tx = tr();
+<header class="dv-header">
+  <div class="dv-header-inner">
+    <a class="home-link" routerLink="/">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M3 11l9 -7 9 7M5 10v10h14V10M10 20v-5h4v5" />
+      </svg>
+      {{ tx.text.home }}
+    </a>
+
+    <div class="identity">
+      <h1>{{ details()?.name || tx.text.birthChart }}</h1>
+      @if (details(); as info) {
+        <ul class="birth-facts" [attr.aria-label]="tx.text.birthDetails">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4" />
+            </svg>
+            <span class="sr-only">{{ tx.text.dateOfBirth }}</span>
+            {{ birthDate() }}
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0 -18zM12 7v5l3 2" />
+            </svg>
+            <span class="sr-only">{{ tx.text.timeOfBirth }}</span>
+            {{ birthTime() }}
+          </li>
+          @if (info.cityLabel) {
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 21s-7 -6.2 -7 -11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 7a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0 -5z" />
+              </svg>
+              <span class="sr-only">{{ tx.text.placeOfBirth }}</span>
+              {{ info.cityLabel }}
+            </li>
+          }
+        </ul>
+      }
+    </div>
+
+    <div class="controls">
+      <div class="segmented" role="radiogroup" [attr.aria-label]="tx.text.language">
+        <svg class="segment-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5h8M8 3v2M5 11c3 -1 5 -3 6 -6M6 7c1 2 3 4 5 4M13 21l4 -10 4 10M14.5 17h5" />
+        </svg>
+        @for (option of languages; track option.value) {
+          <label
+            class="segment"
+            [class.selected]="lang() === option.value"
+            [attr.lang]="option.value"
+            [title]="option.english"
+          >
+            <input
+              type="radio"
+              name="dv-language"
+              class="sr-only"
+              [value]="option.value"
+              [checked]="lang() === option.value"
+              (change)="langChange.emit(option.value)"
+            />
+            {{ option.label }}
+          </label>
+        }
+      </div>
+
+      <div class="segmented" role="radiogroup" [attr.aria-label]="tx.text.chartStyle">
+        @for (option of styleOptions; track option.value) {
+          <label class="segment" [class.selected]="chartStyle() === option.value">
+            <input
+              type="radio"
+              name="dv-chart-style"
+              class="sr-only"
+              [value]="option.value"
+              [checked]="chartStyle() === option.value"
+              (change)="styleChange.emit(option.value)"
+            />
+            @if (option.value === 'north') {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4h16v16H4zM4 4l16 16M20 4L4 20M12 4l8 8 -8 8 -8 -8z" />
+              </svg>
+            } @else {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16" />
+              </svg>
+            }
+            {{ option.value === 'north' ? tx.text.north : tx.text.south }}
+          </label>
+        }
+      </div>
+
+      <div class="text-size" role="group" [attr.aria-label]="tx.text.textSize">
+        <button
+          type="button"
+          [disabled]="!canShrinkText()"
+          (click)="textSize.emit(-1)"
+          [attr.aria-label]="tx.text.smaller"
+          [title]="tx.text.smaller"
+        >
+          A<span aria-hidden="true" class="minus">−</span>
+        </button>
+        <span class="text-size-value" aria-live="polite">{{ textPercent() }}%</span>
+        <button
+          type="button"
+          class="bigger"
+          [disabled]="!canGrowText()"
+          (click)="textSize.emit(1)"
+          [attr.aria-label]="tx.text.larger"
+          [title]="tx.text.larger"
+        >
+          A<span aria-hidden="true">+</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>

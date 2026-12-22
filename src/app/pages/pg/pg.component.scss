@@ -23,29 +23,6 @@
     @apply flex justify-center my-6;
   }
 
-  .detailed-view-link {
-    @apply flex justify-end mb-2;
-
-    a {
-      @apply inline-flex items-center gap-1.5 px-3 py-1.5 rounded font-semibold;
-      color: var(--color-primary);
-      border: 1px solid color-mix(in oklch, var(--color-primary) 35%, transparent);
-
-      &:hover {
-        background: color-mix(in oklch, var(--color-primary) 8%, transparent);
-      }
-
-      svg {
-        @apply w-4 h-4;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-    }
-  }
-
   .palette {
     @apply sticky top-0 z-10 flex flex-nowrap items-center gap-4 p-3 mb-4 rounded-lg overflow-x-auto;
     border: 1px solid var(--color-base-300);

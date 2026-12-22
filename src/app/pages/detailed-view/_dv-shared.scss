@@ -1,0 +1,15 @@
+// Rules every part of the detailed view shares: stroked line icons and a strong focus ring.
+@mixin base {
+  svg:not(.plain) {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--dv-focus);
+    outline-offset: 2px;
+  }
+}

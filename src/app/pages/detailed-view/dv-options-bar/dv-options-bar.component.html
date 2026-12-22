@@ -1,0 +1,54 @@
+@let tx = tr();
+<section class="options-bar" [attr.aria-label]="tx.text.chartOptionsAria">
+  <span class="options-title">{{ tx.text.chartOptions }}</span>
+
+  <button
+    type="button"
+    class="toggle"
+    role="switch"
+    [attr.aria-checked]="showTransit()"
+    [class.on]="showTransit()"
+    (click)="transitToggle.emit(!showTransit())"
+  >
+    <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+    {{ tx.text.showTransits }}
+  </button>
+
+  <button
+    type="button"
+    class="toggle"
+    role="switch"
+    [attr.aria-checked]="showArudhas()"
+    [class.on]="showArudhas()"
+    [title]="tx.text.arudhaHint"
+    (click)="arudhasToggle.emit(!showArudhas())"
+  >
+    <span class="switch" aria-hidden="true"><span class="knob"></span></span>
+    {{ tx.text.arudhaPadas }}
+  </button>
+
+  <div class="aspect-group" role="radiogroup" [attr.aria-label]="tx.text.aspects">
+    <span class="group-label">{{ tx.text.aspects }}</span>
+    @for (option of aspectOptions; track option.value) {
+      <button
+        type="button"
+        role="radio"
+        class="aspect-choice"
+        [attr.aria-checked]="aspectMode() === option.value"
+        [class.selected]="aspectMode() === option.value"
+        (click)="aspectPick.emit(option.value)"
+      >
+        {{ tx.aspectKind(option.value) }}
+      </button>
+    }
+  </div>
+
+  <button
+    type="button"
+    class="clear-button"
+    [disabled]="aspectMode() === 'none'"
+    (click)="clearAspects.emit()"
+  >
+    <span aria-hidden="true">✕</span> {{ tx.text.clearAspects }}
+  </button>
+</section>
