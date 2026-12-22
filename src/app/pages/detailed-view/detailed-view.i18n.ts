@@ -327,6 +327,8 @@ type DvTerms = {
   planetAbbr: Record<Graha, string>;
   ascendant: string;
   ascendantAbbr: string;
+  // The Ascendant's label inside the charts (short, as it shares the sign with the planets).
+  ascendantChart: string;
   rasis: string[];
   nakshatras: string[];
   tithis: string[];
@@ -363,6 +365,7 @@ const EN_TERMS: DvTerms = {
   planetAbbr: GRAHA_ABBREVIATIONS,
   ascendant: 'Ascendant',
   ascendantAbbr: 'As',
+  ascendantChart: 'Asc',
   rasis: [...RASI_NAMES],
   nakshatras: [...NAKSHATRA_NAMES],
   tithis: [...TITHI_NAMES],
@@ -411,6 +414,7 @@ const TE_TERMS: DvTerms = {
   },
   ascendant: 'లగ్నం',
   ascendantAbbr: 'ల',
+  ascendantChart: 'లగ్నం',
   rasis: ['మేషం', 'వృషభం', 'మిథునం', 'కర్కాటకం', 'సింహం', 'కన్య', 'తుల', 'వృశ్చికం', 'ధనుస్సు', 'మకరం', 'కుంభం', 'మీనం'],
   nakshatras: [
     'అశ్విని', 'భరణి', 'కృత్తిక', 'రోహిణి', 'మృగశిర', 'ఆర్ద్ర', 'పునర్వసు', 'పుష్యమి', 'ఆశ్లేష',
@@ -504,6 +508,7 @@ const HI_TERMS: DvTerms = {
   },
   ascendant: 'लग्न',
   ascendantAbbr: 'ल',
+  ascendantChart: 'लग्न',
   rasis: ['मेष', 'वृषभ', 'मिथुन', 'कर्क', 'सिंह', 'कन्या', 'तुला', 'वृश्चिक', 'धनु', 'मकर', 'कुंभ', 'मीन'],
   nakshatras: [
     'अश्विनी', 'भरणी', 'कृत्तिका', 'रोहिणी', 'मृगशिरा', 'आर्द्रा', 'पुनर्वसु', 'पुष्य', 'आश्लेषा',

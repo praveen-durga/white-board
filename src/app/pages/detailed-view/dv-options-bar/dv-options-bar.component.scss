@@ -76,7 +76,7 @@
   border: 2px solid var(--dv-border-strong);
   transition: background 0.15s, border-color 0.15s;
 
-  &:hover {
+  &:hover:not(.selected) {
     border-color: var(--color-primary);
     background: var(--dv-tint);
   }
