@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, computed, effect, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { BirthDetails } from '../../../shared/models';
 import { Ayanamsa, NodeType } from '../../../shared/services';
 import { InputComponent, SelectComponent, SelectOption } from '../../../shared/ui/atoms';
-import { CITY_LABELS, findCityByLabel, TIME_ZONES } from '../../../shared/utils';
+import { findPlaceByLabel, searchPlaces, TIME_ZONES } from '../../../shared/utils';
 
 const AYANAMSA_OPTIONS: SelectOption[] = [
   { value: 'lahiri', label: 'Lahiri' },
@@ -47,7 +47,8 @@ export class BirthDetailsFormComponent {
   });
 
   protected cityOptionsId = computed(() => `${this.formId()}-city-options`);
-  protected cityOptions = CITY_LABELS;
+  protected cityOptions = signal<readonly string[]>([]);
+  private citySearchId = 0;
   protected timezoneOptions = TIMEZONE_OPTIONS;
   protected ayanamsaOptions = AYANAMSA_OPTIONS;
   protected nodeTypeOptions = NODE_TYPE_OPTIONS;
@@ -142,7 +143,7 @@ export class BirthDetailsFormComponent {
 
   protected onCityLabelSelect(event: Event): void {
     const inputVal = (event.target as HTMLInputElement).value;
-    const city = findCityByLabel(inputVal);
+    const city = findPlaceByLabel(inputVal);
 
     if (city) {
       this.form.patchValue({
@@ -150,7 +151,15 @@ export class BirthDetailsFormComponent {
         lat: String(city.lat),
         lng: String(city.lng),
       });
+      return;
     }
+
+    const query = ++this.citySearchId;
+    void searchPlaces(inputVal).then((labels) => {
+      if (query === this.citySearchId) {
+        this.cityOptions.set(labels);
+      }
+    });
   }
 
   protected onSubmit(): void {
