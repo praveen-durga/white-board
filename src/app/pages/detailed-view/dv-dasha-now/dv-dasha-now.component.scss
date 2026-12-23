@@ -1,0 +1,42 @@
+@reference 'tailwindcss';
+
+:host {
+  @apply block;
+}
+
+// ── Running now ───────────────────────────────────────────────────────
+.now-card {
+  @apply mb-6 p-4 rounded-xl;
+  background: var(--dv-tint);
+  border: 2px solid color-mix(in oklch, var(--color-primary) 35%, transparent);
+}
+
+.now-title {
+  @apply font-bold mb-3;
+  font-size: calc(1.15rem * var(--dv-scale, 1));
+}
+
+.now-chain {
+  @apply flex flex-wrap gap-3;
+
+  li {
+    @apply flex flex-col px-4 py-2 rounded-lg;
+    background: var(--color-base-100);
+    border: 1px solid var(--dv-border);
+  }
+}
+
+.now-level {
+  font-size: calc(0.85rem * var(--dv-scale, 1));
+  color: var(--dv-muted);
+}
+
+.now-lord {
+  @apply font-bold;
+  font-size: calc(1.2rem * var(--dv-scale, 1));
+}
+
+.now-until {
+  font-size: calc(0.9rem * var(--dv-scale, 1));
+  color: var(--dv-muted);
+}

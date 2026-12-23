@@ -27,6 +27,23 @@ export function calculateD2Rasi(longitude: number): number {
   return sunHora ? 4 : 3;
 }
 
+// D2 Uma-Shambhu Hora (as Shadbala's Saptavargaja Bala reads it): each half of a sign maps to a sign of the
+// same pair, odd signs counting forward and even signs backward.
+export function calculateD2UmaShambhuRasi(longitude: number): number {
+  const { rasi, degreeInRasi } = toRasiAndDegree(longitude);
+  const half = degreeInRasi < 15 ? 0 : 1;
+  const base = (rasi % 6) * 2;
+  return isOddRasi(rasi) ? base + half : base + 1 - half;
+}
+
+// D7 (Saptamsa): odd signs count from the sign itself, even signs from the 7th.
+export function calculateD7Rasi(longitude: number): number {
+  const { rasi, degreeInRasi } = toRasiAndDegree(longitude);
+  const division = Math.floor(degreeInRasi / (30 / 7));
+  const start = isOddRasi(rasi) ? rasi : (rasi + 6) % 12;
+  return (start + division) % 12;
+}
+
 // D3 (Drekkana): each 10° third maps to the sign itself, the 5th from it, or the 9th from it.
 export function calculateD3Rasi(longitude: number): number {
   const { rasi, degreeInRasi } = toRasiAndDegree(longitude);

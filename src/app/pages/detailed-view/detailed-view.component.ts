@@ -41,6 +41,7 @@ import {
 import { buildDvPanchangRows } from './detailed-view-panchang.util';
 import { DV_LANGUAGES, DvLang, dvTranslator } from './detailed-view.i18n';
 import { buildSpecialPointRows } from './detailed-view-points.util';
+import { ShadbalaInputs } from './detailed-view-shadbala.util';
 import { formatBirthDate, formatBirthTime, loadDetailedViewDetails } from './detailed-view.util';
 
 // Text-size steps of the A− / A+ control, as a multiplier of the page's (already large) base sizes.
@@ -86,6 +87,8 @@ export class DetailedViewComponent {
   protected transitChart = signal<D1Chart | null>(null);
   protected transitAt = signal<Date | null>(null);
   private sripatiStarts = signal<number[] | null>(null);
+  // Obliquity and ayanamsa at birth, for Shadbala.
+  private shadbalaBase = signal<{ obliquity: number; ayanamsaDeg: number } | null>(null);
 
   // South Indian by default; a style picked here is remembered for this view.
   protected chartStyle = signal<PgChartStyle>('south');
@@ -234,6 +237,17 @@ export class DetailedViewComponent {
     return chart ? buildSpecialPointRows(chart, this.tr()) : [];
   });
 
+  protected birthInstant = computed(() => this.birth()?.instant ?? null);
+
+  // Shadbala needs the birth day's sunrise and sunset; without them its tab says so.
+  protected shadbalaInputs = computed((): ShadbalaInputs | null => {
+    const birth = this.birth();
+    const base = this.shadbalaBase();
+    return birth?.day && base && this.details
+      ? { instant: birth.instant, day: birth.day, geoLongitude: this.details.lng, ...base }
+      : null;
+  });
+
   protected ketuNakshatraNotes = signal<{
     graha: Graha;
     nakshatra: KetuNakshatra;
@@ -320,7 +334,7 @@ export class DetailedViewComponent {
   private async loadChart(details: BirthDetails): Promise<void> {
     try {
       const instant = wallTimeToUtc(details.dob, details.tob, details.timezone);
-      const [chart, day, sripatiStarts] = await Promise.all([
+      const [chart, day, sripatiStarts, shadbalaBase] = await Promise.all([
         this.ephemeris.calculateD1Chart(
           instant,
           details.lat,
@@ -334,8 +348,10 @@ export class DetailedViewComponent {
         this.ephemeris
           .calculateSripatiHouseStarts(instant, details.lat, details.lng, details.ayanamsa)
           .catch(() => null),
+        this.ephemeris.calculateShadbalaInputs(instant, details.ayanamsa).catch(() => null),
       ]);
       this.sripatiStarts.set(sripatiStarts);
+      this.shadbalaBase.set(shadbalaBase);
       this.birth.set({ instant, day });
       this.chart.set(chart);
       this.status.set('ready');

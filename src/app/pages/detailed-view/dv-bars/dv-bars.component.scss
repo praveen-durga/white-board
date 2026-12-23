@@ -1,0 +1,137 @@
+@use '../dv-shared';
+@reference 'tailwindcss';
+
+:host {
+  @apply block mb-6;
+  --dv-strong: var(--color-primary);
+  --dv-weak: oklch(55% 0.16 40);
+}
+
+@include dv-shared.base;
+
+.caption {
+  @apply mb-3;
+  font-size: calc(0.95rem * var(--dv-scale, 1));
+  color: var(--dv-muted);
+}
+
+// Many columns on a narrow screen scroll sideways instead of squeezing their text.
+.scroll {
+  @apply overflow-x-auto pb-2;
+}
+
+.columns {
+  @apply grid gap-2;
+  grid-template-columns: repeat(var(--dv-count, 7), minmax(6.5em, 1fr));
+  font-size: calc(1.05rem * var(--dv-scale, 1));
+}
+
+.column {
+  @apply flex flex-col;
+}
+
+// The plot leaves room above the tallest column for its value; a faint line marks each whole rupa.
+.plot {
+  @apply relative block;
+  height: calc(17rem * var(--dv-scale, 1));
+  padding-top: 3.2em;
+  border-bottom: 2px solid var(--dv-border-strong);
+}
+
+.area {
+  @apply relative block h-full;
+  background: linear-gradient(to top, var(--dv-border) 1px, transparent 1px) 0 100% / 100%
+    calc(100% / var(--dv-steps, 10)) repeat-y;
+}
+
+.fill {
+  @apply absolute bottom-0 rounded-t-md;
+  left: 18%;
+  right: 18%;
+  background: var(--dv-strong);
+}
+
+.tone-weak .fill {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--dv-weak) 0 6px,
+    color-mix(in oklch, var(--dv-weak) 70%, white) 6px 10px
+  );
+}
+
+.tone-top .fill {
+  background: color-mix(in oklch, var(--dv-strong) 100%, black 10%);
+}
+
+.tone-plain .fill {
+  background: color-mix(in oklch, var(--dv-strong) 60%, white);
+}
+
+// The minimum the planet needs: a dark line across its column.
+.mark {
+  @apply absolute rounded-sm;
+  left: 8%;
+  right: 8%;
+  height: 4px;
+  margin-bottom: -2px;
+  background: var(--dv-ink);
+  box-shadow: 0 0 0 2px var(--color-base-100);
+}
+
+.value {
+  @apply absolute left-0 right-0 flex flex-col items-center leading-tight;
+  padding-bottom: 0.35em;
+  font-variant-numeric: tabular-nums;
+
+  strong {
+    font-size: 1.15em;
+  }
+}
+
+.unit {
+  font-size: 0.75em;
+  color: var(--dv-muted);
+}
+
+.foot {
+  @apply flex flex-col items-center gap-1 pt-3 text-center;
+}
+
+.name {
+  @apply inline-flex flex-col items-center gap-1 font-bold;
+}
+
+.badge {
+  @apply inline-flex items-center justify-center rounded-lg font-bold;
+  min-width: 2.4em;
+  height: 1.9em;
+  font-size: 0.8em;
+  color: var(--color-primary);
+  background: var(--dv-tint);
+}
+
+.sub {
+  font-size: 0.82em;
+  color: var(--dv-muted);
+}
+
+.status {
+  @apply inline-flex items-center gap-1 font-bold;
+  font-size: 0.9em;
+  color: var(--dv-weak);
+
+  &.strong {
+    color: var(--dv-strong);
+  }
+
+  svg {
+    @apply w-5 h-5 shrink-0;
+  }
+}
+
+.rank {
+  @apply px-2 rounded-md font-semibold;
+  font-size: 0.78em;
+  color: var(--dv-muted);
+  background: var(--dv-page);
+}

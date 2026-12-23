@@ -1,0 +1,62 @@
+@use '../dv-shared';
+@reference 'tailwindcss';
+
+:host {
+  @apply flex flex-col gap-6;
+}
+
+@include dv-shared.base;
+@include dv-shared.panel;
+@include dv-shared.data-table;
+
+.summary {
+  @apply mb-5 font-bold;
+  font-size: calc(1.15rem * var(--dv-scale, 1));
+}
+
+// ── Tables ────────────────────────────────────────────────────────────
+.table-head {
+  @apply flex flex-wrap items-center justify-between gap-3 mb-3;
+}
+
+.note {
+  font-size: calc(0.95rem * var(--dv-scale, 1));
+  color: var(--dv-muted);
+}
+
+.action {
+  @apply inline-flex items-center gap-2 px-4 rounded-xl font-semibold cursor-pointer;
+  min-height: 3rem;
+  font-size: calc(1rem * var(--dv-scale, 1));
+  border: 2px solid var(--dv-border-strong);
+  background: var(--color-base-100);
+
+  svg {
+    @apply w-5 h-5;
+  }
+
+  &:hover {
+    background: var(--dv-tint);
+  }
+}
+
+.data {
+  .part th {
+    @apply font-normal;
+    padding-left: 2.25rem;
+    color: var(--dv-muted);
+  }
+
+  .part td {
+    color: var(--dv-muted);
+  }
+
+  .total {
+    @apply font-bold;
+    background: color-mix(in oklch, var(--dv-accent) 10%, transparent) !important;
+  }
+}
+
+.bhava-grid {
+  @apply flex flex-col;
+}

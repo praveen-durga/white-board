@@ -1,25 +1,77 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
-import { KETU_NAKSHATRAS, KetuNakshatra } from '../../pg/ketu-nakshatra.data';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { D1Chart } from '../../../shared/services';
 import { PgPanchangRow, PgPositionRow } from '../../pg/pg.model';
+import { DvDashaComponent } from '../dv-dasha/dv-dasha.component';
+import { DvPanchangComponent } from '../dv-panchang/dv-panchang.component';
+import { DvPlanetsComponent } from '../dv-planets/dv-planets.component';
+import { DvShadbalaComponent } from '../dv-shadbala/dv-shadbala.component';
+import { ShadbalaInputs } from '../detailed-view-shadbala.util';
+import { DvTabTextKey } from '../detailed-view-tabs.i18n';
 import { DvTranslator } from '../detailed-view.i18n';
 
-// Below the charts: the planet positions table, and the panchang with its special points.
+export type DvTab = 'planets' | 'panchang' | 'dasha' | 'shadbala';
+
+const TABS: { key: DvTab; label: DvTabTextKey }[] = [
+  { key: 'planets', label: 'tabPlanets' },
+  { key: 'panchang', label: 'tabPanchang' },
+  { key: 'dasha', label: 'tabDasha' },
+  { key: 'shadbala', label: 'tabShadbala' },
+];
+
+// Below the charts: tabs for the planet details, the panchang, the Vimshottari dasha and Shadbala. A tab is built
+// the first time it is opened and then kept, so an opened dasha tree survives switching tabs.
 @Component({
   selector: 'app-dv-details',
+  imports: [DvPlanetsComponent, DvPanchangComponent, DvDashaComponent, DvShadbalaComponent],
   templateUrl: './dv-details.component.html',
   styleUrl: './dv-details.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DvDetailsComponent {
   tr = input.required<DvTranslator>();
+  chart = input.required<D1Chart>();
+  birth = input.required<Date>();
+  timeZone = input.required<string>();
   positionRows = input<PgPositionRow[]>([]);
   panchangRows = input<PgPanchangRow[]>([]);
   specialPointRows = input<PgPanchangRow[]>([]);
+  shadbalaInputs = input<ShadbalaInputs | null>(null);
 
   // A planet in a Ketu nakshatra was pressed: open its predictions.
   ketuNakshatraOpen = output<PgPositionRow>();
 
-  protected isKetuNakshatra(nakshatra: string): nakshatra is KetuNakshatra {
-    return (KETU_NAKSHATRAS as string[]).includes(nakshatra);
+  protected tabs = TABS;
+  protected active = signal<DvTab>('planets');
+  protected opened = signal<ReadonlySet<DvTab>>(new Set(['planets']));
+
+  protected moonLongitude(): number {
+    return this.chart().grahas.find(({ graha }) => graha === 'Moon')!.longitude;
+  }
+
+  protected select(tab: DvTab): void {
+    this.active.set(tab);
+    this.opened.update((tabs) => (tabs.has(tab) ? tabs : new Set([...tabs, tab])));
+  }
+
+  // Arrow keys, Home and End move between tabs (and open them), as the ARIA tabs pattern expects.
+  protected onTabKey(event: KeyboardEvent): void {
+    const index = TABS.findIndex(({ key }) => key === this.active());
+    const last = TABS.length - 1;
+    const next =
+      event.key === 'ArrowRight'
+        ? (index + 1) % TABS.length
+        : event.key === 'ArrowLeft'
+          ? (index + last) % TABS.length
+          : event.key === 'Home'
+            ? 0
+            : event.key === 'End'
+              ? last
+              : -1;
+    if (next < 0) {
+      return;
+    }
+    event.preventDefault();
+    this.select(TABS[next].key);
+    document.getElementById(`dv-tab-${TABS[next].key}`)?.focus();
   }
 }

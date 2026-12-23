@@ -1,0 +1,56 @@
+<figure>
+  @if (caption()) {
+    <figcaption class="caption" [class.sr-only]="captionHidden()">{{ caption() }}</figcaption>
+  }
+  <div class="scroll">
+    <ul
+      class="columns"
+      role="list"
+      [style.--dv-steps]="steps()"
+      [style.--dv-count]="bars().length"
+    >
+      @for (bar of bars(); track bar.id) {
+        <li [class]="'column tone-' + bar.tone">
+          <span class="plot">
+            <span class="area">
+              <span class="fill" aria-hidden="true" [style.height.%]="bar.percent"></span>
+              @if (bar.markPercent !== undefined) {
+                <span class="mark" aria-hidden="true" [style.bottom.%]="bar.markPercent"></span>
+              }
+              <span class="value" [style.bottom.%]="valueBottom(bar)">
+                <strong>{{ bar.value }}</strong>
+                <span class="unit">{{ bar.unit }}</span>
+              </span>
+            </span>
+          </span>
+          <span class="foot">
+            <span class="name">
+              <span class="badge" aria-hidden="true">{{ bar.badge }}</span>
+              {{ bar.label }}
+            </span>
+            @if (bar.labelDetail) {
+              <span class="sub">{{ bar.labelDetail }}</span>
+            }
+            @if (bar.status; as status) {
+              <span class="status" [class.strong]="status.strong">
+                @if (status.strong) {
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 4l9 16H3z" />
+                    <path d="M12 10v4.5M12 17.5v.01" />
+                  </svg>
+                }
+                {{ status.label }}
+              </span>
+            }
+            @if (bar.valueDetail) {
+              <span class="sub">{{ bar.valueDetail }}</span>
+            }
+            <span class="rank">{{ bar.rank }}</span>
+          </span>
+        </li>
+      }
+    </ul>
+  </div>
+</figure>

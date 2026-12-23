@@ -1,0 +1,103 @@
+@let tx = tr();
+@if (!rows().length) {
+  <article class="panel">
+    <h2 class="panel-title">{{ tx.tab.shadbalaTitle }}</h2>
+    <p class="panel-intro" role="status">{{ tx.tab.shadbalaUnavailable }}</p>
+  </article>
+} @else {
+  <article class="panel" aria-labelledby="dv-shadbala-title">
+    <h2 id="dv-shadbala-title" class="panel-title">{{ tx.tab.shadbalaTitle }}</h2>
+    <p class="panel-intro">{{ tx.tab.shadbalaIntro }}</p>
+    <p class="summary">{{ planetSummary() }}</p>
+
+    <app-dv-bars [bars]="planetBars()" [steps]="planetScale()" [caption]="tx.tab.minLegend" />
+
+    <div class="table-head">
+      <p class="note">{{ tx.tab.unitsNote }}</p>
+      <button
+        type="button"
+        class="action"
+        [attr.aria-expanded]="showBreakdown()"
+        (click)="showBreakdown.set(!showBreakdown())"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          @if (showBreakdown()) {
+            <path d="M6 12h12" />
+          } @else {
+            <path d="M12 6v12M6 12h12" />
+          }
+        </svg>
+        {{ showBreakdown() ? tx.tab.hideBreakdown : tx.tab.showBreakdown }}
+      </button>
+    </div>
+    <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="tx.tab.shadbalaTitle">
+      <table class="data">
+        <caption class="sr-only">{{ tx.tab.shadbalaTitle }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ tx.tab.colBala }}</th>
+            @for (row of rows(); track row.graha) {
+              <th scope="col" class="num">{{ tx.planet(row.graha) }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of lines(); track line.key) {
+            <tr [class.part]="line.part" [class.total]="line.total">
+              <th scope="row">{{ tx.tab[line.key] }}</th>
+              @for (row of rows(); track row.graha) {
+                <td class="num">{{ tx.num(line.value(row), line.digits ?? 2) }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <article class="panel" aria-labelledby="dv-bhava-title">
+    <h2 id="dv-bhava-title" class="panel-title">{{ tx.tab.bhavaBalaTitle }}</h2>
+    <p class="panel-intro">{{ tx.tab.bhavaIntro }}</p>
+    <p class="summary">{{ bhavaSummary() }}</p>
+
+    <div class="bhava-grid">
+      <app-dv-bars
+        [bars]="bhavaBars()"
+        [steps]="bhavaScale()"
+        [caption]="tx.tab.bhavaLegend"
+      />
+
+      <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="tx.tab.bhavaBalaTitle">
+        <table class="data">
+          <caption class="sr-only">{{ tx.tab.bhavaBalaTitle }}. {{ tx.tab.unitsNote }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ tx.tab.colHouse }}</th>
+              <th scope="col">{{ tx.tab.colSign }}</th>
+              <th scope="col" class="num">{{ tx.tab.bhavadhipati }}</th>
+              <th scope="col" class="num">{{ tx.tab.bhavaDig }}</th>
+              <th scope="col" class="num">{{ tx.tab.bhavaDrishti }}</th>
+              <th scope="col" class="num">{{ tx.tab.totalVirupas }}</th>
+              <th scope="col" class="num">{{ tx.tab.totalRupas }}</th>
+              <th scope="col" class="num">{{ tx.tab.rank }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of bhavaRows(); track row.house) {
+              <tr>
+                <th scope="row">{{ house(row) }}</th>
+                <td>{{ tx.rasi(row.rasi) }}</td>
+                <td class="num">{{ tx.num(row.lordBala) }}</td>
+                <td class="num">{{ tx.num(row.dig) }}</td>
+                <td class="num">{{ tx.num(row.drishti) }}</td>
+                <td class="num">{{ tx.num(row.total) }}</td>
+                <td class="num"><strong>{{ tx.num(row.rupas) }}</strong></td>
+                <td class="num">{{ row.rank }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </article>
+}

@@ -13,3 +13,84 @@
     outline-offset: 2px;
   }
 }
+
+// A white card holding one section of a tab, with an underlined title.
+@mixin panel {
+  .panel {
+    @apply p-6 rounded-2xl;
+    background: var(--color-base-100);
+    border: 1px solid var(--dv-border);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 8px 24px rgb(30 27 75 / 6%);
+
+    @media (width < 40rem) {
+      @apply p-4;
+    }
+  }
+
+  .panel-title {
+    @apply font-bold mb-4 pb-3 inline-block;
+    font-size: calc(1.5rem * var(--dv-scale, 1));
+    border-bottom: 3px solid var(--dv-accent);
+  }
+
+  .panel-intro {
+    @apply mb-5 max-w-[70ch];
+    font-size: calc(1.05rem * var(--dv-scale, 1));
+    color: var(--dv-muted);
+  }
+}
+
+// Large-print data tables: muted header band, zebra rows, tabular numbers.
+@mixin data-table {
+  .table-scroll {
+    @apply overflow-x-auto;
+  }
+
+  .data {
+    @apply w-full border-collapse;
+    font-size: calc(1.1rem * var(--dv-scale, 1));
+
+    thead th {
+      @apply px-3 py-3 text-left font-semibold uppercase tracking-wide whitespace-nowrap;
+      font-size: calc(0.85rem * var(--dv-scale, 1));
+      color: var(--dv-muted);
+      background: var(--dv-page);
+
+      &:first-child {
+        @apply rounded-l-lg;
+      }
+
+      &:last-child {
+        @apply rounded-r-lg;
+      }
+    }
+
+    tbody th,
+    td {
+      @apply px-3 py-3 text-left align-top whitespace-nowrap;
+      border-bottom: 1px solid var(--dv-border);
+    }
+
+    tbody tr:nth-child(even) {
+      background: color-mix(in oklch, var(--dv-page) 60%, transparent);
+    }
+
+    tbody tr:hover {
+      background: var(--dv-tint);
+    }
+
+    .num {
+      @apply text-right;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .body-badge {
+    @apply inline-flex items-center justify-center mr-2 rounded-lg font-bold;
+    min-width: 2.4em;
+    height: 1.9em;
+    font-size: 0.8em;
+    color: var(--color-primary);
+    background: var(--dv-tint);
+  }
+}

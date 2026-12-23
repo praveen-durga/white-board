@@ -12,6 +12,7 @@ import {
   YOGA_NAMES,
 } from '../pg/pg.data';
 import { PgAspectKind } from '../pg/pg.model';
+import { DV_TAB_TEXT, DvTabTextKey } from './detailed-view-tabs.i18n';
 
 // Languages of the detailed view (this route only; the rest of the app stays in English).
 export type DvLang = 'en' | 'te' | 'hi';
@@ -587,9 +588,12 @@ const BY_LANG: Record<DvLang, { text: Record<DvTextKey, string>; terms: DvTerms 
 export class DvTranslator {
   readonly text: Record<DvTextKey, string>;
   readonly terms: DvTerms;
+  // Words of the tabs below the charts (Dasha, Shadbala…).
+  readonly tab: Record<DvTabTextKey, string>;
 
   constructor(readonly lang: DvLang) {
     ({ text: this.text, terms: this.terms } = BY_LANG[lang]);
+    this.tab = DV_TAB_TEXT[lang];
   }
 
   get locale(): string {
@@ -601,6 +605,21 @@ export class DvTranslator {
     return this.text[key].replace(/\{(\w+)\}/g, (match, name) =>
       name in params ? String(params[name]) : match,
     );
+  }
+
+  // A tab text with {name} placeholders filled in.
+  tt(key: DvTabTextKey, params: Record<string, string | number> = {}): string {
+    return this.tab[key].replace(/\{(\w+)\}/g, (match, name) =>
+      name in params ? String(params[name]) : match,
+    );
+  }
+
+  // A number written the way the page's locale writes it, with a fixed number of decimals.
+  num(value: number, digits = 2): string {
+    return value.toLocaleString(this.locale, {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    });
   }
 
   planet(graha: Graha): string {

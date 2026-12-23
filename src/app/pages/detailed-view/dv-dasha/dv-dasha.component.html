@@ -1,0 +1,126 @@
+@let tx = tr();
+@let running = current();
+<article class="panel" aria-labelledby="dv-dasha-title">
+  <h2 id="dv-dasha-title" class="panel-title">{{ tx.tab.dashaTitle }}</h2>
+  <p class="panel-intro">{{ intro() }}</p>
+
+  @if (running.length) {
+    <app-dv-dasha-now [title]="tx.tab.runningNow" [items]="nowItems()" />
+  }
+
+  <div class="toolbar">
+    <p class="help">{{ tx.tab.dashaHelp }}</p>
+    <div class="actions">
+      @if (running.length) {
+        <button type="button" class="action primary" (click)="showCurrent()">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="8" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          {{ tx.tab.showCurrent }}
+        </button>
+      }
+      <button type="button" class="action" [disabled]="!expanded().size" (click)="collapseAll()">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15l5-5 5 5" /></svg>
+        {{ tx.tab.collapseAll }}
+      </button>
+    </div>
+  </div>
+
+  <div class="columns-head" aria-hidden="true">
+    <span>{{ tx.tab.colLord }}</span>
+    <span>{{ tx.tab.colStart }}</span>
+    <span>{{ tx.tab.colEnd }}</span>
+    <span>{{ tx.tab.colDuration }}</span>
+  </div>
+
+  <ng-container
+    *ngTemplateOutlet="list; context: { $implicit: mahas(), level: 0, parent: null }"
+  />
+</article>
+
+<ng-template #list let-periods let-level="level" let-parent="parent">
+  <div [class]="'level level-' + level">
+    @if (parent) {
+      <p class="level-caption" [id]="parent.id + '-caption'">
+        <span class="level-name">{{ levelName(level) }}</span>
+        <span class="level-path">{{ pathLabel(parent) }}</span>
+      </p>
+    }
+    <ul
+      class="periods"
+      role="list"
+      [attr.aria-labelledby]="parent ? parent.id + '-caption' : 'dv-dasha-title'"
+    >
+      @for (period of periods; track period.id) {
+        @let isOpen = expanded().has(period.id);
+        @let isNow = currentIds().has(period.id);
+        @let beforeBirth = period.end <= birth();
+        <li>
+          <ng-template #cells>
+            <span class="lord">
+              @if (period.level < lastLevel) {
+                <svg class="chevron" [class.open]="isOpen" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 6l6 6-6 6" />
+                </svg>
+              }
+              <span class="badge" aria-hidden="true">{{ tx.abbr(period.lord) }}</span>
+              <span class="lord-name">{{ tx.planet(period.lord) }}</span>
+              @if (isNow) {
+                <span class="tag now">{{ tx.tab.now }}</span>
+              }
+              @if (beforeBirth) {
+                <span class="tag past">{{ tx.tab.beforeBirth }}</span>
+              }
+            </span>
+            <span class="cell">
+              <span class="sr-only">{{ tx.tab.colStart }}: </span>{{ date(period.start, period.level) }}
+            </span>
+            <span class="cell">
+              <span class="sr-only">{{ tx.tab.colEnd }}: </span>{{ date(period.end, period.level) }}
+            </span>
+            <span class="cell duration">
+              <span class="sr-only">{{ tx.tab.colDuration }}: </span>{{ periodDuration(period) }}
+            </span>
+          </ng-template>
+
+          @if (period.level < lastLevel) {
+            <button
+              type="button"
+              class="period"
+              [class.current]="isNow"
+              [class.muted]="beforeBirth"
+              [attr.data-period]="period.id"
+              [attr.aria-expanded]="isOpen"
+              [attr.aria-controls]="isOpen ? period.id + '-sub' : null"
+              (click)="toggle(period)"
+            >
+              <ng-container *ngTemplateOutlet="cells" />
+            </button>
+          } @else {
+            <div
+              class="period leaf"
+              tabindex="-1"
+              [class.current]="isNow"
+              [class.muted]="beforeBirth"
+              [attr.data-period]="period.id"
+            >
+              <ng-container *ngTemplateOutlet="cells" />
+            </div>
+          }
+
+          @if (isOpen) {
+            <div [id]="period.id + '-sub'">
+              <ng-container
+                *ngTemplateOutlet="
+                  list;
+                  context: { $implicit: children(period), level: period.level + 1, parent: period }
+                "
+              />
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+</ng-template>

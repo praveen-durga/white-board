@@ -1,0 +1,26 @@
+@let tx = tr();
+<div class="columns">
+  <article class="panel" aria-labelledby="dv-panchang-title">
+    <h2 id="dv-panchang-title" class="panel-title">{{ tx.text.panchang }}</h2>
+    <ng-container *ngTemplateOutlet="list; context: { $implicit: panchangRows() }" />
+  </article>
+
+  <article class="panel" aria-labelledby="dv-points-title">
+    <h2 id="dv-points-title" class="panel-title">{{ tx.text.specialPoints }}</h2>
+    <ng-container *ngTemplateOutlet="list; context: { $implicit: specialPointRows() }" />
+  </article>
+</div>
+
+<ng-template #list let-rows>
+  <dl class="panchang">
+    @for (row of rows; track row.label) {
+      <div class="panchang-row">
+        <dt>{{ row.label }}</dt>
+        <dd>
+          <span class="value">{{ row.value }}</span>
+          <span class="sub">{{ row.detail }}</span>
+        </dd>
+      </div>
+    }
+  </dl>
+</ng-template>

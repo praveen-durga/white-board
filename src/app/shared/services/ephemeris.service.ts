@@ -20,6 +20,8 @@ const NODE_PLANET_IDS: Record<NodeType, number> = { mean: 10, true: 11 };
 const EPHEMERIS_FLAG_SWISS = 2;
 const EPHEMERIS_FLAG_SIDEREAL = 65536;
 const EPHEMERIS_FLAG_SPEED = 256;
+// calc_ut body id that returns the obliquity of the ecliptic (true, then mean).
+const ECLIPTIC_OBLIQUITY_AND_NUTATION = -1;
 const RISE_TRANSIT_RISE = 1;
 const RISE_TRANSIT_SET = 2;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -111,6 +113,19 @@ export class EphemerisService {
         Object.entries(grahaData).map(([graha, { longitude }]) => [graha, longitude]),
       ) as Record<Graha, number>;
     });
+  }
+
+  // The obliquity of the ecliptic and the ayanamsa (sidereal + ayanamsa = tropical) at a moment, which Shadbala's
+  // Ayana Bala and the Sun's Chesta Bala need.
+  async calculateShadbalaInputs(
+    datetime: Date,
+    ayanamsa: Ayanamsa,
+  ): Promise<{ obliquity: number; ayanamsaDeg: number }> {
+    const ephemeris = await this.#getEphemeris();
+    ephemeris.set_sid_mode(SIDEREAL_MODE_BY_AYANAMSA[ayanamsa], 0, 0);
+    const julianDay = this.#toJulianDay(ephemeris, datetime);
+    const [, obliquity] = ephemeris.calc_ut(julianDay, ECLIPTIC_OBLIQUITY_AND_NUTATION, 0);
+    return { obliquity, ayanamsaDeg: ephemeris.get_ayanamsa(julianDay) };
   }
 
   // Sripati house starts (Swiss Ephemeris 'S': Porphyry houses, which split each quadrant between the Ascendant

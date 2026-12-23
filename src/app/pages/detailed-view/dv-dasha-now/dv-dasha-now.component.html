@@ -1,0 +1,12 @@
+<section class="now-card" aria-labelledby="dv-dasha-now">
+  <h3 id="dv-dasha-now" class="now-title">{{ title() }}</h3>
+  <ol class="now-chain">
+    @for (item of items(); track item.id) {
+      <li>
+        <span class="now-level">{{ item.level }}</span>
+        <span class="now-lord">{{ item.lord }}</span>
+        <span class="now-until">→ {{ item.until }}</span>
+      </li>
+    }
+  </ol>
+</section>

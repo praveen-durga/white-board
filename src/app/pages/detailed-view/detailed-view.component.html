@@ -113,13 +113,19 @@
         }
       </section>
 
-      <app-dv-details
-        [tr]="tx"
-        [positionRows]="positionRows()"
-        [panchangRows]="panchangRows()"
-        [specialPointRows]="specialPointRows()"
-        (ketuNakshatraOpen)="openKetuNakshatraNotes($event)"
-      />
+      @if (chart(); as birthChart) {
+        <app-dv-details
+          [tr]="tx"
+          [chart]="birthChart"
+          [birth]="birthInstant()!"
+          [timeZone]="details!.timezone"
+          [shadbalaInputs]="shadbalaInputs()"
+          [positionRows]="positionRows()"
+          [panchangRows]="panchangRows()"
+          [specialPointRows]="specialPointRows()"
+          (ketuNakshatraOpen)="openKetuNakshatraNotes($event)"
+        />
+      }
 
       @if (ketuNakshatraNotes(); as notes) {
         <app-pg-ketu-nakshatra-dialog

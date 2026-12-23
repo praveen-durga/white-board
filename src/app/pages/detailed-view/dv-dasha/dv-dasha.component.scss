@@ -1,0 +1,191 @@
+@use '../dv-shared';
+@reference 'tailwindcss';
+
+:host {
+  @apply block;
+  --dv-row-cols: minmax(13em, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(7em, 0.8fr);
+}
+
+@include dv-shared.base;
+@include dv-shared.panel;
+
+// ── Toolbar ───────────────────────────────────────────────────────────
+.toolbar {
+  @apply flex flex-wrap items-center justify-between gap-4 mb-4;
+}
+
+.help {
+  font-size: calc(1rem * var(--dv-scale, 1));
+  color: var(--dv-muted);
+}
+
+.actions {
+  @apply flex flex-wrap gap-3;
+}
+
+.action {
+  @apply inline-flex items-center gap-2 px-4 rounded-xl font-semibold cursor-pointer;
+  min-height: 3rem;
+  font-size: calc(1rem * var(--dv-scale, 1));
+  border: 2px solid var(--dv-border-strong);
+  background: var(--color-base-100);
+
+  svg {
+    @apply w-5 h-5;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--dv-tint);
+  }
+
+  &:disabled {
+    @apply opacity-50 cursor-not-allowed;
+  }
+
+  &.primary {
+    color: var(--color-primary-content);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+
+    &:hover {
+      background: color-mix(in oklch, var(--color-primary) 85%, black);
+    }
+  }
+}
+
+// ── Period rows ───────────────────────────────────────────────────────
+.columns-head,
+.period {
+  @apply grid items-center gap-3;
+  grid-template-columns: var(--dv-row-cols);
+}
+
+.columns-head {
+  @apply px-4 py-3 rounded-lg font-semibold uppercase tracking-wide;
+  font-size: calc(0.85rem * var(--dv-scale, 1));
+  color: var(--dv-muted);
+  background: var(--dv-page);
+}
+
+.periods {
+  @apply flex flex-col;
+}
+
+.period {
+  @apply w-full px-4 py-3 text-left;
+  font-size: calc(1.1rem * var(--dv-scale, 1));
+  border-bottom: 1px solid var(--dv-border);
+  font-variant-numeric: tabular-nums;
+}
+
+button.period {
+  @apply cursor-pointer;
+
+  &:hover {
+    background: var(--dv-tint);
+  }
+
+  &[aria-expanded='true'] {
+    @apply font-semibold;
+    background: color-mix(in oklch, var(--dv-tint) 70%, transparent);
+  }
+}
+
+.period.current {
+  background: color-mix(in oklch, var(--dv-accent) 14%, transparent);
+  box-shadow: inset 4px 0 0 var(--dv-accent);
+}
+
+.period.muted .cell {
+  color: var(--dv-muted);
+}
+
+.lord {
+  @apply flex flex-wrap items-center gap-2 font-bold;
+}
+
+.chevron {
+  @apply w-5 h-5 shrink-0 transition-transform;
+  color: var(--color-primary);
+
+  &.open {
+    transform: rotate(90deg);
+  }
+}
+
+.badge {
+  @apply inline-flex items-center justify-center rounded-lg font-bold;
+  min-width: 2.4em;
+  height: 1.9em;
+  font-size: 0.8em;
+  color: var(--color-primary);
+  background: var(--dv-tint);
+}
+
+.leaf .lord {
+  padding-left: 1.75rem;
+}
+
+.tag {
+  @apply px-2 rounded-md font-semibold;
+  font-size: 0.72em;
+  line-height: 1.7;
+
+  &.now {
+    color: var(--color-primary-content);
+    background: var(--color-primary);
+  }
+
+  &.past {
+    color: var(--dv-muted);
+    background: var(--dv-page);
+  }
+}
+
+.duration {
+  color: var(--dv-muted);
+}
+
+// ── Nesting ───────────────────────────────────────────────────────────
+.level:not(.level-0) {
+  @apply ml-4 my-2 pl-3;
+  border-left: 3px solid color-mix(in oklch, var(--color-primary) 40%, transparent);
+
+  @media (width < 48rem) {
+    @apply ml-1 pl-2;
+  }
+}
+
+.level-caption {
+  @apply flex flex-wrap items-baseline gap-x-3 px-4 pt-2 pb-1;
+  font-size: calc(0.95rem * var(--dv-scale, 1));
+}
+
+.level-name {
+  @apply font-bold uppercase tracking-wide;
+  color: var(--color-primary);
+}
+
+.level-path {
+  color: var(--dv-muted);
+}
+
+// Narrow screens: the lord on its own line, the dates below it.
+@media (width < 48rem) {
+  .columns-head {
+    @apply hidden;
+  }
+
+  .period {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 0.25rem;
+  }
+
+  .lord {
+    grid-column: 1 / -1;
+  }
+
+  .duration {
+    grid-column: 1 / -1;
+  }
+}

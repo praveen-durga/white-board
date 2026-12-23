@@ -309,6 +309,18 @@ export class PgComponent {
       });
       return `${RASI_NAMES[rasi]} (${rasi + 1}) activates ${targets.join('; ')}.`;
     }
+    // Nadi aspects belong to the sign: its 5th, 7th and 9th, occupied or not.
+    if (rasi !== null && shown && mode === 'nadi') {
+      const targets = aspectCounts(mode, rasi).map((count) => {
+        const target = (rasi + count - 1) % 12;
+        const names = shown.grahas
+          .filter((position) => position.rasi === target)
+          .map(({ graha }) => graha)
+          .join(', ');
+        return `${RASI_NAMES[target]} (${HOUSE_ORDINALS[count - 1]})${names ? ` – ${names}` : ''}`;
+      });
+      return `${RASI_NAMES[rasi]} (${rasi + 1}) aspects ${targets.join('; ')}.`;
+    }
     if (rasi !== null && shown) {
       const placements = shown.grahas.map(({ graha, rasi: at }) => ({ graha, at }));
       const names = incomingAspects(placements, rasi, mode).map(

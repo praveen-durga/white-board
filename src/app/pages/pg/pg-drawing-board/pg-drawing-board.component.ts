@@ -144,22 +144,23 @@ export class PgDrawingBoardComponent {
       : [];
   });
 
-  // Hovering a sign: arrows from every planet aspecting it.
+  // Hovering a sign: arrows from every planet aspecting it (Rasi and Nadi: to the signs it aspects).
   protected incomingView = computed(() => {
     const rasi = this.hoveredRasi();
     const mode = this.aspectMode();
     if (rasi === null || mode === 'none') {
       return null;
     }
-    // Rasi aspects: the signs the hovered sign activates, each arrow labelled with that sign's number.
-    if (mode === 'rasi') {
+    // Rasi and Nadi aspects: the signs the hovered sign aspects, whether or not planets are there. Rasi arrows carry
+    // the aspected sign's number, Nadi arrows the count (5, 7, 9).
+    if (mode === 'rasi' || mode === 'nadi') {
       const { source, lines } = renderChartAspects(this.cells(), rasi, aspectCounts(mode, rasi));
       return {
         source,
         lines: lines.map((line) => ({
           ...line,
           key: String(line.rasi),
-          text: String(line.rasi + 1),
+          text: String(mode === 'rasi' ? line.rasi + 1 : line.aspect),
         })),
       };
     }

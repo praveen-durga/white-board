@@ -142,7 +142,7 @@ export class DetailedChartComponent {
   // Only one set of aspects is drawn at a time: the hovered planet or sign's, else the pinned sign's.
   protected shownView = computed(() => this.hoverView() ?? this.pinnedView());
 
-  // Hovering a planet: its own aspects. Hovering a sign: the planets aspecting it (Rasi aspects: the signs it aspects).
+  // Hovering a planet: its own aspects. Hovering a sign: the planets aspecting it (Rasi and Nadi: the signs it aspects).
   protected hoverView = computed<{ source: string; lines: AspectLine[] } | null>(() => {
     const kind = this.activeKind();
     if (!kind || this.isOnPinned()) {
@@ -165,11 +165,17 @@ export class DetailedChartComponent {
     if (rasi === null) {
       return null;
     }
-    if (kind === 'rasi') {
+    // Rasi and Nadi aspects belong to the sign itself, so its aspected signs light up whether or not planets are
+    // there (Nadi: the 5th, 7th and 9th).
+    if (kind === 'rasi' || kind === 'nadi') {
       const view = renderChartAspects(cells, rasi, aspectCounts(kind, rasi));
       return {
         source: view.source,
-        lines: view.lines.map((line) => ({ ...line, key: `rasi-${line.rasi}`, text: String(line.rasi + 1) })),
+        lines: view.lines.map((line) => ({
+          ...line,
+          key: `sign-${line.rasi}`,
+          text: this.arrowText(line.rasi, line.aspect),
+        })),
       };
     }
     const placements = this.chart().grahas.map(({ graha: g, rasi: at }) => ({ graha: g, at }));
@@ -203,10 +209,11 @@ export class DetailedChartComponent {
     if (rasi === null) {
       return '';
     }
-    if (kind === 'rasi') {
+    if (kind === 'rasi' || kind === 'nadi') {
       const targets = aspectCounts(kind, rasi).map((count) => {
         const target = (rasi + count - 1) % 12;
-        return `${tr.sign(target)}${occupants(this.grahasIn(target))}`;
+        const name = kind === 'rasi' ? tr.sign(target) : `${tr.rasi(target)} (${tr.ordinal(count)})`;
+        return `${name}${occupants(this.grahasIn(target))}`;
       });
       return tr.t('signAspects', { sign: tr.sign(rasi), targets: targets.join('; ') });
     }
