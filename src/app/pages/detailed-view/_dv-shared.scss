@@ -56,6 +56,11 @@
       color: var(--dv-muted);
       background: var(--dv-page);
 
+      // Number columns: the heading lines up with the right-aligned values under it.
+      &.num {
+        @apply text-right;
+      }
+
       &:first-child {
         @apply rounded-l-lg;
       }
@@ -69,6 +74,10 @@
     td {
       @apply px-3 py-3 text-left align-top whitespace-nowrap;
       border-bottom: 1px solid var(--dv-border);
+
+      &.num {
+        @apply text-right;
+      }
     }
 
     tbody tr:nth-child(even) {
