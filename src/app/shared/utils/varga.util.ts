@@ -50,10 +50,45 @@ export function calculateD3Rasi(longitude: number): number {
   return (rasi + Math.floor(degreeInRasi / 10) * 4) % 12;
 }
 
+// D3 Varanasi (Parivritti): the 36 thirds run on through the zodiac from Aries, so signs of one element share
+// the same three signs (fire Aries-Gemini, earth Cancer-Virgo, air Libra-Sagittarius, water Capricorn-Pisces).
+export function calculateD3VaranasiRasi(longitude: number): number {
+  const { rasi, degreeInRasi } = toRasiAndDegree(longitude);
+  return (rasi * 3 + Math.floor(degreeInRasi / 10)) % 12;
+}
+
+// D3 Jagannatha: each 10° third maps to the movable, fixed, then dual sign of the sign's own trine.
+export function calculateD3JagannathaRasi(longitude: number): number {
+  const { rasi, degreeInRasi } = toRasiAndDegree(longitude);
+  const start = [0, 9, 6, 3][rasi % 4]; // fire Aries, earth Capricorn, air Libra, water Cancer
+  return (start + Math.floor(degreeInRasi / 10) * 4) % 12;
+}
+
+// D3 Somanatha: the thirds of the odd signs run on forward from Aries, those of the even signs backward from Pisces.
+export function calculateD3SomanathaRasi(longitude: number): number {
+  const { rasi, degreeInRasi } = toRasiAndDegree(longitude);
+  const count = (Math.floor(rasi / 2) * 3 + Math.floor(degreeInRasi / 10)) % 12;
+  return isOddRasi(rasi) ? count : 11 - count;
+}
+
 // D4 (Chaturthamsa): the four 7°30' quarters map to the sign's kendras (1st, 4th, 7th, 10th from it).
 export function calculateD4Rasi(longitude: number): number {
   const { rasi, degreeInRasi } = toRasiAndDegree(longitude);
   return (rasi + Math.floor(degreeInRasi / 7.5) * 3) % 12;
+}
+
+// D6 (Shashthamsa): six 5° parts; odd signs start from Aries, even signs from Libra.
+export function calculateD6Rasi(longitude: number): number {
+  const { rasi, degreeInRasi } = toRasiAndDegree(longitude);
+  const start = isOddRasi(rasi) ? 0 : 6;
+  return (start + Math.floor(degreeInRasi / 5)) % 12;
+}
+
+// D8 (Ashtamsa): eight 3°45' parts; movable signs start from Aries, fixed from Sagittarius, dual from Leo.
+export function calculateD8Rasi(longitude: number): number {
+  const { rasi, degreeInRasi } = toRasiAndDegree(longitude);
+  const start = [0, 8, 4][modality(rasi)];
+  return (start + Math.floor(degreeInRasi / 3.75)) % 12;
 }
 
 // D9 (Navamsa): movable signs start from themselves, fixed from the 9th, dual from the 5th.
@@ -129,15 +164,21 @@ export const VARGA_OPTIONS: VargaOption[] = [
   { key: 'D10', label: 'D10 - Dasamsa', calculateRasi: calculateD10Rasi },
 ];
 
-// The detailed view's varga picker: the vargas above plus the finer divisions.
+// The detailed view's varga picker: the vargas above plus the other D3 schemes and further divisions,
+// in order of division (the sort is stable, so D3 stays ahead of its variants).
 export const EXTENDED_VARGA_OPTIONS: VargaOption[] = [
   ...VARGA_OPTIONS,
+  { key: 'D3V', label: 'D3V - Drekkana (Varanasi)', calculateRasi: calculateD3VaranasiRasi },
+  { key: 'D3J', label: 'D3J - Drekkana (Jagannatha)', calculateRasi: calculateD3JagannathaRasi },
+  { key: 'D3S', label: 'D3S - Drekkana (Somanatha)', calculateRasi: calculateD3SomanathaRasi },
+  { key: 'D6', label: 'D6 - Shashthamsa', calculateRasi: calculateD6Rasi },
+  { key: 'D8', label: 'D8 - Ashtamsa', calculateRasi: calculateD8Rasi },
   { key: 'D12', label: 'D12 - Dwadasamsa', calculateRasi: calculateD12Rasi },
   { key: 'D16', label: 'D16 - Shodasamsa', calculateRasi: calculateD16Rasi },
   { key: 'D24', label: 'D24 - Chaturvimsamsa', calculateRasi: calculateD24Rasi },
   { key: 'D30', label: 'D30 - Trimsamsa', calculateRasi: calculateD30Rasi },
   { key: 'D60', label: 'D60 - Shashtiamsa', calculateRasi: calculateD60Rasi },
-];
+].sort((a, b) => parseInt(a.key.slice(1), 10) - parseInt(b.key.slice(1), 10));
 
 // Every planet (and the Lagna, when its degree is known) moved into its varga sign.
 export function buildVargaChart(
