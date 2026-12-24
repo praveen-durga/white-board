@@ -67,6 +67,8 @@ export class DetailedChartComponent {
   // Arudha padas and other Jaimini labels to write in the signs.
   extraLabels = input<ChartExtraLabel[]>([]);
   showArudhas = input(false);
+  // Degrees after each planet's name (off for divisional charts).
+  showDegrees = input(true);
   aspectMode = input<PgAspectMode>('none');
   // Sign whose aspects stay drawn (picked from the right-click menu), or null.
   pinnedRasi = input<number | null>(null);

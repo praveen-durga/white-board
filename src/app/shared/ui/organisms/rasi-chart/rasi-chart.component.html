@@ -1,4 +1,4 @@
-<svg class="chart" [attr.viewBox]="viewBox()" xmlns="http://www.w3.org/2000/svg">
+<svg class="chart" [attr.viewBox]="viewBox()" [style.--font-scale]="fontScale()" xmlns="http://www.w3.org/2000/svg">
   @if (hasOuterChart()) {
     <rect
       class="outer-border"

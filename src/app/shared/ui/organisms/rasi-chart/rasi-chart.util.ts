@@ -4,6 +4,18 @@ type Point = [number, number];
 
 const LABEL_PADDING = 4;
 const CHAR_WIDTH_RATIO = 0.62;
+// Brackets, spaces and the degree/minute marks are about half as wide as a letter, so "(Ra)" or a degree suffix
+// isn't counted as wider than it is.
+const NARROW_CHAR_WIDTH_RATIO = 0.35;
+const NARROW_CHARS = new Set(['(', ')', ' ', "'", '°', '*', '.', ',']);
+
+function textWidth(text: string, size: number): number {
+  let width = 0;
+  for (const char of text) {
+    width += NARROW_CHARS.has(char) ? NARROW_CHAR_WIDTH_RATIO : CHAR_WIDTH_RATIO;
+  }
+  return width * size;
+}
 const MIN_FIT_SCALE = 0.5;
 const FIT_SCALE_STEP = 0.05;
 
@@ -139,17 +151,19 @@ function placeLines(
   return placed;
 }
 
-// Centres a stack of label lines inside a convex house polygon, shrinking them until every line fits.
+// Centres a stack of label lines inside a convex house polygon, shrinking them until every line fits. maxScale caps
+// the size, so every house of a chart can share one size.
 export function fitLabels(
   polygon: string,
   texts: string[],
   fontSize: number,
   step: number,
+  maxScale = 1,
 ): { scale: number; positions: Point[] } {
   const points = parsePolygon(polygon);
-  for (let scale = 1; scale >= MIN_FIT_SCALE; scale -= FIT_SCALE_STEP) {
+  for (let scale = maxScale; scale >= MIN_FIT_SCALE - 1e-9; scale -= FIT_SCALE_STEP) {
     const size = fontSize * scale;
-    const widths = texts.map((text) => text.length * CHAR_WIDTH_RATIO * size);
+    const widths = texts.map((text) => textWidth(text, size));
     const positions = placeLines(points, widths, size, step * scale);
     if (positions) {
       return { scale, positions };

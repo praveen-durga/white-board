@@ -75,6 +75,10 @@ export class RasiChartComponent {
   // Planet abbreviations and the Ascendant's label, for charts shown in another language.
   grahaAbbreviations = input<Record<Graha, string>>(GRAHA_ABBREVIATIONS);
   ascendantLabel = input('Asc');
+  // Multiplies every label's starting font size (labels still shrink to fit their house).
+  fontScale = input(1);
+  // Give every house's labels one size (the size the most crowded house fits) instead of sizing each house alone.
+  uniformLabels = input(false);
 
   protected chartStyle = computed(() => this.styleOverride() ?? this.chartStyleService.style());
   protected hasOuterChart = computed(() => this.outerGrahas() !== null);
@@ -100,18 +104,19 @@ export class RasiChartComponent {
     const showDegrees = this.showDegrees();
     const extraLabels = this.extraLabels();
     const ascendantLabel = this.ascendantLabel();
+    const fontScale = this.fontScale();
+    const uniformLabels = this.uniformLabels();
     const chartStyle = this.chartStyle();
     const isFixedRasi = IS_FIXED_RASI_STYLE[chartStyle];
     const regionPolygons = REGION_POLYGONS_BY_STYLE[chartStyle];
     const rasiLabelPositions = RASI_LABEL_POSITIONS_BY_STYLE[chartStyle];
     const marginPolygons = MARGIN_POLYGONS_BY_STYLE[chartStyle];
 
-    return regionPolygons.map((_, position) => {
+    const houses = regionPolygons.map((_, position) => {
       // North Indian rotates: array position 0 is always the Ascendant's
       // house, and rasi walks backward from it. South Indian is fixed: array
       // position IS the rasi directly (position 0 = Aries), never rotated.
       const rasi = isFixedRasi ? position : (((ascendantRasi - position) % 12) + 12) % 12;
-      const [rasiX, rasiY] = rasiLabelPositions[position];
 
       const labels: PendingLabel[] = [
         ...grahas
@@ -150,15 +155,47 @@ export class RasiChartComponent {
         labels.unshift({ baseText: ascendantLabel, isCombust: false, degreeSuffix });
       }
 
-      const { scale: labelFit, positions } = fitLabels(
-        regionPolygons[position],
-        labels.map(
-          (label) => `${label.baseText}${label.isCombust ? '*' : ''}${label.degreeSuffix}`,
-        ),
-        LABEL_FONT_SIZE,
-        LABEL_STEP,
+      const texts = labels.map(
+        (label) => `${label.baseText}${label.isCombust ? '*' : ''}${label.degreeSuffix}`,
       );
-      const fontSize = LABEL_FONT_SIZE * labelFit;
+      // Each transiting planet in this house gets its own line, centred in
+      // the house's section of the outer band and shrunk until they all fit.
+      const outerTexts = outerGrahas
+        .filter((g) => g.rasi === rasi)
+        .map((g) => this.buildOuterGrahaText(g));
+      return { position, rasi, labels, texts, outerTexts };
+    });
+
+    const fitInner = (position: number, texts: string[], maxScale = 1) =>
+      fitLabels(
+        regionPolygons[position],
+        texts,
+        LABEL_FONT_SIZE * fontScale,
+        LABEL_STEP * fontScale,
+        maxScale,
+      );
+    const fitOuter = (position: number, texts: string[], maxScale = 1) =>
+      fitLabels(
+        marginPolygons[position],
+        texts,
+        OUTER_FONT_SIZE * fontScale,
+        OUTER_STEP * fontScale,
+        maxScale,
+      );
+    const sharedScale = (fits: number[]) => (uniformLabels && fits.length ? Math.min(...fits) : 1);
+    const innerCap = sharedScale(
+      houses.filter((h) => h.texts.length).map((h) => fitInner(h.position, h.texts).scale),
+    );
+    const outerCap = sharedScale(
+      houses
+        .filter((h) => h.outerTexts.length)
+        .map((h) => fitOuter(h.position, h.outerTexts).scale),
+    );
+
+    return houses.map(({ position, rasi, labels, texts, outerTexts }) => {
+      const [rasiX, rasiY] = rasiLabelPositions[position];
+      const { scale: labelFit, positions } = fitInner(position, texts, innerCap);
+      const fontSize = LABEL_FONT_SIZE * fontScale * labelFit;
       const grahaLabels: GrahaLabelPosition[] = labels.map(({ badgeFill, ...label }, i) => {
         const [x, y] = positions[i];
         const width = (label.baseText.length * BADGE_CHAR_WIDTH + BADGE_PADDING) * fontSize;
@@ -179,12 +216,7 @@ export class RasiChartComponent {
         };
       });
 
-      // Each transiting planet in this house gets its own line, centred in
-      // the house's section of the outer band and shrunk until they all fit.
-      const outerTexts = outerGrahas
-        .filter((g) => g.rasi === rasi)
-        .map((g) => this.buildOuterGrahaText(g));
-      const outer = fitLabels(marginPolygons[position], outerTexts, OUTER_FONT_SIZE, OUTER_STEP);
+      const outer = fitOuter(position, outerTexts, outerCap);
       const outerLines = outerTexts.map((text, i) => ({
         text,
         x: outer.positions[i][0],
@@ -196,9 +228,9 @@ export class RasiChartComponent {
         polygon: regionPolygons[position],
         rasiLabelX: rasiX,
         rasiLabelY: rasiY,
-        labelFit,
+        labelFit: labelFit * fontScale,
         grahaLabels,
-        outerFit: outer.scale,
+        outerFit: outer.scale * fontScale,
         outerLines,
       };
     });

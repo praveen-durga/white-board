@@ -31,7 +31,7 @@
   }
 
   .rasi-number {
-    @apply text-xs;
+    font-size: calc(0.75rem * var(--font-scale, 1));
     fill: color-mix(in oklab, var(--color-base-content) 60%, transparent);
     text-anchor: middle;
   }

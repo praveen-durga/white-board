@@ -24,14 +24,14 @@ $source-color: oklch(80% 0.16 80);
   @apply flex items-center gap-3 min-w-0;
 }
 
-// Square, as wide as the half-screen column allows but never taller than the window below the header.
+// Square, 81% as wide as the half-screen column allows and never taller than 81% of the window below the header.
 .chart-frame {
   @apply relative mx-auto mt-3;
-  width: min(100%, calc(100dvh - 19rem));
-  min-width: min(100%, 300px);
+  width: min(81%, calc((100dvh - 19rem) * 0.81));
+  min-width: min(81%, 243px);
 
   &.with-transit {
-    width: min(100%, calc((100dvh - 19rem) * 1.2));
+    width: min(81%, calc((100dvh - 19rem) * 0.972));
   }
 }
 
@@ -68,7 +68,7 @@ $source-color: oklch(80% 0.16 80);
   }
 
   .aspect-label {
-    font-size: 16px;
+    font-size: 22px;
     font-weight: 800;
     text-anchor: middle;
     fill: $aspect-color;
