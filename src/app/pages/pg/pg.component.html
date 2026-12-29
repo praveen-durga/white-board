@@ -390,14 +390,6 @@
           R = retrograde, C = combust. Speed is degrees per day. A linked nakshatra is a Ketu
           nakshatra: click it for predictions.
         </p>
-        @if (ketuNakshatraNotes(); as notes) {
-          <app-pg-ketu-nakshatra-dialog
-            [graha]="notes.graha"
-            [nakshatra]="notes.nakshatra"
-            [pada]="notes.pada"
-            (closed)="ketuNakshatraNotes.set(null)"
-          />
-        }
 
         <h2 class="panchang-title">Panchang</h2>
         <dl class="panchang">
@@ -468,3 +460,13 @@
   <h2>Whiteboard</h2>
   <app-pg-whiteboard [renderChart]="renderChart" />
 </section>
+
+<!-- Kept at the top level: inside the sticky positions panel it would sit below the sticky toolbar. -->
+@if (ketuNakshatraNotes(); as notes) {
+  <app-pg-ketu-nakshatra-dialog
+    [graha]="notes.graha"
+    [nakshatra]="notes.nakshatra"
+    [pada]="notes.pada"
+    (closed)="ketuNakshatraNotes.set(null)"
+  />
+}
