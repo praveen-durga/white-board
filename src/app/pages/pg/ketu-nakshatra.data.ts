@@ -63,6 +63,8 @@ export type KnPlanetNotes = {
   rows: string[][];
   // Professional fields per nakshatra (absent for the nodes).
   fields?: Record<KetuNakshatra, string[]>;
+  // Professional inclinations, the same whatever the nakshatra (the nodes only).
+  inclinations?: string[];
   // padas[pada - 1] = [ashwini, magha, moola]
   padas: string[][];
 };
@@ -256,20 +258,89 @@ const SATURN: KnPlanetNotes = {
   ]),
 };
 
-const NODES: KnPlanetNotes = {
-  title: 'Rahu & Ketu',
-  tagline: 'The Nodes',
-  themes: ['Unconventional Path', 'Karmic Lessons', 'Release', 'Transformation'],
+const RAHU: KnPlanetNotes = {
+  title: 'Rahu',
+  tagline: 'North Node',
+  themes: ['Desire', 'Ambition', 'Innovation', 'Unconventional Path'],
   rows: split([
-    'Fundamental Theme|Beginnings & restoration|Ancestry & authority|Origins & transformation',
-    'Rahu – Expression|Innovation & new experiences|Ambition for recognition|Search for hidden knowledge',
-    'Ketu – Expression|Detachment through healing & action|Detachment from status & ancestry|Spiritual investigation & release',
-    'Family Theme|Immediate family; independent growth|Grandparents & ancestral heritage|Family foundations & inherited beliefs',
-    'Professional Theme|Entrepreneurship, technology, innovation|Government, leadership, positions of recognition|Research, hidden knowledge, institutional reform',
-    'Challenge → Higher|Impatience → purposeful innovation|Ego → responsible leadership|Destructive intensity → constructive transformation',
+    'Symbolic Identity|The Innovator|The Ambitious Leader|The Investigator',
+    'Primary Expression|Innovation & new experiences|Ambition for recognition|Search for hidden knowledge',
+    'Motivation · Desire|Innovation · New experiences|Recognition|Discovery',
+    'Thinking Style|Quick & unconventional|Ambitious & strategic|Investigative',
+    'Social Behaviour|Active|Influential|Independent',
+    'Leadership|Entrepreneurial|Public authority|Transformational',
+    'Main Attachment|New experiences|Status|Hidden knowledge',
+    'Greatest Strength|Innovation|Ambition|Research',
+    'Challenge|Impatience|Ego · Pride|Obsession',
+    'Higher Expression|Purposeful innovation|Responsible leadership · Responsible authority|Constructive discovery · Constructive research',
+    'Family Theme|Independence|Ancestral reputation|Family origins',
+    'Ancestral Pattern|Expansion beyond family patterns|Pursuit of recognition|Exploration of family roots',
+    'Wealth Motivation|New opportunities|Status & expansion|Research & innovation',
+    'Business Interest|Technology start-ups|Established enterprises|Research ventures',
+    'Wealth Challenge → Remedy|Impulsive risk → disciplined innovation|Excessive ambition → ethical growth|Speculative decisions → evidence-based planning',
+    'Spiritual Direction|Experience & innovation|Recognition & authority|Knowledge & discovery',
+    'Life Lesson|Explore responsibly|Lead ethically|Investigate carefully',
+    'Professional Direction|Technology|Leadership|Scientific research',
   ]),
+  fields: fields(
+    'Technology: Innovation · Business: Start-ups · Government: Emerging services · Healthcare: Medical technology · Education: Innovation · Finance: Emerging markets · Spiritual Studies: Exploration',
+    'Technology: Leadership · Business: Expansion · Government: Administration · Healthcare: Institutional leadership · Education: Academic leadership · Finance: Institutional finance · Spiritual Studies: Ancestral traditions',
+    'Technology: Research · Business: New systems · Government: Policy research · Healthcare: Research · Education: Research institutions · Finance: Financial research · Spiritual Studies: Occult research',
+  ),
+  inclinations: 'Artificial Intelligence · Machine Learning · Mechanical Engineering · Software Development · Healthcare Technology · Emergency Services · Transportation · Entrepreneurship · Robotics · Mathematics · Technical Consulting · International Business · Research & Development'.split(' · '),
+  padas: split([
+    'Strong ambition, initiative & innovation|Assertion of authority|Independent investigation',
+    'Material opportunities & practical innovation|Wealth & social recognition|Financial & structural research',
+    'Technology, communication & analytical ability|Strategic communication|Research & intellectual experimentation',
+    'Emotional ambition & family responsibilities|Ancestral recognition|Emotional & philosophical investigation',
+  ]),
+};
+
+const KETU: KnPlanetNotes = {
+  title: 'Ketu',
+  tagline: 'South Node',
+  themes: ['Detachment', 'Karmic Lessons', 'Release', 'Transformation'],
+  rows: split([
+    'Symbolic Identity|The Spiritual Pioneer|The Ancestral Guardian|The Seeker of Liberation',
+    'Primary Expression|Detachment through healing & action|Detachment from status & ancestry|Spiritual investigation & release',
+    'Motivation · Desire|Independence · Inner freedom|Detachment from status · Release from status|Liberation · Fundamental understanding',
+    'Thinking Style|Intuitive & specialised|Reflective & traditional|Philosophical',
+    'Social Behaviour|Selective|Reserved|Detached',
+    'Leadership|Behind the scenes|Advisory|Intellectual',
+    'Main Attachment|Personal independence|Tradition|Spiritual conclusions',
+    'Greatest Strength|Specialisation|Detachment|Self-inquiry',
+    'Challenge|Withdrawal|Disconnection · Excessive detachment|Excessive detachment · Isolation',
+    'Higher Expression|Selfless service · Selfless action|Humble wisdom · Humble guidance|Mature self-inquiry · Wise detachment',
+    'Family Theme|Reduced attachment to expectations|Ancestral wisdom|Transformation of inherited patterns',
+    'Ancestral Pattern|Detachment from inherited expectations|Preservation without status attachment|Release of unnecessary inherited patterns',
+    'Wealth Motivation|Limited interest in recognition|Preservation|Reduced material attachment',
+    'Business Interest|Specialised services|Traditional institutions|Independent consulting',
+    'Wealth Challenge → Remedy|Neglect of financial planning → responsible simplicity|Disinterest in management → sustainable management|Withdrawal from practical responsibilities → balanced detachment',
+    'Spiritual Direction|Selfless service|Detachment from status|Spiritual investigation',
+    'Life Lesson|Act without attachment|Honour without pride|Release wisely',
+    'Professional Direction|Healing & specialised work|Traditional knowledge|Philosophy',
+  ]),
+  fields: fields(
+    'Technology: Specialisation · Business: Independent work · Government: Technical support · Healthcare: Healing traditions · Education: Specialised training · Finance: Technical analysis · Spiritual Studies: Practice',
+    'Technology: Technical advising · Business: Institutional support · Government: Advisory roles · Healthcare: Service · Education: Classical studies · Finance: Resource preservation · Spiritual Studies: Preservation',
+    'Technology: Deep technical analysis · Business: Specialised consulting · Government: Independent analysis · Healthcare: Historical knowledge · Education: Philosophical study · Finance: Specialised analysis · Spiritual Studies: Self-inquiry',
+  ),
+  inclinations: 'Politics · Government Administration · Corporate Management · Public Relations · Media Management · Entrepreneurship · International Business · Financial Management · Real Estate · Heritage Management · Strategic Consulting · Social Leadership'.split(' · '),
   padas: COMMON_PADAS,
 };
+
+// Rahu vs Ketu – Shared Nakshatra Themes: [topic, ashwini, magha, moola].
+const NODE_THEMES = split([
+  'Fundamental Theme|Beginnings & restoration|Ancestry & authority|Origins & transformation',
+  'Family Theme|Immediate family; independent growth|Grandparents & ancestral heritage|Family foundations & inherited beliefs',
+  'Family Role · Lesson|Independence · Responsible freedom|Preservation · Gratitude|Investigation · Understanding',
+  'Professional Theme|Entrepreneurship, technology, innovation|Government, leadership, positions of recognition|Research, hidden knowledge, institutional reform',
+  'Spiritual Theme|Healing|Ancestral responsibility|Liberation',
+  'Spiritual Attachment|Speed & novelty|Power & heritage|Personal beliefs',
+  'Spiritual Practice|Seva & disciplined action|Gratitude & responsible leadership|Meditation & self-inquiry',
+  'Spiritual Challenge → Higher|Impatience → purposeful action|Ego → humble authority|Excessive intensity → wisdom-guided detachment',
+  'Challenge → Higher|Impatience → purposeful innovation|Ego → responsible leadership|Destructive intensity → constructive transformation',
+]);
 
 // Rahu vs Ketu – Core Difference: [factor, rahu, ketu].
 const RAHU_VS_KETU = split([
@@ -290,8 +361,8 @@ const KETU_NAKSHATRA_NOTES: Record<Graha, KnPlanetNotes> = {
   Jupiter: JUPITER,
   Venus: VENUS,
   Saturn: SATURN,
-  Rahu: NODES,
-  Ketu: NODES,
+  Rahu: RAHU,
+  Ketu: KETU,
 };
 
 // Languages the dialog can be shown in (the detailed view offers all three; other pages use English).
@@ -314,6 +385,8 @@ export const EN_KN_LABELS = {
   pada: 'Pada',
   navamsa: 'Navamsa',
   rahuVsKetu: 'Rahu vs Ketu – Core Difference',
+  sharedThemes: 'Rahu vs Ketu – Shared Nakshatra Themes',
+  professionalInclinations: 'Professional Inclinations',
   factor: 'Factor',
   rahu: 'Rahu (North Node)',
   ketu: 'Ketu (South Node)',
@@ -332,6 +405,7 @@ export type KnContent = {
   footnote: string;
   notes: Record<Graha, KnPlanetNotes>;
   rahuVsKetu: string[][];
+  nodeThemes: string[][];
 };
 
 export const EN_KN_CONTENT: KnContent = {
@@ -353,4 +427,5 @@ export const EN_KN_CONTENT: KnContent = {
   footnote: KETU_NAKSHATRA_FOOTNOTE,
   notes: KETU_NAKSHATRA_NOTES,
   rahuVsKetu: RAHU_VS_KETU,
+  nodeThemes: NODE_THEMES,
 };

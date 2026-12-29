@@ -90,7 +90,7 @@
 }
 
 .nakshatra-link {
-  @apply inline-flex items-center gap-1.5 font-semibold underline underline-offset-4;
+  @apply inline-flex items-center gap-1.5 font-semibold underline underline-offset-4 cursor-pointer;
   color: var(--color-primary);
 
   svg {
