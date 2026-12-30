@@ -198,6 +198,29 @@
           <section class="ruling">
             <h3 class="heading">{{ t('ruling') }}</h3>
             <p class="at">{{ t('rulingAt', { time: rp.time }) }}</p>
+            <div class="rp-place">
+              <label for="dv-kp-rp-place">{{ t('rulingPlace') }}</label>
+              <input
+                id="dv-kp-rp-place"
+                type="text"
+                autocomplete="off"
+                list="dv-kp-rp-places"
+                [placeholder]="t('rulingPlaceHint')"
+                [title]="t('rulingPlaceHint')"
+                [value]="rulingPlace().label"
+                (input)="onPlaceInput($event)"
+                (change)="onPlaceChange($event)"
+              />
+              <datalist id="dv-kp-rp-places">
+                @for (place of placeOptions(); track place) {
+                  <option [value]="place"></option>
+                }
+              </datalist>
+              <span>{{ rp.coordinates }}</span>
+            </div>
+            @if (isBirthPlace()) {
+              <p class="hint">{{ t('rulingPlaceNote') }}</p>
+            }
             <dl>
               @for (row of rp.rows; track $index) {
                 <dt>{{ row.name }}</dt>

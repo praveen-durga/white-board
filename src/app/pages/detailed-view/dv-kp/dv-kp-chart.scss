@@ -134,6 +134,32 @@
     color: oklch(45% 0.16 25);
   }
 
+  .rp-place {
+    @apply flex items-center gap-[0.5em];
+    margin-bottom: 0.2em;
+
+    input {
+      @apply flex-1 min-w-0;
+      min-height: 1.7em;
+    }
+
+    span {
+      @apply whitespace-nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  // Above the button, beside the short rows of the nodes.
+  .hint {
+    @apply absolute text-right;
+    right: 0.6em;
+    bottom: 3em;
+    width: 15em;
+    font-size: 0.85em;
+    line-height: 1.2;
+    color: var(--dv-muted);
+  }
+
   dl {
     @apply grid;
     column-gap: 0.8em;

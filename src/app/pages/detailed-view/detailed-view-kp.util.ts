@@ -349,3 +349,21 @@ export function buildKpChart(positions: KpPositions, rotation = 1): KpChart {
     interlinks,
   };
 }
+
+// "17:22 N, 78:26 E" (degrees, minutes and optional seconds) or "17.384, 78.456"; null for anything else. Without
+// letters, north and east are meant.
+export function parseCoordinates(text: string): { lat: number; lng: number } | null {
+  const angle = String.raw`(\d+(?:\.\d+)?)(?::([0-5]?\d))?(?::([0-5]?\d))?\s*`;
+  const match = new RegExp(String.raw`^\s*${angle}([NS])?[\s,]+${angle}([EW])?\s*$`, 'i').exec(text);
+  if (!match) {
+    return null;
+  }
+  const value = (first: number) => {
+    const [degrees, minutes = '0', seconds = '0', letter = ''] = match.slice(first, first + 4);
+    const size = Number(degrees) + Number(minutes) / 60 + Number(seconds) / 3600;
+    return /[SW]/i.test(letter) ? -size : size;
+  };
+  const [lat, lng] = [value(1), value(5)];
+  // Placidus houses do not exist beyond the polar circles.
+  return Math.abs(lat) <= 66 && Math.abs(lng) <= 180 ? { lat, lng } : null;
+}

@@ -16,18 +16,23 @@ import {
   KpPositions,
   NodeType,
   OuterPlanet,
+  STORE_KEYS,
+  StoreService,
 } from '../../../shared/services';
 import { RasiChartComponent } from '../../../shared/ui';
-import { wallTimeToUtc } from '../../../shared/utils';
+import { findPlaceByLabel, searchPlaces, wallTimeToUtc } from '../../../shared/utils';
 import { NAKSHATRA_SPAN, WEEKDAY_LORD } from '../../pg/pg.data';
 import { PgChartStyle } from '../../pg/pg.model';
 import { DvKpTextKey, kpText } from '../detailed-view-kp.i18n';
-import { buildKpChart, KpBody, KpLords } from '../detailed-view-kp.util';
+import { buildKpChart, KpBody, KpLords, parseCoordinates } from '../detailed-view-kp.util';
 import { saveDetailedViewDetails } from '../detailed-view.util';
 import { DvTranslator } from '../detailed-view.i18n';
 import { DvKpDashaComponent } from './dv-kp-dasha/dv-kp-dasha.component';
 import { DvKpTablesComponent } from './dv-kp-tables/dv-kp-tables.component';
 import { DvKpTimeComponent } from './dv-kp-time/dv-kp-time.component';
+
+// Where the ruling planets are taken: the astrologer's own place, not the native's.
+type RulingPlace = { label: string; lat: number; lng: number; timezone: string };
 
 type KpView = 'chart' | 'basic' | 'interlinks';
 
@@ -99,6 +104,7 @@ function dms(degrees: number): string {
 })
 export class DvKpComponent {
   private ephemeris = inject(EphemerisService);
+  private store = inject(StoreService);
 
   tr = input.required<DvTranslator>();
   details = input.required<BirthDetails>();
@@ -141,6 +147,20 @@ export class DvKpComponent {
 
   private result = signal<{ birth: Date; positions: KpPositions } | null>(null);
   private rulingAt = signal(new Date());
+  // Null until one is chosen: then the birth place stands in. The choice is remembered in this browser.
+  private chosenPlace = signal<RulingPlace | null>(null);
+  protected rulingPlace = computed<RulingPlace>(
+    () =>
+      this.chosenPlace() ?? {
+        label: this.details().cityLabel,
+        lat: this.latitude(),
+        lng: this.longitude(),
+        timezone: this.details().timezone,
+      },
+  );
+  protected isBirthPlace = computed(() => !this.chosenPlace());
+  protected placeOptions = signal<readonly string[]>([]);
+  private placeSearch = 0;
   private rulingPositions = signal<KpPositions | null>(null);
   private rulingWeekday = signal<number | null>(null);
   protected hasError = signal(false);
@@ -275,7 +295,8 @@ export class DvKpComponent {
         .join(' / ');
     const weekday = this.rulingWeekday();
     return {
-      time: this.dateTime(this.rulingAt()),
+      time: this.dateTime(this.rulingAt(), this.rulingPlace().timezone),
+      coordinates: this.coordinates(this.rulingPlace()),
       rows: [
         { name: this.tr().terms.ascendant, lords: this.lords(cusps[0].lords).join(' / ') },
         { name: this.tr().planet('Moon'), lords: lordsOf('Moon', 6) },
@@ -289,11 +310,15 @@ export class DvKpComponent {
   });
 
   constructor() {
+    const place = this.store.get<RulingPlace>(STORE_KEYS.RULING_PLACE);
+    if (place && Number.isFinite(place.lat) && Number.isFinite(place.lng) && place.timezone) {
+      this.setRulingPlace(place);
+    }
     effect((onCleanup) => {
       let isStale = false;
       onCleanup(() => (isStale = true));
       const birth = this.instant();
-      this.positionsAt(birth)
+      this.positionsAt(birth, { lat: this.latitude(), lng: this.longitude() })
         .then((positions) => {
           if (!isStale) {
             this.result.set({ birth, positions });
@@ -305,15 +330,16 @@ export class DvKpComponent {
           this.hasError.set(!isStale);
         });
     });
-    // Ruling planets: the moment of asking, at the place and by the settings in use.
+    // Ruling planets: the moment of asking, at the astrologer's place, by the settings in use.
     effect((onCleanup) => {
       let isStale = false;
       onCleanup(() => (isStale = true));
       const at = this.rulingAt();
+      const place = this.rulingPlace();
       const day = this.ephemeris
-        .calculateVedicDay(at, this.latitude(), this.longitude(), this.details().timezone)
+        .calculateVedicDay(at, place.lat, place.lng, place.timezone)
         .catch(() => null);
-      Promise.all([this.positionsAt(at), day])
+      Promise.all([this.positionsAt(at, place), day])
         .then(([positions, vedicDay]) => {
           if (!isStale) {
             this.rulingPositions.set(positions);
@@ -340,6 +366,41 @@ export class DvKpComponent {
     this.rulingAt.set(new Date());
   }
 
+  // A listed place, or coordinates.
+  protected onPlaceInput(event: Event): void {
+    const text = (event.target as HTMLInputElement).value;
+    const place = findPlaceByLabel(text);
+    if (place) {
+      const { lat, lng, timezone } = place;
+      this.setRulingPlace({ label: text, lat, lng, timezone });
+    }
+    const search = ++this.placeSearch;
+    void searchPlaces(text).then((labels) => {
+      if (search === this.placeSearch) {
+        this.placeOptions.set(labels);
+      }
+    });
+  }
+
+  protected onPlaceChange(event: Event): void {
+    const field = event.target as HTMLInputElement;
+    const text = field.value.trim();
+    const coordinates = parseCoordinates(text);
+    if (coordinates) {
+      const { timezone } = this.rulingPlace();
+      this.setRulingPlace({ label: text, ...coordinates, timezone });
+    } else if (!text) {
+      this.useBirthPlace();
+    }
+    // Anything else goes back to the place in use.
+    field.value = this.rulingPlace().label;
+  }
+
+  protected useBirthPlace(): void {
+    this.chosenPlace.set(null);
+    this.store.remove(STORE_KEYS.RULING_PLACE);
+  }
+
   protected reset(): void {
     this.wall.set(this.birthWall());
     this.latitude.set(this.details().lat);
@@ -359,14 +420,21 @@ export class DvKpComponent {
     window.open(new URL(`detailed-view/${id}`, document.baseURI), '_blank', 'noopener');
   }
 
-  private positionsAt(at: Date): Promise<KpPositions> {
-    return this.ephemeris.calculateKpPositions(
-      at,
-      this.latitude(),
-      this.longitude(),
-      this.ayanamsa(),
-      this.nodeType(),
-    );
+  private positionsAt(at: Date, { lat, lng }: { lat: number; lng: number }): Promise<KpPositions> {
+    return this.ephemeris.calculateKpPositions(at, lat, lng, this.ayanamsa(), this.nodeType());
+  }
+
+  private setRulingPlace(place: RulingPlace): void {
+    this.chosenPlace.set(place);
+    this.store.set(STORE_KEYS.RULING_PLACE, place);
+  }
+
+  private coordinates({ lat, lng }: RulingPlace): string {
+    const angle = (value: number, letters: string) => {
+      const minutes = Math.round(Math.abs(value) * 60);
+      return `${Math.floor(minutes / 60)}:${pad(minutes % 60)}${letters[value < 0 ? 1 : 0]}`;
+    };
+    return `${angle(lat, 'NS')} ${angle(lng, 'EW')}`;
   }
 
   private sign(longitude: number): string {
@@ -416,10 +484,10 @@ export class DvKpComponent {
     return [sign, star, sub, subSub, sookshma, prana].map((lord) => this.tr().abbr(lord));
   }
 
-  private dateTime(date: Date | null): string {
+  private dateTime(date: Date | null, timeZone = this.details().timezone): string {
     return (
       date?.toLocaleString(this.tr().locale, {
-        timeZone: this.details().timezone,
+        timeZone,
         day: '2-digit',
         month: 'short',
         year: 'numeric',
