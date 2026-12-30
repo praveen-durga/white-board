@@ -1,0 +1,34 @@
+@use '../../dv-shared';
+@reference 'tailwindcss';
+
+:host {
+  @apply grid gap-6;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@include dv-shared.panel;
+@include dv-shared.data-table;
+
+:focus-visible {
+  outline: 3px solid var(--dv-focus);
+  outline-offset: 2px;
+}
+
+.table-scroll {
+  @apply relative;
+}
+
+.data {
+  font-variant-numeric: tabular-nums;
+}
+
+.matrix {
+  th:not(:first-child),
+  td {
+    @apply text-center;
+  }
+
+  td {
+    color: var(--color-primary);
+  }
+}

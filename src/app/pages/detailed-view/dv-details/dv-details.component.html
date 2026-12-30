@@ -1,6 +1,6 @@
 @let tx = tr();
 @let current = active();
-<section class="details" [attr.aria-label]="tx.tab.tabsLabel">
+<section class="details" #section [attr.aria-label]="tx.tab.tabsLabel">
   <div class="tabs" role="tablist" [attr.aria-label]="tx.tab.tabsLabel" (keydown)="onTabKey($event)">
     @for (tab of tabs; track tab.key) {
       <button
@@ -53,6 +53,7 @@
   @for (tab of tabs; track tab.key) {
     <div
       class="panel-wrap"
+      [class.fit]="tab.fits"
       role="tabpanel"
       tabindex="0"
       [id]="'dv-panel-' + tab.key"
@@ -93,12 +94,7 @@
             <app-dv-transit [tr]="tx" [chart]="chart()" [details]="details()" />
           }
           @case ('kp') {
-            <app-dv-kp
-              [tr]="tx"
-              [details]="details()"
-              [birth]="birth()"
-              [chartStyle]="chartStyle()"
-            />
+            <app-dv-kp [tr]="tx" [details]="details()" [chartStyle]="chartStyle()" />
           }
         }
       }

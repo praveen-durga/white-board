@@ -1,74 +1,281 @@
 @let tx = tr();
 <article class="panel" aria-labelledby="dv-kp-title">
-  <h2 id="dv-kp-title" class="panel-title">{{ t('title') }}</h2>
-  <p class="panel-intro">{{ t('intro') }}</p>
-
-  @if (hasError()) {
-    <p role="status">{{ t('error') }}</p>
-  } @else if (!charts().length) {
-    <p role="status">{{ t('loading') }}</p>
-  } @else {
-    <p class="ayanamsa">
-      {{ t('ayanamsa') }}: <strong>{{ ayanamsa() }}</strong>
-    </p>
-    <div class="charts">
-      @for (item of charts(); track $index) {
-        <figure>
-          <figcaption>{{ item.title }}</figcaption>
-          <app-rasi-chart
-            [chartData]="item.chart"
-            [styleOverride]="chartStyle()"
-            [grahaAbbreviations]="tx.terms.planetAbbr"
-            [ascendantLabel]="tx.terms.ascendantChart"
-            [fontScale]="1.5"
-            [uniformLabels]="true"
-          />
-        </figure>
+  <h2 id="dv-kp-title" class="sr-only">{{ t('title') }}</h2>
+  <div class="toolbar">
+    <div class="views" role="group" [attr.aria-label]="t('title')">
+      @for (item of views; track item.key) {
+        <button
+          type="button"
+          class="action"
+          [attr.aria-pressed]="view() === item.key"
+          (click)="view.set(item.key)"
+        >
+          {{ t(item.label) }}
+        </button>
       }
     </div>
+    <label>
+      {{ t('ayanamsa') }}
+      <select id="dv-kp-ayanamsa" (change)="onAyanamsa($event)">
+        @for (option of ayanamsas; track option) {
+          <option [value]="option" [selected]="option === ayanamsa()">{{ t(option) }}</option>
+        }
+      </select>
+      <strong class="value">{{ ayanamsaValue() }}</strong>
+    </label>
+    <div class="views" role="group" [attr.aria-label]="t('nodes')">
+      <span>{{ t('nodes') }}</span>
+      @for (option of nodeTypes; track option) {
+        <button
+          type="button"
+          class="action"
+          [attr.aria-pressed]="nodeType() === option"
+          (click)="nodeType.set(option)"
+        >
+          {{ t(option) }}
+        </button>
+      }
+    </div>
+    <label>
+      {{ t('rotate') }}
+      <select id="dv-kp-rotate" (change)="onRotate($event)">
+        @for (house of houses; track house) {
+          <option [value]="$index + 1" [selected]="$index + 1 === rotation()">
+            {{ $index + 1 }}
+          </option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (hasError()) {
+    <p role="alert">{{ t('error') }}</p>
+  }
+  @if (kp(); as chart) {
+    @if (rotation() > 1) {
+      <p class="rotated">{{ t('rotated', { house: houses[rotation() - 1] }) }}</p>
+    }
+    @if (view() === 'chart') {
+      <div class="screen">
+        <section class="positions">
+          <h3 class="heading">{{ t('planets') }}</h3>
+          <div class="scroll" role="region" tabindex="0" [attr.aria-label]="t('planets')">
+            <table class="grid-table" id="dv-kp-planets">
+              <thead>
+                <tr>
+                  <th scope="col">{{ t('planet') }}</th>
+                  <th scope="col">{{ t('sign') }}</th>
+                  <th scope="col">D-M-S</th>
+                  @for (code of lordCodes; track code) {
+                    <th scope="col">{{ code }}</th>
+                  }
+                  <th scope="col">{{ t('house') }}</th>
+                  <th scope="col">D</th>
+                  <th scope="col">PS</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of planetRows(); track row.body) {
+                  <tr>
+                    <th scope="row">{{ row.name }}</th>
+                    <td>{{ row.sign }}</td>
+                    <td>{{ row.position }}</td>
+                    @for (lord of row.lords; track $index) {
+                      <td>{{ lord }}</td>
+                    }
+                    <td>{{ row.house }}</td>
+                    <td>{{ row.isRetrograde ? '(R)' : '' }}</td>
+                    <td>{{ row.status }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="heading">{{ t('cusps') }}</h3>
+          <div class="scroll" role="region" tabindex="0" [attr.aria-label]="t('cusps')">
+            <table class="grid-table" id="dv-kp-cusps">
+              <thead>
+                <tr>
+                  <th scope="col">{{ t('cusp') }}</th>
+                  <th scope="col">{{ t('sign') }}</th>
+                  <th scope="col">D-M-S</th>
+                  @for (code of lordCodes; track code) {
+                    <th scope="col">{{ code }}</th>
+                  }
+                  <th scope="col">%SArc</th>
+                  <th scope="col">%PArc</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of cuspRows(); track row.name) {
+                  <tr>
+                    <th scope="row">{{ row.name }}</th>
+                    <td>{{ row.sign }}</td>
+                    <td>{{ row.position }}</td>
+                    @for (lord of row.lords; track $index) {
+                      <td>{{ lord }}</td>
+                    }
+                    <td>{{ row.subSubPercent }}</td>
+                    <td>{{ row.pranaPercent }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="tools">
+          <app-dv-kp-time
+            [tr]="tx"
+            [(wall)]="wall"
+            [(latitude)]="latitude"
+            [(longitude)]="longitude"
+          >
+            <button type="button" class="action" [disabled]="!isChanged()" (click)="reset()">
+              {{ t('reset') }}
+            </button>
+            <button type="button" class="action" [disabled]="!isChanged()" (click)="save()">
+              {{ t('save') }}
+            </button>
+          </app-dv-kp-time>
+        </section>
+
+        <section class="sign-section">
+          <h3 class="heading">{{ t('rasiChart') }}</h3>
+          @if (chartStyle() === 'north') {
+            <div class="north-chart" [style.--points]="mostPoints()">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0 0L100 100M100 0L0 100M50 0L100 50L50 100L0 50Z" />
+              </svg>
+              <ol>
+                @for (cell of northCells(); track $index) {
+                  <li [attr.aria-label]="cell.sign">
+                    <span
+                      class="number"
+                      aria-hidden="true"
+                      [style.left.%]="cell.signX"
+                      [style.top.%]="cell.signY"
+                      >{{ cell.number }}</span
+                    >
+                    <div
+                      [class]="'points ' + cell.side"
+                      [style.left.%]="cell.x"
+                      [style.top.%]="cell.y"
+                    >
+                      @for (point of cell.points; track point.name) {
+                        <span [class.cusp]="point.isCusp"
+                          >{{ point.name }} {{ point.position }}</span
+                        >
+                      }
+                    </div>
+                  </li>
+                }
+              </ol>
+            </div>
+            <p class="chart-note">{{ shownTime() }} · {{ t(ayanamsa()) }} {{ ayanamsaValue() }}</p>
+          } @else {
+            <ol class="sign-chart">
+              @for (cell of southCells(); track $index) {
+                <li
+                  [style.grid-area]="cell.row + ' / ' + cell.column"
+                  [attr.aria-label]="cell.sign"
+                >
+                  @for (point of cell.points; track point.name) {
+                    <span [class.cusp]="point.isCusp">{{ point.name }} {{ point.position }}</span>
+                  }
+                </li>
+              }
+              <li class="centre" role="presentation">
+                <span>{{ shownTime() }}</span>
+                <span>{{ t(ayanamsa()) }} {{ ayanamsaValue() }}</span>
+              </li>
+            </ol>
+          }
+        </section>
+
+        @if (ruling(); as rp) {
+          <section class="ruling">
+            <h3 class="heading">{{ t('ruling') }}</h3>
+            <p class="at">{{ t('rulingAt', { time: rp.time }) }}</p>
+            <dl>
+              @for (row of rp.rows; track $index) {
+                <dt>{{ row.name }}</dt>
+                <dd>{{ row.lords }}</dd>
+              }
+            </dl>
+            <button type="button" class="action" (click)="updateRuling()">
+              {{ t('rulingNow') }}
+            </button>
+          </section>
+        }
+
+        <section class="side">
+          <app-dv-kp-dasha
+            [tr]="tx"
+            [moonLongitude]="chart.planets[1].longitude"
+            [birth]="birth()!"
+            [timeZone]="details().timezone"
+          />
+          <div class="stars">
+            <table class="grid-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ t('planet') }}</th>
+                  <th scope="col">{{ t('nakshatra') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of planetRows(); track row.body) {
+                  <tr>
+                    <th scope="row">{{ row.name }}</th>
+                    <td>{{ row.nakshatra }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            <table class="grid-table">
+              <thead>
+                <tr>
+                  <th scope="col">{{ t('cusp') }}</th>
+                  <th scope="col">{{ t('nakshatra') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of cuspRows(); track row.name) {
+                  <tr>
+                    <th scope="row">{{ row.name }}</th>
+                    <td>{{ row.nakshatra }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+      <p class="note">{{ t('lordsNote') }}</p>
+    } @else if (view() === 'basic' && bhavaChart()) {
+      <figure>
+        <figcaption>{{ t('bhavaChart') }}</figcaption>
+        <app-rasi-chart
+          [chartData]="bhavaChart()!"
+          [styleOverride]="chartStyle()"
+          [grahaAbbreviations]="tx.terms.planetAbbr"
+          [ascendantLabel]="tx.terms.ascendantChart"
+          [fontScale]="1.5"
+          [uniformLabels]="true"
+        />
+      </figure>
+    }
+  } @else if (!hasError()) {
+    <p role="status">{{ t('loading') }}</p>
   }
 </article>
 
-@if (rulingTable(); as table) {
-  <article class="panel" aria-labelledby="dv-kp-ruling">
-    <ng-container [ngTemplateOutlet]="tableView" [ngTemplateOutletContext]="{ $implicit: table }" />
-    <button type="button" class="action" (click)="updateRuling()">{{ t('refresh') }}</button>
-  </article>
-}
-
-@for (table of tables(); track table.id) {
-  <article class="panel" [attr.aria-labelledby]="'dv-kp-' + table.id">
-    <ng-container [ngTemplateOutlet]="tableView" [ngTemplateOutletContext]="{ $implicit: table }" />
-  </article>
-}
-
-<ng-template #tableView let-table>
-  <h2 class="panel-title" [id]="'dv-kp-' + table.id">{{ table.title }}</h2>
-  @if (table.note) {
-    <p class="panel-intro">{{ table.note }}</p>
+@if (kp(); as chart) {
+  @if (view() === 'basic') {
+    <app-dv-kp-tables [tr]="tx" [kp]="chart" view="basic" />
+  } @else if (view() === 'interlinks') {
+    <app-dv-kp-tables [tr]="tx" [kp]="chart" view="interlinks" />
   }
-  <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="table.title">
-    <table class="data" [class.matrix]="table.id === 'matrix'">
-      <thead>
-        <tr>
-          @for (header of table.headers; track $index) {
-            <th scope="col">{{ header }}</th>
-          }
-        </tr>
-      </thead>
-      <tbody>
-        @for (row of table.rows; track $index) {
-          <tr>
-            @for (cell of row; track $index) {
-              @if ($first) {
-                <th scope="row">{{ cell }}</th>
-              } @else {
-                <td>{{ cell }}</td>
-              }
-            }
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-</ng-template>
+}

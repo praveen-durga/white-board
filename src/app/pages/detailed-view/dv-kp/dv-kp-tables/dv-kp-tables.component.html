@@ -1,0 +1,32 @@
+@for (table of tables(); track table.id) {
+  <article class="panel" [attr.aria-labelledby]="'dv-kp-' + table.id">
+    <h2 class="panel-title" [id]="'dv-kp-' + table.id">{{ table.title }}</h2>
+    @if (table.note) {
+      <p class="panel-intro">{{ table.note }}</p>
+    }
+    <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="table.title">
+      <table class="data" [class.matrix]="table.id === 'matrix'">
+        <thead>
+          <tr>
+            @for (header of table.headers; track $index) {
+              <th scope="col">{{ header }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of table.rows; track $index) {
+            <tr>
+              @for (cell of row; track $index) {
+                @if ($first) {
+                  <th scope="row">{{ cell }}</th>
+                } @else {
+                  <td>{{ cell }}</td>
+                }
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </article>
+}

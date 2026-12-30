@@ -1,50 +1,128 @@
 @use '../dv-shared';
+@use 'kp-shared';
 @reference 'tailwindcss';
 
 :host {
-  @apply grid gap-6;
+  @apply grid gap-4;
   grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
+  font-size: calc(15px * var(--dv-scale, 1));
+  line-height: 1.4;
+
+  // Sized from the window: the whole screen is about 45 lines high and 93 characters (em) wide.
+  @media (width >= 64rem) {
+    font-size: calc(
+      clamp(10.5px, min((var(--dv-fit-h) - 30px) / 45, min(100vw, 120rem) / 93), 22px) *
+        var(--dv-scale, 1)
+    );
+  }
 }
 
 @include dv-shared.panel;
-@include dv-shared.data-table;
+@include kp-shared.table;
+@include kp-shared.controls;
 
-:focus-visible {
-  outline: 3px solid var(--dv-focus);
-  outline-offset: 2px;
+.panel {
+  padding: 0.6em 0.8em;
 }
 
-.table-scroll {
-  @apply relative;
-}
+.toolbar {
+  @apply flex flex-wrap items-center;
+  gap: 0.4em 1.4em;
+  margin-bottom: 0.4em;
 
-.data {
-  font-variant-numeric: tabular-nums;
-}
-
-.matrix {
-  th:not(:first-child),
-  td {
-    @apply text-center;
+  label,
+  .views {
+    @apply flex flex-wrap items-center gap-[0.4em];
   }
 
-  td {
-    color: var(--color-primary);
+  [aria-pressed='true'] {
+    color: var(--color-primary-content);
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+
+    &:hover {
+      color: var(--dv-ink);
+    }
+  }
+
+  .value {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-.ayanamsa {
-  @apply mb-5;
-  font-size: calc(1.15rem * var(--dv-scale, 1));
+.rotated {
+  @apply font-bold;
+  color: var(--color-primary);
 }
 
-.charts {
-  @apply grid gap-8;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 40rem));
+// One column on a phone, two on a tablet or with enlarged text, and the three of a KP program otherwise.
+.screen {
+  @apply grid items-start;
+  gap: 0.7em 1em;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'tools' 'positions' 'sign' 'ruling' 'side';
+
+  @container (width >= 56em) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas: 'positions sign' 'positions ruling' 'tools side';
+  }
+
+  @container (width >= 80em) {
+    @apply items-stretch;
+    grid-template-columns: minmax(0, 37fr) minmax(0, 28.5fr) minmax(0, 23fr);
+    grid-template-rows: 1fr auto auto;
+    grid-template-areas: 'positions sign side' 'positions ruling side' 'positions tools side';
+  }
+}
+
+// On a phone the tables shrink to the width there is.
+.positions {
+  grid-area: positions;
+  container-type: inline-size;
+
+  .grid-table {
+    font-size: clamp(9.5px * var(--dv-scale, 1), 2.95cqi, 1em);
+
+    @container (width < 30em) {
+      th,
+      td {
+        padding-inline: 0.14em;
+      }
+    }
+  }
+}
+
+.tools {
+  grid-area: tools;
+}
+
+.side {
+  @apply grid content-start gap-[0.5em];
+  grid-area: side;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stars {
+  @apply grid items-start gap-[0.5em] overflow-x-auto;
+  grid-template-columns: 1fr 1fr;
+
+  .grid-table {
+    font-size: 0.86em;
+  }
+}
+
+.note {
+  margin-top: 0.6em;
+  font-size: 0.9em;
+  color: var(--dv-muted);
+}
+
+figure {
+  max-width: 34rem;
 
   figcaption {
     @apply mb-2 font-bold;
-    font-size: calc(1.2rem * var(--dv-scale, 1));
   }
 
   app-rasi-chart {
@@ -52,13 +130,7 @@
   }
 }
 
-.action {
-  @apply mt-4 px-4 rounded-xl font-semibold cursor-pointer;
-  min-height: 3rem;
-  font-size: calc(1rem * var(--dv-scale, 1));
-  border: 2px solid var(--dv-border-strong);
-
-  &:hover {
-    background: var(--dv-tint);
-  }
+// Telugu sign and planet names are longer.
+:host-context([lang='te']) .positions .grid-table {
+  font-size: clamp(9.5px * var(--dv-scale, 1), 2.6cqi, 1em);
 }

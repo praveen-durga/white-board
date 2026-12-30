@@ -1,0 +1,57 @@
+@use '../kp-shared';
+@reference 'tailwindcss';
+
+:host {
+  @apply block;
+}
+
+@include kp-shared.table;
+@include kp-shared.controls;
+
+.levels {
+  @apply flex gap-1 mb-[0.3em];
+
+  button {
+    @apply flex-1 rounded-md font-semibold cursor-pointer;
+    min-height: 1.7em;
+    font-size: 1em;
+    line-height: 1.2;
+    border: 1px solid var(--dv-border-strong);
+
+    &:disabled {
+      @apply cursor-default opacity-50;
+    }
+
+    &[aria-current] {
+      color: var(--color-primary-content);
+      background: var(--color-primary);
+    }
+  }
+}
+
+.open {
+  @apply w-full text-left cursor-pointer underline;
+  color: var(--color-primary);
+}
+
+.marked {
+  @apply font-bold;
+  background: color-mix(in oklch, var(--dv-accent) 25%, transparent);
+
+  th,
+  td {
+    @apply font-bold;
+  }
+}
+
+.moves {
+  @apply flex gap-[0.4em] mt-[0.4em];
+
+  .current {
+    @apply flex-1;
+  }
+}
+
+label {
+  @apply flex flex-wrap items-center gap-[0.4em] mt-[0.4em];
+}

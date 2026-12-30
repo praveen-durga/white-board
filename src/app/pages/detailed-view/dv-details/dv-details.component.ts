@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  inject,
+  Injector,
+  input,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { BirthDetails } from '../../../shared/models';
 import { D1Chart } from '../../../shared/services';
 import { PgChartStyle, PgPanchangRow, PgPositionRow } from '../../pg/pg.model';
@@ -13,16 +24,18 @@ import { ShadbalaInputs } from '../detailed-view-shadbala.util';
 import { DvTabTextKey } from '../detailed-view-tabs.i18n';
 import { DvTranslator } from '../detailed-view.i18n';
 
-export type DvTab = 'planets' | 'panchang' | 'dasha' | 'shadbala' | 'ashtakavarga' | 'transit' | 'kp';
+export type DvTab =
+  'planets' | 'panchang' | 'dasha' | 'shadbala' | 'ashtakavarga' | 'transit' | 'kp';
 
-const TABS: { key: DvTab; label: DvTabTextKey }[] = [
+// Tabs that fit the screen are scrolled into place when opened.
+const TABS: { key: DvTab; label: DvTabTextKey; fits?: boolean }[] = [
   { key: 'planets', label: 'tabPlanets' },
   { key: 'panchang', label: 'tabPanchang' },
   { key: 'dasha', label: 'tabDasha' },
   { key: 'shadbala', label: 'tabShadbala' },
   { key: 'ashtakavarga', label: 'tabAshtakavarga' },
-  { key: 'transit', label: 'tabTransit' },
-  { key: 'kp', label: 'tabKp' },
+  { key: 'transit', label: 'tabTransit', fits: true },
+  { key: 'kp', label: 'tabKp', fits: true },
 ];
 
 // Below the charts: tabs for the planet details, the panchang, the Vimshottari dasha, Shadbala, Ashtakavarga, transits and KP.
@@ -57,6 +70,9 @@ export class DvDetailsComponent {
   // A planet's nakshatra was pressed: open its predictions (Ketu nakshatras) or basic facts.
   nakshatraOpen = output<PgPositionRow>();
 
+  private injector = inject(Injector);
+  private section = viewChild.required<ElementRef<HTMLElement>>('section');
+
   protected tabs = TABS;
   protected active = signal<DvTab>('planets');
   protected opened = signal<ReadonlySet<DvTab>>(new Set(['planets']));
@@ -68,6 +84,11 @@ export class DvDetailsComponent {
   protected select(tab: DvTab): void {
     this.active.set(tab);
     this.opened.update((tabs) => (tabs.has(tab) ? tabs : new Set([...tabs, tab])));
+    if (TABS.find(({ key }) => key === tab)?.fits) {
+      afterNextRender(() => this.section().nativeElement.scrollIntoView({ block: 'start' }), {
+        injector: this.injector,
+      });
+    }
   }
 
   // Arrow keys, Home and End move between tabs (and open them), as the ARIA tabs pattern expects.
@@ -89,6 +110,6 @@ export class DvDetailsComponent {
     }
     event.preventDefault();
     this.select(TABS[next].key);
-    document.getElementById(`dv-tab-${TABS[next].key}`)?.focus();
+    document.getElementById(`dv-tab-${TABS[next].key}`)?.focus({ preventScroll: true });
   }
 }

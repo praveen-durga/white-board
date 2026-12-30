@@ -1,0 +1,64 @@
+<h3 class="heading">{{ t('dashas') }}</h3>
+<div class="levels" role="group" [attr.aria-label]="t('level')">
+  @for (level of levels; track level) {
+    <button
+      type="button"
+      [attr.aria-current]="view().path.length === $index ? 'true' : null"
+      [disabled]="$index > view().path.length"
+      (click)="goTo($index)"
+    >
+      {{ level }}
+    </button>
+  }
+</div>
+<div class="scroll">
+  <table class="grid-table">
+    <thead>
+      <tr>
+        <th scope="col">{{ t('lord') }}</th>
+        <th scope="col">{{ t('ending') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track $index) {
+        <tr [class.marked]="row.isMarked">
+          <th scope="row">
+            @if (canOpen()) {
+              <button type="button" class="open" (click)="open($index)">{{ row.lords }}</button>
+            } @else {
+              {{ row.lords }}
+            }
+          </th>
+          <td>{{ row.end }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+<div class="moves">
+  <button
+    type="button"
+    class="action"
+    [attr.aria-label]="t('previous')"
+    [disabled]="!canMove(-1)"
+    (click)="move(-1)"
+  >
+    «
+  </button>
+  <button type="button" class="action current" (click)="showCurrent()">
+    {{ t('currentDasha') }}
+  </button>
+  <button
+    type="button"
+    class="action"
+    [attr.aria-label]="t('next')"
+    [disabled]="!canMove(1)"
+    (click)="move(1)"
+  >
+    »
+  </button>
+</div>
+<label>
+  {{ t('dashaOn') }}
+  <input type="date" min="1800-01-01" max="2399-12-31" (change)="onDate($event)" />
+</label>

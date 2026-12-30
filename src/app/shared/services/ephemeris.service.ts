@@ -5,8 +5,10 @@ import {
   D1Chart,
   Graha,
   GrahaPosition,
+  KpAyanamsa,
   KpPositions,
   NodeType,
+  OuterPlanet,
   VedicDay,
 } from './ephemeris.model';
 
@@ -24,6 +26,8 @@ const GRAHA_PLANET_IDS: Record<Exclude<Graha, 'Rahu' | 'Ketu'>, number> = {
 
 // Swiss Ephemeris ids for Rahu (the north node); Ketu is always 180° from it.
 const NODE_PLANET_IDS: Record<NodeType, number> = { mean: 10, true: 11 };
+
+const OUTER_PLANET_IDS: Record<OuterPlanet, number> = { Uranus: 7, Neptune: 8, Pluto: 9 };
 
 const EPHEMERIS_FLAG_SWISS = 2;
 const EPHEMERIS_FLAG_SIDEREAL = 65536;
@@ -72,19 +76,33 @@ const SIDEREAL_MODE_BY_AYANAMSA: Record<Ayanamsa, number> = {
   'true-chitra': 27,
 };
 
-// The Khullar ayanamsa (S.P. Khullar): 50.2388475" for every year since its zero
-// point, (year - 292) + 261/365 years before the start of a year. 24°04'34" on 13 July 2016.
-const KHULLAR_AYANAMSA = { rate: 50.2388475, zeroYear: 292 - 261 / 365 };
+// Newcomb's precession in arc seconds a year, which all the KP ayanamsa formulas use.
+const KP_PRECESSION = 50.2388475;
+const JULIAN_YEAR_MS = 365.25 * DAY_MS;
 const SIDEREAL_MODE_USER = 255;
 // (1 - flattening)² of the Earth, to turn a geographic latitude into a geocentric one.
 const GEOCENTRIC_FACTOR = 0.99330546;
 
-function khullarAyanamsa(datetime: Date): number {
-  const year = datetime.getUTCFullYear();
-  const start = Date.UTC(year, 0, 1);
-  const yearFraction = (datetime.getTime() - start) / (Date.UTC(year + 1, 0, 1) - start);
-  return ((year + yearFraction - KHULLAR_AYANAMSA.zeroYear) * KHULLAR_AYANAMSA.rate) / 3600;
-}
+// Ayanamsa in degrees by the KP formulas.
+const KP_AYANAMSA_FORMULAS: Record<Exclude<KpAyanamsa, 'kp-swiss'>, (datetime: Date) => number> = {
+  // S.P. Khullar: counted from (year - 292) + 261/365 years before the start of a year. 24°04'34" on 13 July 2016.
+  khullar: (datetime) => {
+    const year = datetime.getUTCFullYear();
+    const start = Date.UTC(year, 0, 1);
+    const yearFraction = (datetime.getTime() - start) / (Date.UTC(year + 1, 0, 1) - start);
+    return ((year + yearFraction - (292 - 261 / 365)) * KP_PRECESSION) / 3600;
+  },
+  // K. Balachandran (KP & Astrology Year Book 2003): 22°22'30" on 15 April 1900, with a small yearly change in the rate.
+  'kp-new': (datetime) => {
+    const years = (datetime.getTime() - Date.UTC(1900, 3, 15)) / JULIAN_YEAR_MS;
+    return 22.375 + (years * KP_PRECESSION + years ** 2 * 0.000111) / 3600;
+  },
+  // K.S. Krishnamurti's own table (Reader 1): 22°21'50" at the start of 1900, at an even rate.
+  'kp-old': (datetime) => {
+    const years = (datetime.getTime() - Date.UTC(1899, 11, 31, 12)) / JULIAN_YEAR_MS;
+    return 22 + 21 / 60 + (50 + years * KP_PRECESSION) / 3600;
+  },
+};
 
 type GrahaLongitudeSpeed = { longitude: number; longitudeSpeed: number };
 
@@ -171,17 +189,25 @@ export class EphemerisService {
     return Array.from(houses.cusps).slice(1, 13);
   }
 
-  // Planets and Placidus cusps by the Khullar ayanamsa and true node. As KP software does, cusps use the geocentric latitude.
+  // Planets and Placidus cusps by a KP ayanamsa. As KP software does, cusps use the geocentric latitude.
   async calculateKpPositions(
     datetime: Date,
     latitude: number,
     longitude: number,
+    kpAyanamsa: KpAyanamsa,
+    nodeType: NodeType,
   ): Promise<KpPositions> {
     const ephemeris = await this.#getEphemeris();
     const julianDay = this.#toJulianDay(ephemeris, datetime);
-    const ayanamsa = khullarAyanamsa(datetime);
+    let ayanamsa: number;
+    if (kpAyanamsa === 'kp-swiss') {
+      ephemeris.set_sid_mode(SIDEREAL_MODE_BY_AYANAMSA.kp, 0, 0);
+      ayanamsa = ephemeris.get_ayanamsa(julianDay);
+    } else {
+      ayanamsa = KP_AYANAMSA_FORMULAS[kpAyanamsa](datetime);
+    }
     ephemeris.set_sid_mode(SIDEREAL_MODE_USER, julianDay, ayanamsa);
-    const grahaData = this.#calculateGrahaData(ephemeris, julianDay, 'true');
+    const grahaData = this.#calculateGrahaData(ephemeris, julianDay, nodeType);
     const radians = Math.PI / 180;
     const geocentricLatitude =
       Math.atan(GEOCENTRIC_FACTOR * Math.tan(latitude * radians)) / radians;
@@ -191,6 +217,14 @@ export class EphemerisService {
     return {
       ayanamsa,
       grahas: this.#toGrahaPositions(grahaData, this.#toRasi),
+      outerPlanets: Object.entries(OUTER_PLANET_IDS).map(([planet, planetId]) => {
+        const [longitude, , , speed] = ephemeris.calc_ut(
+          julianDay,
+          planetId,
+          EPHEMERIS_FLAG_SWISS | EPHEMERIS_FLAG_SIDEREAL | EPHEMERIS_FLAG_SPEED,
+        );
+        return { planet: planet as OuterPlanet, longitude, isRetrograde: speed < 0 };
+      }),
       cusps: Array.from(houses.cusps)
         .slice(1, 13)
         .map((cusp) => ephemeris.degnorm(cusp - ayanamsa)),
@@ -352,7 +386,9 @@ export class EphemerisService {
       datetime.getUTCFullYear(),
       datetime.getUTCMonth() + 1,
       datetime.getUTCDate(),
-      datetime.getUTCHours() + datetime.getUTCMinutes() / 60 + datetime.getUTCSeconds() / 3600,
+      datetime.getUTCHours() +
+        datetime.getUTCMinutes() / 60 +
+        (datetime.getUTCSeconds() + datetime.getUTCMilliseconds() / 1000) / 3600,
     );
   }
 

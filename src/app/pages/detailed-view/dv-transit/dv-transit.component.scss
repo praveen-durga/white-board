@@ -3,15 +3,61 @@
 
 :host {
   @apply block;
+  font-size: calc(16px * var(--dv-scale, 1));
+
+  // Sized from the window, so that the wheel and the lists beside it fit under the tabs.
+  @media (width >= 64rem) {
+    font-size: calc(clamp(12px, min(var(--dv-fit-h) / 34, 1.15vw), 20px) * var(--dv-scale, 1));
+  }
 }
 
 @include dv-shared.base;
 @include dv-shared.panel;
 @include dv-shared.data-table;
 
+.transit {
+  padding: 0.7em 1em;
+
+  @media (width >= 64rem) {
+    // The tab already carries the title, and the controls need the row.
+    .panel-title {
+      @apply sr-only;
+    }
+  }
+}
+
+.panel-title {
+  @apply mb-0 pb-1 max-lg:mb-3;
+  font-size: 1.3em;
+}
+
+.data {
+  font-size: 1em;
+
+  thead th,
+  tbody th,
+  td {
+    padding: 0.32em 0.6em;
+  }
+
+  thead th {
+    font-size: 0.85em;
+  }
+
+  // On a phone, long positions wrap instead of running off the side.
+  @media (width < 40rem) {
+    font-size: 0.84em;
+
+    th,
+    td {
+      @apply whitespace-normal;
+      padding-inline: 0.3em;
+    }
+  }
+}
+
 .controls {
-  @apply flex flex-wrap items-center gap-3 font-semibold;
-  font-size: calc(1.05rem * var(--dv-scale, 1));
+  @apply flex flex-wrap items-center gap-[0.6em] font-semibold;
 
   label {
     @apply inline-flex items-center gap-3;
@@ -20,14 +66,26 @@
   input,
   select,
   .action {
-    @apply px-4 rounded-xl;
-    min-height: 3rem;
+    @apply px-[0.8em] rounded-lg;
+    min-height: 2.3em;
     border: 2px solid var(--dv-border-strong);
     background: var(--color-base-100);
   }
 
   input {
-    width: 6rem;
+    width: 5em;
+
+    &.date {
+      width: auto;
+    }
+
+    &:disabled {
+      @apply opacity-60;
+    }
+  }
+
+  .steps {
+    @apply inline-flex gap-[0.3em];
   }
 
   .action.primary {
@@ -38,7 +96,7 @@
 
   .time {
     @apply font-bold;
-    font-size: calc(1.2rem * var(--dv-scale, 1));
+    font-size: 1.1em;
     font-variant-numeric: tabular-nums;
     color: var(--color-primary);
   }
@@ -48,7 +106,8 @@
   @apply inline-flex items-center gap-2 cursor-pointer;
 
   svg {
-    @apply w-5 h-5;
+    width: 1.2em;
+    height: 1.2em;
   }
 
   &:hover:not(:disabled) {
@@ -67,11 +126,30 @@
 }
 
 .transit-grid {
-  @apply grid gap-8 items-start mt-6;
-  grid-template-columns: minmax(0, 54rem) minmax(24rem, 1fr);
+  @apply grid items-start;
+  gap: 1.2em;
+  margin-top: 0.6em;
+  grid-template-columns: minmax(0, 1fr);
 
-  @media (width < 84rem) {
-    grid-template-columns: minmax(0, 1fr);
+  // The wheel takes the height left under the controls.
+  @media (width >= 64rem) {
+    grid-template-columns: min(var(--dv-fit-h) - 5.2em, 58vw) minmax(0, 1fr);
+  }
+}
+
+// The positions and the crossings stand side by side where there is room.
+.lists {
+  @apply flex flex-wrap;
+  gap: 1em 1.5em;
+
+  > :first-child {
+    @apply min-w-0;
+    flex: 3 1 min(29em, 100%);
+  }
+
+  > :last-child {
+    @apply min-w-0;
+    flex: 2 1 min(16em, 100%);
   }
 }
 
@@ -80,7 +158,8 @@
 }
 
 .note {
-  @apply mt-3;
+  margin-top: 0.5em;
+  font-size: 0.9em;
   color: var(--dv-muted);
 }
 
@@ -91,15 +170,17 @@
 }
 
 .crossings-title {
-  @apply mt-6 font-bold;
-  font-size: calc(1.2rem * var(--dv-scale, 1));
+  @apply font-bold;
+  font-size: 1.15em;
 }
 
 .crossings {
-  @apply mt-3 flex flex-wrap gap-2;
+  @apply flex flex-wrap gap-[0.4em] overflow-y-auto;
+  max-height: 11em;
+  margin-top: 0.5em;
 
   li {
-    @apply px-3 py-1.5 rounded-lg font-semibold;
+    @apply px-[0.6em] py-[0.2em] rounded-lg font-semibold;
     background: color-mix(in oklab, var(--color-warning) 35%, var(--color-base-100));
   }
 

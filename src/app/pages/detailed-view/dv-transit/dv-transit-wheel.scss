@@ -3,7 +3,6 @@
 // ── The round chart (units of its 800 × 800 view box) ──
 .wheel {
   @apply block w-full mx-auto;
-  max-width: 54rem;
   --transit-fill: color-mix(in oklab, var(--color-primary) 5%, var(--color-base-100));
   --halo: var(--color-base-100);
 

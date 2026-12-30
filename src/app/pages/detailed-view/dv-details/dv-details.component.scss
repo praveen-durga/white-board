@@ -7,23 +7,34 @@
 
 @include dv-shared.base;
 
+// Opening a tab made to fit the screen brings the tabs to just under the sticky header.
+.details {
+  scroll-margin-top: 8px;
+
+  @media (width >= 64rem) {
+    scroll-margin-top: calc(var(--dv-header-h) + 8px);
+  }
+}
+
 // ── Tabs: large, high-contrast buttons; the selected one is filled and underlined ──
 .tabs {
-  @apply flex gap-2 mb-5 p-1.5 rounded-2xl overflow-x-auto;
+  @apply flex gap-1 mb-2 p-1 rounded-xl overflow-x-auto;
   background: var(--color-base-100);
   border: 1px solid var(--dv-border);
   box-shadow: 0 1px 2px rgb(0 0 0 / 4%);
 }
 
 .tab {
-  @apply relative inline-flex items-center justify-center gap-2.5 px-5 rounded-xl font-semibold whitespace-nowrap;
+  @apply relative inline-flex items-center justify-center gap-[0.5em] px-[0.8em] rounded-lg font-semibold whitespace-nowrap;
   @apply cursor-pointer flex-1;
-  min-height: 3.5rem;
-  font-size: calc(1.15rem * var(--dv-scale, 1));
+  min-height: calc(var(--dv-tabs-h) - 10px);
+  font-size: calc(clamp(14px, min(var(--dv-tabs-h) * 0.36, 1.3vw), 20px) * var(--dv-scale, 1));
   color: var(--dv-muted);
 
   svg {
-    @apply w-6 h-6 shrink-0;
+    @apply shrink-0;
+    width: 1.3em;
+    height: 1.3em;
   }
 
   &:hover:not([aria-selected='true']) {
@@ -35,12 +46,17 @@
     @apply font-bold;
     color: var(--color-primary-content);
     background: var(--color-primary);
-    box-shadow: inset 0 -4px 0 var(--dv-accent);
+    box-shadow: inset 0 -3px 0 var(--dv-accent);
   }
 }
 
 .panel-wrap {
   @apply rounded-2xl;
+
+  // Room to scroll to while the tab is still calculating.
+  &.fit {
+    min-height: var(--dv-fit-h);
+  }
 
   &:focus-visible {
     outline-offset: 4px;

@@ -1,0 +1,75 @@
+<fieldset>
+  <legend>{{ t('timeTool') }}</legend>
+  <div class="groups">
+    @for (group of groups(); track group.group) {
+      <div class="fields">
+        @for (field of group.fields; track field.index) {
+          <div class="field">
+            <button
+              type="button"
+              tabindex="-1"
+              [attr.aria-label]="t(field.label) + ' +1'"
+              (click)="step(field.index, 1)"
+            >
+              ▲
+            </button>
+            <input
+              inputmode="numeric"
+              autocomplete="off"
+              [attr.aria-label]="t(field.label)"
+              [attr.maxlength]="field.size"
+              [style.width.ch]="field.size + 2.8"
+              [value]="field.value"
+              (change)="onType($event, field.index, field.value)"
+              (keydown)="onKey($event, field.index)"
+            />
+            <button
+              type="button"
+              tabindex="-1"
+              [attr.aria-label]="t(field.label) + ' −1'"
+              (click)="step(field.index, -1)"
+            >
+              ▼
+            </button>
+            <span aria-hidden="true">{{ t(field.label) }}</span>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</fieldset>
+
+<fieldset>
+  <legend>{{ t('placeTool') }}</legend>
+  <div class="place-row">
+    <div>
+      @for (place of places(); track place.key) {
+        <div
+          class="place"
+          role="group"
+          [attr.aria-label]="t(place.key)"
+          (change)="onPlace($event, place.key)"
+        >
+          <span class="name">{{ t(place.key) }}</span>
+          @for (part of place.parts; track $index) {
+            <input
+              inputmode="numeric"
+              autocomplete="off"
+              maxlength="3"
+              [attr.aria-label]="t(place.key) + ' ' + ['°', '′', '″'][$index]"
+              [value]="part"
+            />
+          }
+          <select [attr.aria-label]="t(place.key) + ' ' + place.directions.join('/')">
+            @for (direction of place.directions; track direction) {
+              <option [value]="direction" [selected]="direction === place.direction">
+                {{ direction }}
+              </option>
+            }
+          </select>
+        </div>
+      }
+    </div>
+    <div class="buttons"><ng-content /></div>
+  </div>
+</fieldset>

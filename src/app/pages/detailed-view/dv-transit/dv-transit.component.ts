@@ -11,7 +11,7 @@ import {
 import { BirthDetails } from '../../../shared/models';
 import { D1Chart, EphemerisService, Graha, GrahaPosition } from '../../../shared/services';
 import { MEAN_DAILY_MOTION } from '../../../shared/services/ephemeris.service';
-import { formatDegreeInRasi, GRAHA_ORDER } from '../../../shared/utils';
+import { formatDegreeInRasi, GRAHA_ORDER, wallTimeToUtc } from '../../../shared/utils';
 import { DvTabTextKey } from '../detailed-view-tabs.i18n';
 import {
   addTransitTime,
@@ -33,7 +33,8 @@ const CROSSING_ORB = 1;
 const MAX_KNOWN_ARC = 120;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_STEP = 999;
-// The ephemeris is reliable up to here.
+// The ephemeris is reliable between these.
+const FIRST_YEAR = 1800;
 const LAST_YEAR = 2399;
 
 const UNIT_LABELS: Record<TransitUnit, DvTabTextKey> = {
@@ -77,7 +78,8 @@ type Marker = {
 
 // The Transit tab: a round chart with the natal planets and Ascendant inside the ring of signs and the transiting
 // planets outside it, all at their exact degrees. The Ascendant is at the left and the signs run anticlockwise.
-// Start moves the transits forward by the chosen step, at once and then every second, until Stop.
+// Start moves the transits forward by the chosen step from the date shown, at once and then every second, until Stop.
+// Previous and Next make a single step.
 @Component({
   selector: 'app-dv-transit',
   templateUrl: './dv-transit.component.html',
@@ -96,6 +98,8 @@ export class DvTransitComponent implements OnInit {
   protected units = TRANSIT_UNITS;
   protected unitLabels = UNIT_LABELS;
   protected maxStep = MAX_STEP;
+  protected firstDate = `${FIRST_YEAR}-01-01`;
+  protected lastDate = `${LAST_YEAR}-12-31`;
 
   protected unit = signal<TransitUnit>('days');
   protected step = signal(1);
@@ -111,6 +115,8 @@ export class DvTransitComponent implements OnInit {
 
   // Steps are counted from here, so that month ends do not drift (31 Jan, 28 Feb, 31 Mar).
   private anchor = this.at();
+  // The moment last asked for, which may still be being calculated.
+  private target = this.at();
   private count = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private frame = 0;
@@ -127,13 +133,19 @@ export class DvTransitComponent implements OnInit {
       timeZone: this.details().timezone,
       weekday: 'short',
       day: 'numeric',
-      month: 'long',
+      month: 'short',
       year: 'numeric',
       hour: 'numeric',
       minute: '2-digit',
       hour12: true,
     }),
   );
+
+  // The date and clock time shown, at the birth place: "2026-12-30" and "11:08:14".
+  private wallTime = computed(() =>
+    this.at().toLocaleString('sv-SE', { timeZone: this.details().timezone }).split(' '),
+  );
+  protected date = computed(() => this.wallTime()[0]);
 
   protected signs = computed(() =>
     Array.from({ length: 12 }, (_, rasi) => {
@@ -192,7 +204,7 @@ export class DvTransitComponent implements OnInit {
   // Transiting planets on a natal planet's degree or the Ascendant's, or that passed over it in the last step.
   private crossings = computed<Crossing[]>(() => {
     const before = this.before();
-    const days = before ? (this.at().getTime() - before.at.getTime()) / DAY_MS : 0;
+    const days = before ? Math.abs(this.at().getTime() - before.at.getTime()) / DAY_MS : 0;
     return this.transits().flatMap(({ graha, longitude }) => {
       const from =
         days * MEAN_DAILY_MOTION[graha] <= MAX_KNOWN_ARC
@@ -284,7 +296,6 @@ export class DvTransitComponent implements OnInit {
     if (this.isRunning()) {
       return;
     }
-    this.rebase(this.at());
     this.isRunning.set(true);
     void this.advance();
   }
@@ -294,15 +305,27 @@ export class DvTransitComponent implements OnInit {
     clearTimeout(this.timer);
   }
 
-  // Back to the present moment, stopped.
+  // Back to the present moment.
   protected reset(): void {
-    this.stop();
-    void this.show(new Date());
+    this.goTo(new Date());
+  }
+
+  // Another date, at the same clock time. While a year is being typed the field holds dates out of range: they are
+  // passed over, and put right when the field is left.
+  protected onDateChange(event: Event): void {
+    const { value } = event.target as HTMLInputElement;
+    if (value >= this.firstDate && value <= this.lastDate && value !== this.date()) {
+      this.goTo(wallTimeToUtc(value, this.wallTime()[1], this.details().timezone));
+    }
+  }
+
+  protected onDateBlur(event: Event): void {
+    (event.target as HTMLInputElement).value = this.date();
   }
 
   protected onUnitChange(event: Event): void {
     this.unit.set((event.target as HTMLSelectElement).value as TransitUnit);
-    this.rebase(this.at());
+    this.rebase();
   }
 
   protected onStepChange(event: Event): void {
@@ -310,23 +333,37 @@ export class DvTransitComponent implements OnInit {
     const step = Math.min(MAX_STEP, Math.max(1, Math.trunc(Number(field.value)) || 1));
     field.value = String(step);
     this.step.set(step);
-    this.rebase(this.at());
+    this.rebase();
   }
 
-  private rebase(at: Date): void {
-    this.anchor = at;
+  private rebase(): void {
+    this.anchor = this.target;
     this.count = 0;
   }
 
+  private goTo(at: Date): void {
+    this.target = at;
+    this.rebase();
+    void this.show(at);
+  }
+
   private async advance(): Promise<void> {
-    this.count += this.step();
-    const next = addTransitTime(this.anchor, this.unit(), this.count, this.details().timezone);
-    if (next.getUTCFullYear() > LAST_YEAR) {
+    this.timer = setTimeout(() => void this.advance(), STEP_INTERVAL_MS);
+    await this.move(1);
+  }
+
+  // One step forward or back.
+  protected async move(direction: 1 | -1): Promise<void> {
+    const count = this.count + direction * this.step();
+    const next = addTransitTime(this.anchor, this.unit(), count, this.details().timezone);
+    const year = next.getUTCFullYear();
+    if (year < FIRST_YEAR || year > LAST_YEAR) {
       this.stop();
       this.message.set('transitLimit');
       return;
     }
-    this.timer = setTimeout(() => void this.advance(), STEP_INTERVAL_MS);
+    this.count = count;
+    this.target = next;
     await this.show(next, true);
   }
 

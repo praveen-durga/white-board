@@ -1,4 +1,4 @@
-import { Graha, KpPositions } from '../../shared/services';
+import { Graha, KpPositions, OuterPlanet } from '../../shared/services';
 import { GRAHA_ORDER, RASI_LORD } from '../../shared/utils';
 import { NAKSHATRA_LORD_CYCLE, NAKSHATRA_SPAN } from '../pg/pg.data';
 import { VIMSHOTTARI_YEARS } from './detailed-view-dasha.util';
@@ -30,8 +30,15 @@ export type KpPlanet = {
   inOwnStar: boolean;
   // No planet is in its star.
   isUntenanted: boolean;
-  // Positional status: in its own star, or no planet in its star.
+  // In the star of a planet that is in its star.
+  inExchange: boolean;
+  // Positional status: any of the three.
   hasStatus: boolean;
+};
+
+// Uranus, Neptune and Pluto are only placed: they signify nothing and count in no other planet's status.
+export type KpOuterPlanet = Pick<KpPlanet, 'longitude' | 'isRetrograde' | 'house' | 'lords'> & {
+  body: OuterPlanet;
 };
 
 export type KpCusp = { house: number; longitude: number; lords: KpLords };
@@ -79,6 +86,7 @@ export type KpInterlink = {
 
 export type KpChart = {
   planets: KpPlanet[];
+  outerPlanets: KpOuterPlanet[];
   cusps: KpCusp[];
   houses: KpHouseSignificators[];
   significators: KpPlanetSignificators[];
@@ -136,10 +144,42 @@ export function kpLords(longitude: number): KpLords {
   };
 }
 
-export function buildKpChart({ grahas, cusps: cuspLongitudes }: Omit<KpPositions, 'ayanamsa'>): KpChart {
-  const cusps = cuspLongitudes.map(
-    (longitude, i): KpCusp => ({ house: i + 1, longitude, lords: kpLords(longitude) }),
-  );
+// Vimshottari periods as KP software counts them: every year is 365.25 days.
+export type KpPeriod = { lord: Graha; start: Date; end: Date };
+
+const YEAR_MS = 365.25 * 24 * 60 * 60 * 1000;
+
+function kpPeriods(first: Graha, start: number, span: number): KpPeriod[] {
+  const index = NAKSHATRA_LORD_CYCLE.indexOf(first);
+  let cursor = start;
+  return NAKSHATRA_LORD_CYCLE.map((_, i) => {
+    const lord = NAKSHATRA_LORD_CYCLE[(index + i) % 9];
+    const from = cursor;
+    cursor += (span * VIMSHOTTARI_YEARS[lord]) / 120;
+    return { lord, start: new Date(from), end: new Date(cursor) };
+  });
+}
+
+export function kpMahaDashas(moonLongitude: number, birth: Date): KpPeriod[] {
+  const lord = kpLords(moonLongitude).star;
+  const elapsed = (norm(moonLongitude) % NAKSHATRA_SPAN) / NAKSHATRA_SPAN;
+  const start = birth.getTime() - elapsed * VIMSHOTTARI_YEARS[lord] * YEAR_MS;
+  return kpPeriods(lord, start, 120 * YEAR_MS);
+}
+
+export function kpSubPeriods({ lord, start, end }: KpPeriod): KpPeriod[] {
+  return kpPeriods(lord, start.getTime(), end.getTime() - start.getTime());
+}
+
+// With a rotation, that house's cusp is read as the 1st.
+export function buildKpChart(positions: KpPositions, rotation = 1): KpChart {
+  const { grahas, cusps: natalCusps } = positions;
+  const cuspLongitudes = natalCusps.map((_, i) => natalCusps[(i + rotation - 1) % 12]);
+  const cusps = cuspLongitudes.map((longitude, i): KpCusp => ({
+    house: i + 1,
+    longitude,
+    lords: kpLords(longitude),
+  }));
   // A house runs from its cusp to the next one.
   const houseOf = (longitude: number) =>
     cuspLongitudes.findIndex(
@@ -149,9 +189,10 @@ export function buildKpChart({ grahas, cusps: cuspLongitudes }: Omit<KpPositions
   const position = (graha: Graha) => grahas.find((item) => item.graha === graha)!;
   const sun = position('Sun').longitude;
   const moon = position('Moon').longitude;
-  // Fortuna: Ascendant + Moon - Sun by day, Ascendant + Sun - Moon by night (Sun below the horizon).
-  const isDay = houseOf(sun) >= 7;
-  const fortuna = norm(cuspLongitudes[0] + (isDay ? moon - sun : sun - moon));
+  // Fortuna: Ascendant + Moon - Sun by day, Ascendant + Sun - Moon by night (Sun below the horizon). It keeps its
+  // place when the chart is rotated.
+  const isDay = norm(sun - natalCusps[0]) >= 180;
+  const fortuna = norm(natalCusps[0] + (isDay ? moon - sun : sun - moon));
 
   const placed = [
     ...GRAHA_ORDER.map((graha) => ({ body: graha as KpBody, ...position(graha) })),
@@ -169,7 +210,16 @@ export function buildKpChart({ grahas, cusps: cuspLongitudes }: Omit<KpPositions
     const isUntenanted = !placed.some(
       ({ body, lords }) => body !== 'Fortuna' && lords.star === planet.body,
     );
-    return { ...planet, inOwnStar, isUntenanted, hasStatus: inOwnStar || isUntenanted };
+    const inExchange =
+      !inOwnStar &&
+      placed.some(({ body, lords }) => body === planet.lords.star && lords.star === planet.body);
+    return {
+      ...planet,
+      inOwnStar,
+      isUntenanted,
+      inExchange,
+      hasStatus: inOwnStar || isUntenanted || inExchange,
+    };
   });
   const planet = (body: KpBody) => planets.find((item) => item.body === body)!;
 
@@ -188,9 +238,7 @@ export function buildKpChart({ grahas, cusps: cuspLongitudes }: Omit<KpPositions
     const occupants = planets.filter((item) => item.house === house).map(({ body }) => body);
     return {
       house,
-      a: planets
-        .filter(({ lords: { star } }) => occupants.includes(star))
-        .map(({ body }) => body),
+      a: planets.filter(({ lords: { star } }) => occupants.includes(star)).map(({ body }) => body),
       b: occupants,
       c: inStarOf(lords.sign),
       d: lords.sign,
@@ -256,9 +304,7 @@ export function buildKpChart({ grahas, cusps: cuspLongitudes }: Omit<KpPositions
         .map((node) => [planet(node).house]),
     );
   const links = (graha: Graha) =>
-    isNode(graha)
-      ? union(ownLinks(graha), ...agents[graha].map(planetLinks))
-      : planetLinks(graha);
+    isNode(graha) ? union(ownLinks(graha), ...agents[graha].map(planetLinks)) : planetLinks(graha);
 
   const interlinks = GRAHA_ORDER.map((graha): KpInterlink => {
     const { house, lords, hasStatus } = planet(graha);
@@ -287,6 +333,13 @@ export function buildKpChart({ grahas, cusps: cuspLongitudes }: Omit<KpPositions
 
   return {
     planets,
+    outerPlanets: positions.outerPlanets.map(({ planet: body, longitude, isRetrograde }) => ({
+      body,
+      longitude,
+      isRetrograde,
+      house: houseOf(longitude),
+      lords: kpLords(longitude),
+    })),
     cusps,
     houses,
     significators,

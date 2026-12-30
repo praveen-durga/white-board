@@ -1,9 +1,20 @@
 @let tx = tr();
-<article class="panel" aria-labelledby="dv-transit-title">
+<article class="panel transit" aria-labelledby="dv-transit-title">
   <h2 id="dv-transit-title" class="panel-title">{{ tx.tab.transitTitle }}</h2>
-  <p class="panel-intro">{{ tx.tab.transitIntro }}</p>
-
   <div class="controls" role="group" [attr.aria-label]="tx.tab.simulation">
+    <label>
+      {{ tx.tab.transitDate }}
+      <input
+        type="date"
+        class="date"
+        [min]="firstDate"
+        [max]="lastDate"
+        [value]="date()"
+        [disabled]="isRunning()"
+        (change)="onDateChange($event)"
+        (blur)="onDateBlur($event)"
+      />
+    </label>
     <label>
       {{ tx.tab.moveBy }}
       <input
@@ -36,7 +47,31 @@
       </svg>
       {{ tx.tab.stop }}
     </button>
-    <button type="button" class="action" (click)="reset()">{{ tx.tab.transitNow }}</button>
+    <div class="steps">
+      <button
+        type="button"
+        class="action"
+        [attr.aria-label]="tx.tab.transitPrevious"
+        [title]="tx.tab.transitPrevious"
+        [disabled]="isRunning()"
+        (click)="move(-1)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+      </button>
+      <button type="button" class="action" [disabled]="isRunning()" (click)="reset()">
+        {{ tx.tab.transitNow }}
+      </button>
+      <button
+        type="button"
+        class="action"
+        [attr.aria-label]="tx.tab.transitNext"
+        [title]="tx.tab.transitNext"
+        [disabled]="isRunning()"
+        (click)="move(1)"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7 -7 7" /></svg>
+      </button>
+    </div>
     <p class="time">{{ time() }}</p>
   </div>
   <p class="message" role="status">{{ message() ? tx.tab[message()!] : '' }}</p>
@@ -138,58 +173,67 @@
       </svg>
     </div>
 
-    <div>
-      <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="tx.tab.transitTitle">
-        <table class="data">
-          <caption class="sr-only">
-            {{
-              tx.tab.transitTitle
-            }},
-            {{
-              time()
-            }}
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">{{ tx.text.colPlanet }}</th>
-              <th scope="col">{{ tx.tab.natal }}</th>
-              <th scope="col">{{ tx.tab.tabTransit }}</th>
-              <th scope="col" class="num">{{ tx.tab.colHouse }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">{{ tx.terms.ascendant }}</th>
-              <td>{{ ascendantPosition() }}</td>
-              <td></td>
-              <td></td>
-            </tr>
-            @for (row of rows(); track row.graha) {
+    <div class="lists">
+      <div>
+        <div
+          class="table-scroll"
+          role="region"
+          tabindex="0"
+          [attr.aria-label]="tx.tab.transitTitle"
+        >
+          <table class="data">
+            <caption class="sr-only">
+              {{
+                tx.tab.transitTitle
+              }},
+              {{
+                time()
+              }}
+            </caption>
+            <thead>
               <tr>
-                <th scope="row">{{ tx.planet(row.graha) }}</th>
-                <td>{{ row.natal }}</td>
-                <td class="moving">{{ row.transit }}</td>
-                <td class="num">{{ row.house }}</td>
+                <th scope="col">{{ tx.text.colPlanet }}</th>
+                <th scope="col">{{ tx.tab.natal }}</th>
+                <th scope="col">{{ tx.tab.tabTransit }}</th>
+                <th scope="col" class="num">{{ tx.tab.colHouse }}</th>
               </tr>
-            }
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">{{ tx.terms.ascendant }}</th>
+                <td>{{ ascendantPosition() }}</td>
+                <td></td>
+                <td></td>
+              </tr>
+              @for (row of rows(); track row.graha) {
+                <tr>
+                  <th scope="row">{{ tx.planet(row.graha) }}</th>
+                  <td>{{ row.natal }}</td>
+                  <td class="moving">{{ row.transit }}</td>
+                  <td class="num">{{ row.house }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="note">{{ tx.tab.transitNote }}</p>
       </div>
-      <p class="note">{{ tx.tab.transitNote }}</p>
-
-      <h3 class="crossings-title">{{ tx.tab.crossingsTitle }}</h3>
-      <p class="note">{{ tx.tab.crossingsNote }}</p>
-      <ul class="crossings">
-        @for (crossing of crossingRows(); track crossing.key) {
-          <li>
-            <span class="moving">{{ crossing.transit }}</span>
-            <span aria-hidden="true">&ngsp;→&ngsp;</span>
-            {{ tx.tt('crossingNatal', { planet: crossing.natal, degree: crossing.degree }) }}
-          </li>
-        } @empty {
-          <li class="none">{{ tx.tab.crossingsNone }}</li>
-        }
-      </ul>
+      <div>
+        <h3 class="crossings-title">{{ tx.tab.crossingsTitle }}</h3>
+        <p class="note">{{ tx.tab.crossingsNote }}</p>
+        <ul class="crossings">
+          @for (crossing of crossingRows(); track crossing.key) {
+            <li>
+              <span class="moving">{{ crossing.transit }}</span>
+              <span aria-hidden="true">&ngsp;→&ngsp;</span>
+              {{ tx.tt('crossingNatal', { planet: crossing.natal, degree: crossing.degree }) }}
+            </li>
+          } @empty {
+            <li class="none">{{ tx.tab.crossingsNone }}</li>
+          }
+        </ul>
+        <p class="note">{{ tx.tab.transitIntro }}</p>
+      </div>
     </div>
   </div>
 </article>

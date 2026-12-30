@@ -11,6 +11,11 @@
   --dv-tint: oklch(95% 0.03 277);
   --dv-focus: oklch(62% 0.2 277);
   --dv-accent: oklch(70% 0.15 70);
+  // Heights that follow the window: the header, the tabs, and what is left under them for a tab made to fit the
+  // screen (transit and KP).
+  --dv-header-h: clamp(44px, 7dvh, 72px);
+  --dv-tabs-h: clamp(38px, 6dvh, 60px);
+  --dv-fit-h: calc(100dvh - var(--dv-header-h) - var(--dv-tabs-h) - 24px);
 
   @apply block min-h-dvh;
   // Cancels the app shell's padding so the header runs edge to edge.
@@ -130,10 +135,10 @@
 }
 
 .varga-picker {
-  @apply relative inline-flex items-center;
+  @apply relative inline-flex items-center max-w-full;
 
   select {
-    @apply appearance-none pl-4 pr-12 rounded-xl font-bold cursor-pointer;
+    @apply max-w-full appearance-none pl-4 pr-12 rounded-xl font-bold cursor-pointer;
     min-height: 3rem;
     font-size: calc(1.35rem * var(--dv-scale, 1));
     color: var(--dv-ink);

@@ -32,12 +32,17 @@ export type SunTimes = {
 // previous weekday. weekday 0 = Sunday.
 export type VedicDay = SunTimes & { weekday: number };
 
-// What the KP (Krishnamurti Paddhati) tables are worked out from: sidereal positions by the Khullar
-// ayanamsa, with the true node.
+// The ayanamsas KP astrologers choose from.
+export type KpAyanamsa = 'khullar' | 'kp-new' | 'kp-old' | 'kp-swiss';
+
+export type OuterPlanet = 'Uranus' | 'Neptune' | 'Pluto';
+
+// What the KP (Krishnamurti Paddhati) tables are worked out from.
 export type KpPositions = {
   // Degrees.
   ayanamsa: number;
   grahas: GrahaPosition[];
+  outerPlanets: { planet: OuterPlanet; longitude: number; isRetrograde: boolean }[];
   // Placidus cusps, 1st house first.
   cusps: number[];
 };
