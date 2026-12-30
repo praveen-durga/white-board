@@ -530,15 +530,20 @@
                 <td>{{ row.rasi }}</td>
                 <td class="num">{{ row.degree }}</td>
                 <td>
-                  @if (row.graha && isKetuNakshatra(row.nakshatra)) {
+                  @if (row.graha) {
                     <a
                       href="#"
                       class="inline-flex items-center gap-1 underline"
                       style="color: var(--color-primary)"
                       [title]="
-                        row.graha + ' in ' + row.nakshatra + ' (Ketu nakshatra): view predictions'
+                        row.graha +
+                        ' in ' +
+                        row.nakshatra +
+                        (isKetuNakshatra(row.nakshatra)
+                          ? ' (Ketu nakshatra): view predictions'
+                          : ': view nakshatra details')
                       "
-                      (click)="openKetuNakshatraNotes($event, row)"
+                      (click)="openNakshatraNotes($event, row)"
                     >
                       {{ row.nakshatra }}
                       <svg class="w-3 h-3 shrink-0" viewBox="0 0 16 16" aria-hidden="true">
@@ -579,8 +584,8 @@
           </tbody>
         </table>
         <p class="legend">
-          R = retrograde, C = combust. Speed is degrees per day. A linked nakshatra is a Ketu
-          nakshatra: click it for predictions.
+          R = retrograde, C = combust. Speed is degrees per day. Click a nakshatra for its
+          details; Ketu nakshatras also have predictions.
         </p>
 
         <h2 class="research-title">Additional information</h2>
@@ -714,11 +719,20 @@
 }
 
 <!-- Kept at the top level: inside the sticky positions panel it would sit below the sticky toolbar. -->
-@if (ketuNakshatraNotes(); as notes) {
-  <app-pg-ketu-nakshatra-dialog
-    [graha]="notes.graha"
-    [nakshatra]="notes.nakshatra"
-    [pada]="notes.pada"
-    (closed)="ketuNakshatraNotes.set(null)"
-  />
+@if (nakshatraNotes(); as notes) {
+  @if (isKetuNakshatra(notes.nakshatra)) {
+    <app-pg-ketu-nakshatra-dialog
+      [graha]="notes.graha"
+      [nakshatra]="notes.nakshatra"
+      [pada]="notes.pada"
+      (closed)="nakshatraNotes.set(null)"
+    />
+  } @else {
+    <app-pg-nakshatra-dialog
+      [graha]="notes.graha"
+      [nakshatra]="notes.nakshatra"
+      [pada]="notes.pada"
+      (closed)="nakshatraNotes.set(null)"
+    />
+  }
 }

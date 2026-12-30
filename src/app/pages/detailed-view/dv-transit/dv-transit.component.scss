@@ -1,0 +1,110 @@
+@use '../dv-shared';
+@reference 'tailwindcss';
+
+:host {
+  @apply block;
+}
+
+@include dv-shared.base;
+@include dv-shared.panel;
+@include dv-shared.data-table;
+
+.controls {
+  @apply flex flex-wrap items-center gap-3 font-semibold;
+  font-size: calc(1.05rem * var(--dv-scale, 1));
+
+  label {
+    @apply inline-flex items-center gap-3;
+  }
+
+  input,
+  select,
+  .action {
+    @apply px-4 rounded-xl;
+    min-height: 3rem;
+    border: 2px solid var(--dv-border-strong);
+    background: var(--color-base-100);
+  }
+
+  input {
+    width: 6rem;
+  }
+
+  .action.primary {
+    color: #fff;
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+
+  .time {
+    @apply font-bold;
+    font-size: calc(1.2rem * var(--dv-scale, 1));
+    font-variant-numeric: tabular-nums;
+    color: var(--color-primary);
+  }
+}
+
+.action {
+  @apply inline-flex items-center gap-2 cursor-pointer;
+
+  svg {
+    @apply w-5 h-5;
+  }
+
+  &:hover:not(:disabled) {
+    background: var(--dv-tint);
+  }
+
+  &:disabled {
+    @apply opacity-40 cursor-not-allowed;
+  }
+
+}
+
+.message:not(:empty) {
+  @apply mt-3 font-semibold;
+  color: oklch(48% 0.2 25);
+}
+
+.transit-grid {
+  @apply grid gap-8 items-start mt-6;
+  grid-template-columns: minmax(0, 54rem) minmax(24rem, 1fr);
+
+  @media (width < 84rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.table-scroll {
+  @apply relative;
+}
+
+.note {
+  @apply mt-3;
+  color: var(--dv-muted);
+}
+
+.moving {
+  @apply font-semibold;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.crossings-title {
+  @apply mt-6 font-bold;
+  font-size: calc(1.2rem * var(--dv-scale, 1));
+}
+
+.crossings {
+  @apply mt-3 flex flex-wrap gap-2;
+
+  li {
+    @apply px-3 py-1.5 rounded-lg font-semibold;
+    background: color-mix(in oklab, var(--color-warning) 35%, var(--color-base-100));
+  }
+
+  .none {
+    @apply px-0 font-normal;
+    background: none;
+  }
+}

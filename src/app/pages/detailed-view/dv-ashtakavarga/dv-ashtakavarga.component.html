@@ -1,0 +1,86 @@
+@let tx = tr();
+<article class="panel" aria-labelledby="dv-sav-title">
+  <h2 id="dv-sav-title" class="panel-title">{{ tx.tab.savTitle }}</h2>
+  <p class="panel-intro">{{ tx.tab.savIntro }}</p>
+  <p class="summary">{{ summary() }}</p>
+
+  <div class="sav-grid">
+    <!-- The table beside it carries the same points for screen readers. -->
+    <app-rasi-chart
+      aria-hidden="true"
+      [chartData]="emptyChart()"
+      [styleOverride]="chartStyle()"
+      [extraLabels]="savLabels()"
+      [ascendantLabel]="tx.terms.ascendantChart"
+      [fontScale]="1.5"
+      [uniformLabels]="true"
+      [showDegrees]="false"
+    />
+
+    <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="tx.tab.savTitle">
+      <table class="data">
+        <caption class="sr-only">{{ tx.tab.savTitle }}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ tx.tab.colHouse }}</th>
+            <th scope="col">{{ tx.tab.colSign }}</th>
+            @for (planet of planets(); track planet.graha) {
+              <th scope="col" class="num" [title]="tx.planet(planet.graha)">
+                <span aria-hidden="true">{{ tx.abbr(planet.graha) }}</span>
+                <span class="sr-only">{{ tx.planet(planet.graha) }}</span>
+              </th>
+            }
+            <th scope="col" class="num">{{ tx.tab.colSav }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.house) {
+            <tr>
+              <th scope="row">{{ row.house }}</th>
+              <td>{{ tx.rasi(row.rasi) }}</td>
+              @for (value of row.points; track $index) {
+                <td class="num">{{ value }}</td>
+              }
+              <td class="num"><strong>{{ row.sav }}</strong></td>
+            </tr>
+          }
+          <tr class="total">
+            <th scope="row" colspan="2">{{ tx.tab.avTotal }}</th>
+            @for (planet of planets(); track planet.graha) {
+              <td class="num">{{ planet.total }}</td>
+            }
+            <td class="num">{{ savTotal() }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</article>
+
+<article class="panel" aria-labelledby="dv-bav-title">
+  <h2 id="dv-bav-title" class="panel-title">{{ tx.tab.bavTitle }}</h2>
+  <p class="panel-intro">{{ tx.tab.bavIntro }}</p>
+
+  <div class="bav-grid">
+    @for (planet of planets(); track planet.graha) {
+      <figure>
+        <figcaption>
+          {{ tx.planet(planet.graha) }}
+          <span class="note">{{ tx.tab.avTotal }}: {{ planet.total }}</span>
+        </figcaption>
+        <app-rasi-chart
+          aria-hidden="true"
+          [chartData]="planet.chart"
+          [styleOverride]="chartStyle()"
+          [arc]="planet.sign"
+          [grahaAbbreviations]="tx.terms.planetAbbr"
+          [extraLabels]="planet.labels"
+          [ascendantLabel]="tx.terms.ascendantChart"
+          [fontScale]="1.5"
+          [uniformLabels]="true"
+          [showDegrees]="false"
+        />
+      </figure>
+    }
+  </div>
+</article>

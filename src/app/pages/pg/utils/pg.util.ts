@@ -308,6 +308,6 @@ export function buildDefaultPgDetails(now: Date): BirthDetails {
     lng: city.lng,
     timezone: city.timezone,
     ayanamsa: 'lahiri',
-    nodeType: 'true',
+    nodeType: 'mean',
   };
 }

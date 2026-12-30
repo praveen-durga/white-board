@@ -17,6 +17,9 @@ $nakshatras: (
   ),
 );
 
+// The other nakshatras (basic info dialog, which shares these styles).
+$accent: oklch(30% 0.07 260);
+
 .kn-dialog {
   // A side panel on the right, over the planet positions (top matches their sticky offset), leaving the charts visible.
   @apply fixed z-30 m-0 p-0 rounded-lg shadow-xl;
@@ -41,6 +44,7 @@ $nakshatras: (
 
 header {
   @apply flex items-start gap-4 px-5 py-3;
+  border-top: 6px solid $accent;
   border-bottom: 1px solid var(--color-base-300);
 
   > div {
@@ -83,6 +87,7 @@ h3 {
   .nk-title {
     @apply inline-block px-2 py-0.5 rounded mb-3;
     color: #fff;
+    background: $accent;
   }
 
   @each $name, $colors in $nakshatras {

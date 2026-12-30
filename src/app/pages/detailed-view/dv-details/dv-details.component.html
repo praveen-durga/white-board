@@ -31,6 +31,15 @@
             @case ('shadbala') {
               <path d="M4 20V10M10 20V4M16 20v-7M21 20H3" />
             }
+            @case ('ashtakavarga') {
+              <rect x="3.5" y="3.5" width="17" height="17" rx="2" />
+              <path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17" />
+            }
+            @case ('transit') {
+              <circle cx="12" cy="12" r="9" />
+              <circle cx="12" cy="12" r="4.5" />
+              <path d="M12 3v4.5M12 16.5v4.5M3 12h4.5M16.5 12h4.5" />
+            }
           }
         </svg>
         {{ tx.tab[tab.label] }}
@@ -53,7 +62,7 @@
             <app-dv-planets
               [tr]="tx"
               [rows]="positionRows()"
-              (ketuNakshatraOpen)="ketuNakshatraOpen.emit($event)"
+              (nakshatraOpen)="nakshatraOpen.emit($event)"
             />
           }
           @case ('panchang') {
@@ -73,6 +82,12 @@
           }
           @case ('shadbala') {
             <app-dv-shadbala [tr]="tx" [chart]="chart()" [inputs]="shadbalaInputs()" />
+          }
+          @case ('ashtakavarga') {
+            <app-dv-ashtakavarga [tr]="tx" [chart]="chart()" [chartStyle]="chartStyle()" />
+          }
+          @case ('transit') {
+            <app-dv-transit [tr]="tx" [chart]="chart()" [details]="details()" />
           }
         }
       }

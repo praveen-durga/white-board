@@ -1,0 +1,125 @@
+@reference 'tailwindcss';
+
+// ── The round chart (units of its 800 × 800 view box) ──
+.wheel {
+  @apply block w-full mx-auto;
+  max-width: 54rem;
+  --transit-fill: color-mix(in oklab, var(--color-primary) 5%, var(--color-base-100));
+  --halo: var(--color-base-100);
+
+  text {
+    text-anchor: middle;
+    dominant-baseline: central;
+    fill: var(--dv-ink);
+  }
+
+  line,
+  .ring {
+    fill: none;
+    stroke: var(--dv-border-strong);
+  }
+
+  .transit-band {
+    fill: var(--transit-fill);
+    stroke: var(--color-primary);
+    stroke-width: 2;
+  }
+
+  .natal-band {
+    fill: var(--color-base-100);
+  }
+
+  .sign {
+    fill: var(--dv-tint);
+    stroke: var(--dv-border-strong);
+
+    &.alt {
+      fill: color-mix(in oklch, var(--dv-accent) 16%, var(--color-base-100));
+    }
+  }
+
+  .sign-name {
+    @apply font-semibold;
+    font-size: 16px;
+  }
+
+  .house {
+    font-size: 14px;
+    fill: var(--dv-muted);
+  }
+
+  .name {
+    @apply font-bold;
+    font-size: 19px;
+  }
+
+  .deg {
+    font-size: 13.5px;
+  }
+
+  // A halo in the band's colour keeps labels readable where a line passes behind them.
+  .name,
+  .deg {
+    paint-order: stroke;
+    stroke: var(--halo);
+    stroke-width: 6px;
+    stroke-linejoin: round;
+  }
+
+  .tick {
+    stroke: var(--dv-ink);
+    stroke-width: 2.5;
+  }
+
+  .transit {
+    --halo: var(--transit-fill);
+
+    text {
+      fill: var(--color-primary);
+    }
+
+    .tick {
+      stroke: var(--color-primary);
+    }
+  }
+
+  // A transit on a natal degree: both labels light up and a mark joins them across the signs.
+  .crossing {
+    --halo: transparent;
+  }
+
+  .glow {
+    fill: color-mix(in oklab, var(--color-warning) 55%, var(--color-base-100));
+    stroke: var(--color-warning-content);
+    stroke-width: 1.5;
+  }
+
+  .crossing-mark {
+    stroke: oklch(58% 0.22 30);
+    stroke-width: 4;
+  }
+
+  .ascendant {
+    stroke: var(--dv-accent);
+    stroke-width: 3;
+    stroke-dasharray: 6 5;
+  }
+
+  .asc .name {
+    fill: oklch(48% 0.13 60);
+  }
+
+  .asc .tick {
+    stroke: var(--dv-accent);
+  }
+
+  .hub-natal,
+  .hub-transit {
+    @apply font-semibold;
+    font-size: 16px;
+  }
+
+  .hub-transit {
+    fill: var(--color-primary);
+  }
+}

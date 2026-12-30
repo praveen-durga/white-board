@@ -117,25 +117,37 @@
       @if (chart(); as birthChart) {
         <app-dv-details
           [tr]="tx"
+          [details]="details!"
           [chart]="birthChart"
+          [chartStyle]="chartStyle()"
           [birth]="birthInstant()!"
           [timeZone]="details!.timezone"
           [shadbalaInputs]="shadbalaInputs()"
           [positionRows]="positionRows()"
           [panchangRows]="panchangRows()"
           [specialPointRows]="specialPointRows()"
-          (ketuNakshatraOpen)="openKetuNakshatraNotes($event)"
+          (nakshatraOpen)="openNakshatraNotes($event)"
         />
       }
 
-      @if (ketuNakshatraNotes(); as notes) {
-        <app-pg-ketu-nakshatra-dialog
-          [graha]="notes.graha"
-          [nakshatra]="notes.nakshatra"
-          [pada]="notes.pada"
-          [lang]="lang()"
-          (closed)="ketuNakshatraNotes.set(null)"
-        />
+      @if (nakshatraNotes(); as notes) {
+        @if (isKetuNakshatra(notes.nakshatra)) {
+          <app-pg-ketu-nakshatra-dialog
+            [graha]="notes.graha"
+            [nakshatra]="notes.nakshatra"
+            [pada]="notes.pada"
+            [lang]="lang()"
+            (closed)="nakshatraNotes.set(null)"
+          />
+        } @else {
+          <app-pg-nakshatra-dialog
+            [graha]="notes.graha"
+            [nakshatra]="notes.nakshatra"
+            [pada]="notes.pada"
+            [lang]="lang()"
+            (closed)="nakshatraNotes.set(null)"
+          />
+        }
       }
     }
   }

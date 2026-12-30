@@ -32,12 +32,12 @@
               <td>{{ tx.rasiFromEnglish(row.rasi) }}</td>
               <td class="num">{{ row.degree }}</td>
               <td>
-                @if (row.graha && isKetuNakshatra(row.nakshatra)) {
+                @if (row.graha) {
                   <button
                     type="button"
                     class="nakshatra-link"
-                    [title]="tx.t('ketuLink', { graha: tx.planet(row.graha), nakshatra: tx.nakshatraFromEnglish(row.nakshatra) })"
-                    (click)="ketuNakshatraOpen.emit(row)"
+                    [title]="tx.t(isKetuNakshatra(row.nakshatra) ? 'ketuLink' : 'nakshatraLink', { graha: tx.planet(row.graha), nakshatra: tx.nakshatraFromEnglish(row.nakshatra) })"
+                    (click)="nakshatraOpen.emit(row)"
                   >
                     {{ tx.nakshatraFromEnglish(row.nakshatra) }}
                     <svg viewBox="0 0 24 24" aria-hidden="true">

@@ -1,0 +1,62 @@
+@use '../dv-shared';
+@reference 'tailwindcss';
+
+:host {
+  @apply flex flex-col gap-6;
+}
+
+@include dv-shared.panel;
+@include dv-shared.data-table;
+
+:focus-visible {
+  outline: 3px solid var(--dv-focus);
+  outline-offset: 2px;
+}
+
+.summary {
+  @apply mb-5 font-bold;
+  font-size: calc(1.15rem * var(--dv-scale, 1));
+}
+
+.sav-grid {
+  @apply grid gap-8 items-start;
+  grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
+
+  @media (width < 84rem) {
+    grid-template-columns: minmax(0, 1fr);
+
+    app-rasi-chart {
+      max-width: 40rem;
+    }
+  }
+}
+
+app-rasi-chart {
+  @apply block w-full;
+}
+
+// Keeps the headings' screen-reader text inside the scrolling area, so it cannot widen the page.
+.table-scroll {
+  @apply relative;
+}
+
+.data .total {
+  @apply font-bold;
+  background: color-mix(in oklch, var(--dv-accent) 10%, transparent) !important;
+}
+
+.bav-grid {
+  @apply grid gap-6;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 27rem), 1fr));
+
+  figcaption {
+    @apply flex items-baseline justify-between gap-3 mb-2 font-bold;
+    font-size: calc(1.2rem * var(--dv-scale, 1));
+  }
+
+  .note {
+    @apply font-normal;
+    font-size: calc(1rem * var(--dv-scale, 1));
+    color: var(--dv-muted);
+  }
+}

@@ -29,6 +29,7 @@ import { saveDetailedViewDetails } from '../detailed-view/detailed-view.util';
 import { PgDrawingBoardComponent } from './pg-drawing-board/pg-drawing-board.component';
 import { PgWhiteboardComponent } from './pg-whiteboard/pg-whiteboard.component';
 import { PgKetuNakshatraDialogComponent } from './pg-ketu-nakshatra-dialog/pg-ketu-nakshatra-dialog.component';
+import { PgNakshatraDialogComponent } from './pg-nakshatra-dialog/pg-nakshatra-dialog.component';
 import { KETU_NAKSHATRAS, KetuNakshatra } from './ketu-nakshatra.data';
 import { isHandwritingSupported } from './utils/pg-handwriting.util';
 import { emptyChart } from './utils/pg-whiteboard.util';
@@ -90,6 +91,7 @@ import {
     PgDrawingBoardComponent,
     PgWhiteboardComponent,
     PgKetuNakshatraDialogComponent,
+    PgNakshatraDialogComponent,
   ],
   templateUrl: './pg.component.html',
   styleUrl: './pg.component.scss',
@@ -194,10 +196,10 @@ export class PgComponent {
   protected displayChart = computed(() => this.applyLagna(this.chart()));
   protected displayVargaChart = computed(() => this.applyLagna(this.vargaChart()));
 
-  // The planet whose Ketu-nakshatra predictions are open in the dialog, or null.
-  protected ketuNakshatraNotes = signal<{
+  // The planet whose nakshatra is open in the dialog (predictions for Ketu nakshatras, basic facts for the rest), or null.
+  protected nakshatraNotes = signal<{
     graha: Graha;
-    nakshatra: KetuNakshatra;
+    nakshatra: string;
     pada: number;
   } | null>(null);
 
@@ -205,10 +207,10 @@ export class PgComponent {
     return (KETU_NAKSHATRAS as string[]).includes(nakshatra);
   }
 
-  protected openKetuNakshatraNotes(event: Event, row: PgPositionRow): void {
+  protected openNakshatraNotes(event: Event, row: PgPositionRow): void {
     event.preventDefault();
-    if (row.graha && this.isKetuNakshatra(row.nakshatra)) {
-      this.ketuNakshatraNotes.set({ graha: row.graha, nakshatra: row.nakshatra, pada: row.pada });
+    if (row.graha) {
+      this.nakshatraNotes.set({ graha: row.graha, nakshatra: row.nakshatra, pada: row.pada });
     }
   }
 

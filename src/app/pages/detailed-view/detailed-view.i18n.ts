@@ -73,8 +73,9 @@ const EN_TEXT = {
   retrograde: 'Retrograde',
   combust: 'Combust',
   ketuLink: '{graha} in {nakshatra} (Ketu nakshatra): view predictions',
+  nakshatraLink: '{graha} in {nakshatra}: view nakshatra details',
   positionsLegend:
-    'Speed is degrees per day. An underlined nakshatra is a Ketu nakshatra: press it to read its predictions.',
+    'Speed is degrees per day. Press a nakshatra to read its details; Ketu nakshatras also have predictions.',
   panchang: 'Panchang',
   tithi: 'Tithi',
   vara: 'Vara',
@@ -174,8 +175,9 @@ const TE_TEXT: Record<DvTextKey, string> = {
   retrograde: 'వక్రి',
   combust: 'అస్తంగతం',
   ketuLink: '{nakshatra}లో {graha} (కేతు నక్షత్రం): ఫలితాలు చూడండి',
+  nakshatraLink: '{nakshatra}లో {graha}: నక్షత్ర వివరాలు చూడండి',
   positionsLegend:
-    'వేగం రోజుకు అంశలలో. గీత గీసిన నక్షత్రం కేతు నక్షత్రం: దాని ఫలితాలు చదవడానికి నొక్కండి.',
+    'వేగం రోజుకు అంశలలో. వివరాల కోసం నక్షత్రాన్ని నొక్కండి; కేతు నక్షత్రాలకు ఫలితాలు కూడా ఉన్నాయి.',
   panchang: 'పంచాంగం',
   tithi: 'తిథి',
   vara: 'వారం',
@@ -273,8 +275,9 @@ const HI_TEXT: Record<DvTextKey, string> = {
   retrograde: 'वक्री',
   combust: 'अस्त',
   ketuLink: '{nakshatra} में {graha} (केतु नक्षत्र): फल देखें',
+  nakshatraLink: '{nakshatra} में {graha}: नक्षत्र विवरण देखें',
   positionsLegend:
-    'गति अंश प्रति दिन में है। रेखांकित नक्षत्र केतु नक्षत्र है: उसके फल पढ़ने के लिए दबाएँ।',
+    'गति अंश प्रति दिन में है। विवरण के लिए नक्षत्र दबाएँ; केतु नक्षत्रों के फल भी दिए गए हैं।',
   panchang: 'पंचांग',
   tithi: 'तिथि',
   vara: 'वार',

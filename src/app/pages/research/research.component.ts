@@ -18,6 +18,7 @@ import { buildDefaultPgDetails } from '../pg/utils/pg.util';
 import { PgComponent } from '../pg/pg.component';
 import { PgDrawingBoardComponent } from '../pg/pg-drawing-board/pg-drawing-board.component';
 import { PgKetuNakshatraDialogComponent } from '../pg/pg-ketu-nakshatra-dialog/pg-ketu-nakshatra-dialog.component';
+import { PgNakshatraDialogComponent } from '../pg/pg-nakshatra-dialog/pg-nakshatra-dialog.component';
 import { ResearchBodyComponent } from './research-body/research-body.component';
 import { ResearchScanComponent } from './research-scan/research-scan.component';
 import {
@@ -56,6 +57,7 @@ import {
     ButtonComponent,
     PgDrawingBoardComponent,
     PgKetuNakshatraDialogComponent,
+    PgNakshatraDialogComponent,
     ResearchBodyComponent,
     ResearchScanComponent,
   ],

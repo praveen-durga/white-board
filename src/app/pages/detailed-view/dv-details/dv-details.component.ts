@@ -1,35 +1,49 @@
 import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
+import { BirthDetails } from '../../../shared/models';
 import { D1Chart } from '../../../shared/services';
-import { PgPanchangRow, PgPositionRow } from '../../pg/pg.model';
+import { PgChartStyle, PgPanchangRow, PgPositionRow } from '../../pg/pg.model';
+import { DvAshtakavargaComponent } from '../dv-ashtakavarga/dv-ashtakavarga.component';
 import { DvDashaComponent } from '../dv-dasha/dv-dasha.component';
 import { DvPanchangComponent } from '../dv-panchang/dv-panchang.component';
 import { DvPlanetsComponent } from '../dv-planets/dv-planets.component';
 import { DvShadbalaComponent } from '../dv-shadbala/dv-shadbala.component';
+import { DvTransitComponent } from '../dv-transit/dv-transit.component';
 import { ShadbalaInputs } from '../detailed-view-shadbala.util';
 import { DvTabTextKey } from '../detailed-view-tabs.i18n';
 import { DvTranslator } from '../detailed-view.i18n';
 
-export type DvTab = 'planets' | 'panchang' | 'dasha' | 'shadbala';
+export type DvTab = 'planets' | 'panchang' | 'dasha' | 'shadbala' | 'ashtakavarga' | 'transit';
 
 const TABS: { key: DvTab; label: DvTabTextKey }[] = [
   { key: 'planets', label: 'tabPlanets' },
   { key: 'panchang', label: 'tabPanchang' },
   { key: 'dasha', label: 'tabDasha' },
   { key: 'shadbala', label: 'tabShadbala' },
+  { key: 'ashtakavarga', label: 'tabAshtakavarga' },
+  { key: 'transit', label: 'tabTransit' },
 ];
 
-// Below the charts: tabs for the planet details, the panchang, the Vimshottari dasha and Shadbala. A tab is built
-// the first time it is opened and then kept, so an opened dasha tree survives switching tabs.
+// Below the charts: tabs for the planet details, the panchang, the Vimshottari dasha, Shadbala, Ashtakavarga and transits.
+// A tab is built the first time it is opened and then kept, so an opened dasha tree survives switching tabs.
 @Component({
   selector: 'app-dv-details',
-  imports: [DvPlanetsComponent, DvPanchangComponent, DvDashaComponent, DvShadbalaComponent],
+  imports: [
+    DvPlanetsComponent,
+    DvPanchangComponent,
+    DvDashaComponent,
+    DvShadbalaComponent,
+    DvAshtakavargaComponent,
+    DvTransitComponent,
+  ],
   templateUrl: './dv-details.component.html',
   styleUrl: './dv-details.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DvDetailsComponent {
   tr = input.required<DvTranslator>();
+  details = input.required<BirthDetails>();
   chart = input.required<D1Chart>();
+  chartStyle = input.required<PgChartStyle>();
   birth = input.required<Date>();
   timeZone = input.required<string>();
   positionRows = input<PgPositionRow[]>([]);
@@ -37,8 +51,8 @@ export class DvDetailsComponent {
   specialPointRows = input<PgPanchangRow[]>([]);
   shadbalaInputs = input<ShadbalaInputs | null>(null);
 
-  // A planet in a Ketu nakshatra was pressed: open its predictions.
-  ketuNakshatraOpen = output<PgPositionRow>();
+  // A planet's nakshatra was pressed: open its predictions (Ketu nakshatras) or basic facts.
+  nakshatraOpen = output<PgPositionRow>();
 
   protected tabs = TABS;
   protected active = signal<DvTab>('planets');

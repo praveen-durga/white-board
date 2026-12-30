@@ -14,8 +14,8 @@ export class DvPlanetsComponent {
   tr = input.required<DvTranslator>();
   rows = input<PgPositionRow[]>([]);
 
-  // A planet in a Ketu nakshatra was pressed: open its predictions.
-  ketuNakshatraOpen = output<PgPositionRow>();
+  // A planet's nakshatra was pressed: open its predictions (Ketu nakshatras) or basic facts.
+  nakshatraOpen = output<PgPositionRow>();
 
   protected isKetuNakshatra(nakshatra: string): nakshatra is KetuNakshatra {
     return (KETU_NAKSHATRAS as string[]).includes(nakshatra);

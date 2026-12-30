@@ -43,7 +43,7 @@ export class BirthDetailsFormComponent {
     lat: new FormControl('', { nonNullable: true, validators: Validators.required }),
     lng: new FormControl('', { nonNullable: true, validators: Validators.required }),
     ayanamsa: new FormControl<Ayanamsa>('lahiri', { nonNullable: true }),
-    nodeType: new FormControl<NodeType>('true', { nonNullable: true }),
+    nodeType: new FormControl<NodeType>('mean', { nonNullable: true }),
   });
 
   protected cityOptionsId = computed(() => `${this.formId()}-city-options`);
@@ -112,7 +112,7 @@ export class BirthDetailsFormComponent {
 
       this.form.setValue({
         ...details,
-        nodeType: details.nodeType ?? 'true',
+        nodeType: details.nodeType ?? 'mean',
         lat: String(details.lat),
         lng: String(details.lng),
       });

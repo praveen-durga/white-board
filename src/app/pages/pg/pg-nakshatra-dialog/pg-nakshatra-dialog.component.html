@@ -1,0 +1,46 @@
+<dialog
+  #dialog
+  class="kn-dialog"
+  [attr.lang]="lang()"
+  aria-labelledby="kn-title"
+  (close)="closed.emit()"
+>
+  <header>
+    <div>
+      <h2 id="kn-title">{{ title() }}</h2>
+      <p class="sub">{{ lordLabel() }}: {{ lord() }} · {{ t('no', { no: number() }) }}</p>
+    </div>
+    <button type="button" class="close" [attr.aria-label]="t('close')" (click)="dialog.close()">✕</button>
+  </header>
+
+  <div class="body">
+    <section class="nk-card">
+      <h3 class="nk-title">{{ nakshatraName() }}</h3>
+      <dl>
+        <dt>{{ lordLabel() }}</dt>
+        <dd>{{ lord() }}</dd>
+        <dt>{{ t('sign') }}</dt>
+        <dd>
+          @for (sign of signs(); track sign.name) {
+            <div>{{ sign.name }} {{ sign.range }}</div>
+          }
+        </dd>
+        <dt>{{ t('signLord') }}</dt>
+        <dd>{{ signLords() }}</dd>
+        @if (basics(); as basics) {
+          <dt>{{ t('deity') }}</dt>
+          <dd>{{ basics.deity }}</dd>
+          <dt>{{ t('symbol') }}</dt>
+          <dd>{{ basics.symbol }}</dd>
+        }
+      </dl>
+    </section>
+
+    <section class="pada-card">
+      <h3>{{ t('currentPada', { pada: pada(), rasi: navamsa().rasi }) }}</h3>
+      <p>
+        {{ navamsa().range }} · {{ t('navamsaLine', { rasi: navamsa().rasi, lord: navamsa().lord }) }}
+      </p>
+    </section>
+  </div>
+</dialog>

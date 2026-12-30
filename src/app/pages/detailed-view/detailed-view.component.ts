@@ -27,6 +27,7 @@ import {
 } from '../pg/pg.data';
 import { PgAspectKind, PgAspectMode, PgChartStyle, PgPositionRow } from '../pg/pg.model';
 import { PgKetuNakshatraDialogComponent } from '../pg/pg-ketu-nakshatra-dialog/pg-ketu-nakshatra-dialog.component';
+import { PgNakshatraDialogComponent } from '../pg/pg-nakshatra-dialog/pg-nakshatra-dialog.component';
 import { buildPositionRows } from '../pg/utils/pg-positions.util';
 import { DetailedChartComponent } from './detailed-chart/detailed-chart.component';
 import { DvDetailsComponent } from './dv-details/dv-details.component';
@@ -63,6 +64,7 @@ type DetailedViewPrefs = { style: PgChartStyle; textScale: number; lang?: DvLang
     DvOptionsBarComponent,
     DvDetailsComponent,
     PgKetuNakshatraDialogComponent,
+    PgNakshatraDialogComponent,
   ],
   templateUrl: './detailed-view.component.html',
   styleUrl: './detailed-view.component.scss',
@@ -248,9 +250,9 @@ export class DetailedViewComponent {
       : null;
   });
 
-  protected ketuNakshatraNotes = signal<{
+  protected nakshatraNotes = signal<{
     graha: Graha;
-    nakshatra: KetuNakshatra;
+    nakshatra: string;
     pada: number;
   } | null>(null);
 
@@ -325,9 +327,9 @@ export class DetailedViewComponent {
     return (KETU_NAKSHATRAS as string[]).includes(nakshatra);
   }
 
-  protected openKetuNakshatraNotes(row: PgPositionRow): void {
-    if (row.graha && this.isKetuNakshatra(row.nakshatra)) {
-      this.ketuNakshatraNotes.set({ graha: row.graha, nakshatra: row.nakshatra, pada: row.pada });
+  protected openNakshatraNotes(row: PgPositionRow): void {
+    if (row.graha) {
+      this.nakshatraNotes.set({ graha: row.graha, nakshatra: row.nakshatra, pada: row.pada });
     }
   }
 
