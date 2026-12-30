@@ -1,4 +1,4 @@
-// Words of the detailed view's tabs (Planet details, Panchang, Dasha, Shadbala, Ashtakavarga, Transit) in English, Telugu and Hindi.
+// Words of the detailed view's tabs (Planet details, Panchang, Dasha, Shadbala, Ashtakavarga, Transit, KP) in English, Telugu and Hindi.
 import type { DvLang } from './detailed-view.i18n';
 
 const EN = {
@@ -9,6 +9,7 @@ const EN = {
   tabShadbala: 'Shadbala',
   tabAshtakavarga: 'Ashtakavarga',
   tabTransit: 'Transit',
+  tabKp: 'KP',
 
   transitTitle: 'Transit chart',
   transitIntro: 'Natal planets and the Ascendant are inside the ring of signs, transiting planets outside it, each at its exact degree. Press Start to move the transits forward by the chosen step every second.',
@@ -129,6 +130,7 @@ const TE: Record<DvTabTextKey, string> = {
   tabShadbala: 'షడ్బలం',
   tabAshtakavarga: 'అష్టకవర్గం',
   tabTransit: 'గోచారం',
+  tabKp: 'కె.పి.',
 
   transitTitle: 'గోచార చక్రం',
   transitIntro: 'రాశి వలయం లోపల జన్మ గ్రహాలు, లగ్నం; బయట గోచార గ్రహాలు — ప్రతిదీ దాని ఖచ్చితమైన అంశ వద్ద. ఎంచుకున్న కాలం చొప్పున ప్రతి సెకనుకు గోచారం ముందుకు కదలడానికి ప్రారంభించు నొక్కండి.',
@@ -247,6 +249,7 @@ const HI: Record<DvTabTextKey, string> = {
   tabShadbala: 'षड्बल',
   tabAshtakavarga: 'अष्टकवर्ग',
   tabTransit: 'गोचर',
+  tabKp: 'के.पी.',
 
   transitTitle: 'गोचर चक्र',
   transitIntro: 'राशि वलय के भीतर जन्म के ग्रह और लग्न हैं, बाहर गोचर के ग्रह — हर एक अपने सटीक अंश पर। चुने हुए अंतराल से हर सेकंड गोचर आगे बढ़ाने के लिए शुरू करें दबाएँ।',

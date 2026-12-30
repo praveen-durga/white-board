@@ -31,3 +31,13 @@ export type SunTimes = {
 // The Vedic day a moment falls in: it runs from one sunrise to the next, so a birth before sunrise belongs to the
 // previous weekday. weekday 0 = Sunday.
 export type VedicDay = SunTimes & { weekday: number };
+
+// What the KP (Krishnamurti Paddhati) tables are worked out from: sidereal positions by the Khullar
+// ayanamsa, with the true node.
+export type KpPositions = {
+  // Degrees.
+  ayanamsa: number;
+  grahas: GrahaPosition[];
+  // Placidus cusps, 1st house first.
+  cusps: number[];
+};

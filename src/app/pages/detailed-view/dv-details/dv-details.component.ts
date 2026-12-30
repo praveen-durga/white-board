@@ -4,6 +4,7 @@ import { D1Chart } from '../../../shared/services';
 import { PgChartStyle, PgPanchangRow, PgPositionRow } from '../../pg/pg.model';
 import { DvAshtakavargaComponent } from '../dv-ashtakavarga/dv-ashtakavarga.component';
 import { DvDashaComponent } from '../dv-dasha/dv-dasha.component';
+import { DvKpComponent } from '../dv-kp/dv-kp.component';
 import { DvPanchangComponent } from '../dv-panchang/dv-panchang.component';
 import { DvPlanetsComponent } from '../dv-planets/dv-planets.component';
 import { DvShadbalaComponent } from '../dv-shadbala/dv-shadbala.component';
@@ -12,7 +13,7 @@ import { ShadbalaInputs } from '../detailed-view-shadbala.util';
 import { DvTabTextKey } from '../detailed-view-tabs.i18n';
 import { DvTranslator } from '../detailed-view.i18n';
 
-export type DvTab = 'planets' | 'panchang' | 'dasha' | 'shadbala' | 'ashtakavarga' | 'transit';
+export type DvTab = 'planets' | 'panchang' | 'dasha' | 'shadbala' | 'ashtakavarga' | 'transit' | 'kp';
 
 const TABS: { key: DvTab; label: DvTabTextKey }[] = [
   { key: 'planets', label: 'tabPlanets' },
@@ -21,9 +22,10 @@ const TABS: { key: DvTab; label: DvTabTextKey }[] = [
   { key: 'shadbala', label: 'tabShadbala' },
   { key: 'ashtakavarga', label: 'tabAshtakavarga' },
   { key: 'transit', label: 'tabTransit' },
+  { key: 'kp', label: 'tabKp' },
 ];
 
-// Below the charts: tabs for the planet details, the panchang, the Vimshottari dasha, Shadbala, Ashtakavarga and transits.
+// Below the charts: tabs for the planet details, the panchang, the Vimshottari dasha, Shadbala, Ashtakavarga, transits and KP.
 // A tab is built the first time it is opened and then kept, so an opened dasha tree survives switching tabs.
 @Component({
   selector: 'app-dv-details',
@@ -34,6 +36,7 @@ const TABS: { key: DvTab; label: DvTabTextKey }[] = [
     DvShadbalaComponent,
     DvAshtakavargaComponent,
     DvTransitComponent,
+    DvKpComponent,
   ],
   templateUrl: './dv-details.component.html',
   styleUrl: './dv-details.component.scss',

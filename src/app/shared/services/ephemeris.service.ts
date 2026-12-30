@@ -1,6 +1,14 @@
 import { Injectable } from '@angular/core';
 import type SwissEphemeris from 'swisseph-wasm';
-import { Ayanamsa, D1Chart, Graha, GrahaPosition, NodeType, VedicDay } from './ephemeris.model';
+import {
+  Ayanamsa,
+  D1Chart,
+  Graha,
+  GrahaPosition,
+  KpPositions,
+  NodeType,
+  VedicDay,
+} from './ephemeris.model';
 
 const SWISSEPH_CDN_URL = 'https://cdn.jsdelivr.net/npm/swisseph-wasm@0.1.0/src/swisseph.js';
 
@@ -63,6 +71,20 @@ const SIDEREAL_MODE_BY_AYANAMSA: Record<Ayanamsa, number> = {
   'fagan-bradley': 0,
   'true-chitra': 27,
 };
+
+// The Khullar ayanamsa (S.P. Khullar): 50.2388475" for every year since its zero
+// point, (year - 292) + 261/365 years before the start of a year. 24°04'34" on 13 July 2016.
+const KHULLAR_AYANAMSA = { rate: 50.2388475, zeroYear: 292 - 261 / 365 };
+const SIDEREAL_MODE_USER = 255;
+// (1 - flattening)² of the Earth, to turn a geographic latitude into a geocentric one.
+const GEOCENTRIC_FACTOR = 0.99330546;
+
+function khullarAyanamsa(datetime: Date): number {
+  const year = datetime.getUTCFullYear();
+  const start = Date.UTC(year, 0, 1);
+  const yearFraction = (datetime.getTime() - start) / (Date.UTC(year + 1, 0, 1) - start);
+  return ((year + yearFraction - KHULLAR_AYANAMSA.zeroYear) * KHULLAR_AYANAMSA.rate) / 3600;
+}
 
 type GrahaLongitudeSpeed = { longitude: number; longitudeSpeed: number };
 
@@ -147,6 +169,32 @@ export class EphemerisService {
       'S',
     );
     return Array.from(houses.cusps).slice(1, 13);
+  }
+
+  // Planets and Placidus cusps by the Khullar ayanamsa and true node. As KP software does, cusps use the geocentric latitude.
+  async calculateKpPositions(
+    datetime: Date,
+    latitude: number,
+    longitude: number,
+  ): Promise<KpPositions> {
+    const ephemeris = await this.#getEphemeris();
+    const julianDay = this.#toJulianDay(ephemeris, datetime);
+    const ayanamsa = khullarAyanamsa(datetime);
+    ephemeris.set_sid_mode(SIDEREAL_MODE_USER, julianDay, ayanamsa);
+    const grahaData = this.#calculateGrahaData(ephemeris, julianDay, 'true');
+    const radians = Math.PI / 180;
+    const geocentricLatitude =
+      Math.atan(GEOCENTRIC_FACTOR * Math.tan(latitude * radians)) / radians;
+    // Tropical cusps less the ayanamsa, as KP software has them: the sidereal flag would also take the
+    // nutation (a few arc seconds) out of the cusps, which changes some of their finest divisions.
+    const houses = ephemeris.houses_ex(julianDay, 0, geocentricLatitude, longitude, 'P');
+    return {
+      ayanamsa,
+      grahas: this.#toGrahaPositions(grahaData, this.#toRasi),
+      cusps: Array.from(houses.cusps)
+        .slice(1, 13)
+        .map((cusp) => ephemeris.degnorm(cusp - ayanamsa)),
+    };
   }
 
   // Sunrise, sunset and the next sunrise around a birth, with the weekday counted from sunrise.

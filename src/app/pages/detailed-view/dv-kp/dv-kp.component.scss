@@ -1,0 +1,64 @@
+@use '../dv-shared';
+@reference 'tailwindcss';
+
+:host {
+  @apply grid gap-6;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@include dv-shared.panel;
+@include dv-shared.data-table;
+
+:focus-visible {
+  outline: 3px solid var(--dv-focus);
+  outline-offset: 2px;
+}
+
+.table-scroll {
+  @apply relative;
+}
+
+.data {
+  font-variant-numeric: tabular-nums;
+}
+
+.matrix {
+  th:not(:first-child),
+  td {
+    @apply text-center;
+  }
+
+  td {
+    color: var(--color-primary);
+  }
+}
+
+.ayanamsa {
+  @apply mb-5;
+  font-size: calc(1.15rem * var(--dv-scale, 1));
+}
+
+.charts {
+  @apply grid gap-8;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 40rem));
+
+  figcaption {
+    @apply mb-2 font-bold;
+    font-size: calc(1.2rem * var(--dv-scale, 1));
+  }
+
+  app-rasi-chart {
+    @apply block w-full;
+  }
+}
+
+.action {
+  @apply mt-4 px-4 rounded-xl font-semibold cursor-pointer;
+  min-height: 3rem;
+  font-size: calc(1rem * var(--dv-scale, 1));
+  border: 2px solid var(--dv-border-strong);
+
+  &:hover {
+    background: var(--dv-tint);
+  }
+}

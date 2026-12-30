@@ -40,6 +40,9 @@
               <circle cx="12" cy="12" r="4.5" />
               <path d="M12 3v4.5M12 16.5v4.5M3 12h4.5M16.5 12h4.5" />
             }
+            @case ('kp') {
+              <path d="M12 3l2.7 5.6 6.1.8 -4.5 4.2 1.1 6.1 -5.4 -3 -5.4 3 1.1 -6.1 -4.5 -4.2 6.1 -.8z" />
+            }
           }
         </svg>
         {{ tx.tab[tab.label] }}
@@ -88,6 +91,14 @@
           }
           @case ('transit') {
             <app-dv-transit [tr]="tx" [chart]="chart()" [details]="details()" />
+          }
+          @case ('kp') {
+            <app-dv-kp
+              [tr]="tx"
+              [details]="details()"
+              [birth]="birth()"
+              [chartStyle]="chartStyle()"
+            />
           }
         }
       }

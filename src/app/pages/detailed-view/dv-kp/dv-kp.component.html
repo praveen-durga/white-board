@@ -1,0 +1,74 @@
+@let tx = tr();
+<article class="panel" aria-labelledby="dv-kp-title">
+  <h2 id="dv-kp-title" class="panel-title">{{ t('title') }}</h2>
+  <p class="panel-intro">{{ t('intro') }}</p>
+
+  @if (hasError()) {
+    <p role="status">{{ t('error') }}</p>
+  } @else if (!charts().length) {
+    <p role="status">{{ t('loading') }}</p>
+  } @else {
+    <p class="ayanamsa">
+      {{ t('ayanamsa') }}: <strong>{{ ayanamsa() }}</strong>
+    </p>
+    <div class="charts">
+      @for (item of charts(); track $index) {
+        <figure>
+          <figcaption>{{ item.title }}</figcaption>
+          <app-rasi-chart
+            [chartData]="item.chart"
+            [styleOverride]="chartStyle()"
+            [grahaAbbreviations]="tx.terms.planetAbbr"
+            [ascendantLabel]="tx.terms.ascendantChart"
+            [fontScale]="1.5"
+            [uniformLabels]="true"
+          />
+        </figure>
+      }
+    </div>
+  }
+</article>
+
+@if (rulingTable(); as table) {
+  <article class="panel" aria-labelledby="dv-kp-ruling">
+    <ng-container [ngTemplateOutlet]="tableView" [ngTemplateOutletContext]="{ $implicit: table }" />
+    <button type="button" class="action" (click)="updateRuling()">{{ t('refresh') }}</button>
+  </article>
+}
+
+@for (table of tables(); track table.id) {
+  <article class="panel" [attr.aria-labelledby]="'dv-kp-' + table.id">
+    <ng-container [ngTemplateOutlet]="tableView" [ngTemplateOutletContext]="{ $implicit: table }" />
+  </article>
+}
+
+<ng-template #tableView let-table>
+  <h2 class="panel-title" [id]="'dv-kp-' + table.id">{{ table.title }}</h2>
+  @if (table.note) {
+    <p class="panel-intro">{{ table.note }}</p>
+  }
+  <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="table.title">
+    <table class="data" [class.matrix]="table.id === 'matrix'">
+      <thead>
+        <tr>
+          @for (header of table.headers; track $index) {
+            <th scope="col">{{ header }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of table.rows; track $index) {
+          <tr>
+            @for (cell of row; track $index) {
+              @if ($first) {
+                <th scope="row">{{ cell }}</th>
+              } @else {
+                <td>{{ cell }}</td>
+              }
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</ng-template>
