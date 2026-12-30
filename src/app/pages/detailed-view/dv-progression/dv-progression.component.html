@@ -1,0 +1,46 @@
+<article class="panel" [attr.aria-label]="tr().tab.tabProgression">
+  <div
+    class="tabs"
+    role="tablist"
+    [attr.aria-label]="t('systems')"
+    (keydown)="onTabKey($event)"
+  >
+    @for (system of systems; track system) {
+      <button
+        type="button"
+        role="tab"
+        class="tab"
+        [id]="'dv-progression-tab-' + system"
+        [attr.aria-selected]="active() === system"
+        [attr.aria-controls]="'dv-progression-panel-' + system"
+        [tabindex]="active() === system ? 0 : -1"
+        (click)="select(system)"
+      >
+        {{ t(system) }}
+      </button>
+    }
+  </div>
+  <div
+    id="dv-progression-panel-nadi"
+    role="tabpanel"
+    aria-labelledby="dv-progression-tab-nadi"
+    [hidden]="active() !== 'nadi'"
+  >
+    <app-dv-nadi-progression
+      [tr]="tr()"
+      [chart]="chart()"
+      [details]="details()"
+      [chartStyle]="chartStyle()"
+    />
+  </div>
+  <div
+    id="dv-progression-panel-western"
+    role="tabpanel"
+    aria-labelledby="dv-progression-tab-western"
+    [hidden]="active() !== 'western'"
+  >
+    @if (isWesternOpened()) {
+      <app-dv-western-progression [tr]="tr()" [details]="details()" [birth]="birth()" />
+    }
+  </div>
+</article>

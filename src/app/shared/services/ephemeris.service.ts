@@ -10,6 +10,8 @@ import {
   NodeType,
   OuterPlanet,
   VedicDay,
+  WesternBody,
+  WesternChart,
 } from './ephemeris.model';
 
 const SWISSEPH_CDN_URL = 'https://cdn.jsdelivr.net/npm/swisseph-wasm@0.1.0/src/swisseph.js';
@@ -228,6 +230,36 @@ export class EphemerisService {
       cusps: Array.from(houses.cusps)
         .slice(1, 13)
         .map((cusp) => ephemeris.degnorm(cusp - ayanamsa)),
+    };
+  }
+
+  // Tropical planets, angles and Placidus cusps.
+  async calculateWesternChart(
+    datetime: Date,
+    latitude: number,
+    longitude: number,
+    nodeType: NodeType,
+  ): Promise<WesternChart> {
+    const ephemeris = await this.#getEphemeris();
+    const julianDay = this.#toJulianDay(ephemeris, datetime);
+    const houses = ephemeris.houses_ex(julianDay, 0, latitude, longitude, 'P');
+    const planetIds = { ...GRAHA_PLANET_IDS, ...OUTER_PLANET_IDS, Rahu: NODE_PLANET_IDS[nodeType] };
+    return {
+      ascendant: houses.ascmc[0],
+      midheaven: houses.ascmc[1],
+      cusps: Array.from(houses.cusps).slice(1, 13),
+      bodies: Object.entries(planetIds).map(([body, planetId]) => {
+        const [bodyLongitude, , , speed] = ephemeris.calc_ut(
+          julianDay,
+          planetId,
+          EPHEMERIS_FLAG_SWISS | EPHEMERIS_FLAG_SPEED,
+        );
+        return {
+          body: body as WesternBody,
+          longitude: bodyLongitude,
+          isRetrograde: speed < 0,
+        };
+      }),
     };
   }
 

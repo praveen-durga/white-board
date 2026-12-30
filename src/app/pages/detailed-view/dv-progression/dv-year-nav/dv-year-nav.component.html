@@ -1,0 +1,33 @@
+<div class="stepper" role="group" [attr.aria-label]="t('year')">
+  <button
+    type="button"
+    class="action"
+    [disabled]="year() <= birthYear()"
+    (click)="year.set(year() - 1)"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+    {{ t('previousYear') }}
+  </button>
+  <label>
+    <span class="sr-only">{{ t('year') }}</span>
+    <input
+      type="number"
+      step="1"
+      inputmode="numeric"
+      [min]="birthYear()"
+      [max]="birthYear() + maxAge"
+      [value]="year()"
+      (change)="onYearChange($event)"
+    />
+  </label>
+  <button
+    type="button"
+    class="action"
+    [disabled]="year() >= birthYear() + maxAge"
+    (click)="year.set(year() + 1)"
+  >
+    {{ t('nextYear') }}
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7 -7 7" /></svg>
+  </button>
+  <button type="button" class="action" (click)="showCurrent()">{{ t('thisYear') }}</button>
+</div>

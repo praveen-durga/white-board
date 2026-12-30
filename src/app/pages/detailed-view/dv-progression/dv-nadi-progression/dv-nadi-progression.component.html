@@ -1,0 +1,85 @@
+@let tx = tr();
+<h3 class="sr-only">{{ t('nadiTitle') }}</h3>
+<div class="controls">
+  <app-dv-year-nav
+    [tr]="tx"
+    [birthYear]="birthYear()"
+    [year]="year()"
+    (yearChange)="setMonthIndex($event * 12 + month())"
+  />
+  <div class="stepper" role="group" [attr.aria-label]="t('month')">
+    <button
+      type="button"
+      class="action"
+      [attr.aria-label]="t('previousMonth')"
+      [title]="t('previousMonth')"
+      [disabled]="monthIndex() <= birthMonthIndex()"
+      (click)="setMonthIndex(monthIndex() - 1)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+    <label>
+      <span class="sr-only">{{ t('month') }}</span>
+      <select (change)="onMonthChange($event)">
+        @for (name of monthNames(); track $index) {
+          <option [value]="$index" [selected]="$index === month()">{{ name }}</option>
+        }
+      </select>
+    </label>
+    <button
+      type="button"
+      class="action"
+      [attr.aria-label]="t('nextMonth')"
+      [title]="t('nextMonth')"
+      [disabled]="monthIndex() >= lastMonthIndex()"
+      (click)="setMonthIndex(monthIndex() + 1)"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7 -7 7" /></svg>
+    </button>
+  </div>
+  <p class="when" aria-live="polite">{{ monthNames()[month()] }} {{ year() }} · {{ age() }}</p>
+</div>
+
+<div class="layout">
+  <!-- The table beside it carries the progressed positions for screen readers. -->
+  <app-rasi-chart
+    aria-hidden="true"
+    [chartData]="chart()"
+    [styleOverride]="chartStyle()"
+    [outerGrahas]="progressed()"
+    [grahaAbbreviations]="tx.terms.planetAbbr"
+    [ascendantLabel]="tx.terms.ascendantChart"
+    [fontScale]="1.5"
+    [uniformLabels]="true"
+  />
+  <div>
+    <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="t('nadiTitle')">
+      <table class="data">
+        <caption class="title">
+          {{
+            t('nadiTitle')
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ tx.text.colPlanet }}</th>
+            <th scope="col">{{ t('natal') }}</th>
+            <th scope="col">{{ t('progressed') }}</th>
+            <th scope="col" class="num">{{ tx.tab.colHouse }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.graha) {
+            <tr>
+              <th scope="row">{{ tx.planet(row.graha) }}</th>
+              <td>{{ row.natal }}</td>
+              <td class="moving">{{ row.progressed }}</td>
+              <td class="num">{{ row.house }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="note">{{ t('nadiNote') }}</p>
+  </div>
+</div>

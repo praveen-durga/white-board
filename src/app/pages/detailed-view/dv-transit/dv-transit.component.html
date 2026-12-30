@@ -79,98 +79,15 @@
   <div class="transit-grid">
     <div>
       <!-- The table beside it carries the same positions for screen readers. -->
-      <svg class="wheel plain" viewBox="-400 -400 800 800" aria-hidden="true">
-        <circle class="transit-band" [attr.r]="radii.outer" />
-        <circle class="natal-band" [attr.r]="radii.signInner" />
-        @for (sign of signs(); track sign.rasi) {
-          <path class="sign" [class.alt]="sign.rasi % 2" [attr.d]="sign.path" />
-          @for (edge of sign.edges; track $index) {
-            <line
-              class="edge"
-              [attr.x1]="edge.from.x"
-              [attr.y1]="edge.from.y"
-              [attr.x2]="edge.to.x"
-              [attr.y2]="edge.to.y"
-            />
-          }
-          <text class="sign-name" [attr.transform]="sign.transform">{{ sign.name }}</text>
-          <text class="house" [attr.x]="sign.house.x" [attr.y]="sign.house.y">
-            {{ sign.house.number }}
-          </text>
-        }
-        @for (tick of ticks(); track $index) {
-          <line
-            class="degree"
-            [attr.x1]="tick.from.x"
-            [attr.y1]="tick.from.y"
-            [attr.x2]="tick.to.x"
-            [attr.y2]="tick.to.y"
-          />
-        }
-        <circle class="ring" [attr.r]="radii.natalInner" />
-        <circle class="ring" [attr.r]="radii.hub" />
-        @let ascLine = ascendantLine();
-        <line
-          class="ascendant"
-          [attr.x1]="ascLine.from.x"
-          [attr.y1]="ascLine.from.y"
-          [attr.x2]="ascLine.to.x"
-          [attr.y2]="ascLine.to.y"
-        />
-
-        @for (crossing of crossingRows(); track crossing.key) {
-          <line
-            class="crossing-mark"
-            [attr.x1]="crossing.mark.from.x"
-            [attr.y1]="crossing.mark.from.y"
-            [attr.x2]="crossing.mark.to.x"
-            [attr.y2]="crossing.mark.to.y"
-          />
-        }
-
-        @for (ring of [natalMarkers(), transitMarkers()]; track $index) {
-          <g [class]="$index ? 'transit' : 'natal'">
-            @for (marker of ring; track marker.key) {
-              <g
-                [class.asc]="marker.key === 'As'"
-                [class.crossing]="marker.isCrossing"
-                [attr.data-body]="marker.key"
-              >
-                <line
-                  class="tick"
-                  [attr.x1]="marker.tick.from.x"
-                  [attr.y1]="marker.tick.from.y"
-                  [attr.x2]="marker.tick.to.x"
-                  [attr.y2]="marker.tick.to.y"
-                />
-                <line
-                  class="leader"
-                  [attr.x1]="marker.leader.from.x"
-                  [attr.y1]="marker.leader.from.y"
-                  [attr.x2]="marker.leader.to.x"
-                  [attr.y2]="marker.leader.to.y"
-                />
-                @if (marker.isCrossing) {
-                  <circle
-                    class="glow"
-                    r="24"
-                    [attr.cx]="marker.label.x"
-                    [attr.cy]="marker.label.y"
-                  />
-                }
-                <text class="name" [attr.x]="marker.label.x" [attr.y]="marker.label.y - 7">
-                  {{ marker.name }}
-                </text>
-                <text class="deg" [attr.x]="marker.label.x" [attr.y]="marker.label.y + 11">
-                  {{ marker.degree }}
-                </text>
-              </g>
-            }
-          </g>
-        }
-        <text class="hub-natal" y="-14">{{ tx.tab.legendNatal }}</text>
-        <text class="hub-transit" y="18">{{ tx.tab.legendTransit }}</text>
-      </svg>
+      <app-dv-wheel
+        [tr]="tx"
+        [ascendant]="ascendant()"
+        [inner]="natalBodies()"
+        [outer]="drawnTransits()"
+        [crossings]="crossings()"
+        [innerLegend]="tx.tab.legendNatal"
+        [outerLegend]="tx.tab.legendTransit"
+      />
     </div>
 
     <div class="lists">

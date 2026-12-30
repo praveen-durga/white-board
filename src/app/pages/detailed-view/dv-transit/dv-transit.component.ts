@@ -17,11 +17,11 @@ import {
   addTransitTime,
   passesOver,
   shortestArc,
-  spreadLongitudes,
   TRANSIT_UNITS,
   TransitUnit,
 } from '../detailed-view-transit.util';
 import { DvTranslator } from '../detailed-view.i18n';
+import { DvWheelComponent, WheelBody, WheelCrossing } from '../dv-wheel/dv-wheel.component';
 
 const STEP_INTERVAL_MS = 1000;
 // How long the planets take to glide to their next place.
@@ -45,45 +45,15 @@ const UNIT_LABELS: Record<TransitUnit, DvTabTextKey> = {
   minutes: 'unitMinutes',
 };
 
-// Radii, from the centre outwards: houses, natal planets, signs, transit planets.
-const R = {
-  hub: 135,
-  house: 152,
-  natalInner: 170,
-  natalLabel: 217,
-  signInner: 268,
-  sign: 288,
-  signOuter: 308,
-  transitLabel: 356,
-  outer: 396,
-};
-// Smallest angle between two labels of a ring.
-const NATAL_GAP = 13;
-const TRANSIT_GAP = 9;
-
-type Point = { x: number; y: number };
-type Line = { from: Point; to: Point };
-type Body = { key: string; name: string; longitude: number; isRetrograde: boolean };
-type Crossing = { transit: Graha; natal: string; longitude: number };
-type Marker = {
-  key: string;
-  name: string;
-  degree: string;
-  label: Point;
-  // From the exact degree on the sign ring to the label.
-  tick: Line;
-  leader: Line;
-  isCrossing: boolean;
-};
-
 // The Transit tab: a round chart with the natal planets and Ascendant inside the ring of signs and the transiting
 // planets outside it, all at their exact degrees. The Ascendant is at the left and the signs run anticlockwise.
 // Start moves the transits forward by the chosen step from the date shown, at once and then every second, until Stop.
 // Previous and Next make a single step.
 @Component({
   selector: 'app-dv-transit',
+  imports: [DvWheelComponent],
   templateUrl: './dv-transit.component.html',
-  styleUrls: ['./dv-transit.component.scss', './dv-transit-wheel.scss'],
+  styleUrl: './dv-transit.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DvTransitComponent implements OnInit {
@@ -94,7 +64,6 @@ export class DvTransitComponent implements OnInit {
   // Transits use the birth place's time zone and the chart's ayanamsa and node type.
   details = input.required<BirthDetails>();
 
-  protected radii = R;
   protected units = TRANSIT_UNITS;
   protected unitLabels = UNIT_LABELS;
   protected maxStep = MAX_STEP;
@@ -123,7 +92,7 @@ export class DvTransitComponent implements OnInit {
   // Raised by every new request, so that an older one still being calculated is dropped.
   private request = 0;
 
-  private ascendant = computed(() => {
+  protected ascendant = computed(() => {
     const { ascendantLongitude, ascendantRasi } = this.chart();
     return ascendantLongitude ?? ascendantRasi * 30;
   });
@@ -147,43 +116,7 @@ export class DvTransitComponent implements OnInit {
   );
   protected date = computed(() => this.wallTime()[0]);
 
-  protected signs = computed(() =>
-    Array.from({ length: 12 }, (_, rasi) => {
-      const middle = this.angle(rasi * 30 + 15);
-      const { x, y } = this.point(rasi * 30 + 15, R.sign);
-      // Along the ring, turned over in the lower half so that it is never upside down.
-      const turn = 90 - middle + (y > 0 ? 180 : 0);
-      return {
-        rasi,
-        name: this.tr().rasi(rasi),
-        path: this.sector(rasi * 30, R.signInner, R.signOuter),
-        transform: `translate(${x} ${y}) rotate(${turn})`,
-        edges: [
-          this.line(rasi * 30, R.hub, R.signInner),
-          this.line(rasi * 30, R.signOuter, R.outer),
-        ],
-        house: {
-          number: ((rasi - this.chart().ascendantRasi + 12) % 12) + 1,
-          ...this.point(rasi * 30 + 15, R.house),
-        },
-      };
-    }),
-  );
-
-  // A mark at every 5 degrees on both edges of the ring of signs, longer at every 10.
-  protected ticks = computed(() =>
-    Array.from({ length: 72 }, (_, i) => i * 5).flatMap((longitude) => {
-      const length = longitude % 10 ? 4 : 7;
-      return [
-        this.line(longitude, R.signInner, R.signInner + length),
-        this.line(longitude, R.signOuter - length, R.signOuter),
-      ];
-    }),
-  );
-
-  protected ascendantLine = computed(() => this.line(this.ascendant(), R.hub, R.signInner));
-
-  private natalBodies = computed<Body[]>(() => {
+  protected natalBodies = computed<WheelBody[]>(() => {
     const tr = this.tr();
     return [
       {
@@ -202,7 +135,7 @@ export class DvTransitComponent implements OnInit {
   });
 
   // Transiting planets on a natal planet's degree or the Ascendant's, or that passed over it in the last step.
-  private crossings = computed<Crossing[]>(() => {
+  protected crossings = computed<WheelCrossing[]>(() => {
     const before = this.before();
     const days = before ? Math.abs(this.at().getTime() - before.at.getTime()) / DAY_MS : 0;
     return this.transits().flatMap(({ graha, longitude }) => {
@@ -216,49 +149,29 @@ export class DvTransitComponent implements OnInit {
             Math.abs(shortestArc(longitude, natal.longitude)) <= CROSSING_ORB ||
             (from !== undefined && passesOver(from, longitude, natal.longitude)),
         )
-        .map((natal) => ({ transit: graha, natal: natal.key, longitude: natal.longitude }));
+        .map((natal) => ({ outer: graha, inner: natal.key, longitude: natal.longitude }));
     });
   });
 
-  // Crossings in words, and as marks across the ring of signs at the natal degree.
+  // Crossings in words.
   protected crossingRows = computed(() => {
     const tr = this.tr();
-    return this.crossings().map(({ transit, natal, longitude }) => ({
-      key: `${transit}-${natal}`,
-      transit: tr.planet(transit),
-      natal: natal === 'As' ? tr.terms.ascendant : tr.planet(natal as Graha),
+    return this.crossings().map(({ outer, inner, longitude }) => ({
+      key: `${outer}-${inner}`,
+      transit: tr.planet(outer as Graha),
+      natal: inner === 'As' ? tr.terms.ascendant : tr.planet(inner as Graha),
       degree: formatDegreeInRasi(longitude),
-      mark: this.line(longitude, R.signInner, R.signOuter),
     }));
   });
 
-  protected natalMarkers = computed(() =>
-    this.markers(
-      this.natalBodies(),
-      R.natalLabel,
-      NATAL_GAP,
-      R.signInner,
-      -1,
-      new Set(this.crossings().map(({ natal }) => natal)),
-    ),
-  );
-
-  protected transitMarkers = computed(() => {
+  protected drawnTransits = computed<WheelBody[]>(() => {
     const drawn = this.drawn();
-    const bodies = this.transits().map(({ graha, longitude, isRetrograde }) => ({
+    return this.transits().map(({ graha, longitude, isRetrograde }) => ({
       key: graha,
       name: this.tr().abbr(graha),
       longitude: drawn[graha] ?? longitude,
       isRetrograde,
     }));
-    return this.markers(
-      bodies,
-      R.transitLabel,
-      TRANSIT_GAP,
-      R.signOuter,
-      1,
-      new Set(this.crossings().map(({ transit }) => transit)),
-    );
   });
 
   // The same positions as a table; the house is counted from the natal Ascendant.
@@ -421,60 +334,5 @@ export class DvTransitComponent implements OnInit {
     return body
       ? `${this.tr().rasi(body.rasi)} ${formatDegreeInRasi(body.longitude)}${body.isRetrograde ? ' (R)' : ''}`
       : '';
-  }
-
-  // direction: 1 for labels outside the ring edge, -1 for labels inside it.
-  private markers(
-    bodies: Body[],
-    labelRadius: number,
-    gap: number,
-    edge: number,
-    direction: 1 | -1,
-    crossing: ReadonlySet<string>,
-  ): Marker[] {
-    const spread = spreadLongitudes(
-      bodies.map(({ longitude }) => longitude),
-      gap,
-    );
-    return bodies.map(({ key, name, longitude, isRetrograde }, i) => ({
-      key,
-      name: isRetrograde ? `(${name})` : name,
-      degree: formatDegreeInRasi(longitude),
-      label: this.point(spread[i], labelRadius),
-      tick: this.line(longitude, edge, edge + direction * 9),
-      leader: {
-        from: this.point(longitude, edge + direction * 9),
-        to: this.point(spread[i], labelRadius - direction * 24),
-      },
-      isCrossing: crossing.has(key),
-    }));
-  }
-
-  // Degrees anticlockwise from the right; the Ascendant is at 180 (the left).
-  private angle(longitude: number): number {
-    return 180 + longitude - this.ascendant();
-  }
-
-  private point(longitude: number, radius: number): Point {
-    const angle = (this.angle(longitude) * Math.PI) / 180;
-    return {
-      x: Math.round(Math.cos(angle) * radius * 100) / 100,
-      y: Math.round(-Math.sin(angle) * radius * 100) / 100,
-    };
-  }
-
-  private line(longitude: number, from: number, to: number): Line {
-    return { from: this.point(longitude, from), to: this.point(longitude, to) };
-  }
-
-  // One sign's piece of a ring.
-  private sector(start: number, inner: number, outer: number): string {
-    const [a, b, c, d] = [
-      this.point(start, outer),
-      this.point(start + 30, outer),
-      this.point(start + 30, inner),
-      this.point(start, inner),
-    ];
-    return `M${a.x} ${a.y}A${outer} ${outer} 0 0 0 ${b.x} ${b.y}L${c.x} ${c.y}A${inner} ${inner} 0 0 1 ${d.x} ${d.y}Z`;
   }
 }

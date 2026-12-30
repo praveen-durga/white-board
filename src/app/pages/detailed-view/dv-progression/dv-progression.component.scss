@@ -1,0 +1,47 @@
+@use '../dv-shared';
+@reference 'tailwindcss';
+
+:host {
+  @apply block;
+  font-size: calc(16px * var(--dv-scale, 1));
+
+  // Sized from the window, as the Transit tab is, so that the chart and the lists beside it fit under the tabs.
+  @media (width >= 64rem) {
+    font-size: calc(clamp(12px, min(
+        var(--dv-fit-h) / 38,
+        1.15vw,
+        max(var(--dv-fit-h) / 46, (min(100vw, 120rem) - var(--dv-fit-h)) / 53)
+      ), 20px) * var(--dv-scale, 1));
+  }
+}
+
+@include dv-shared.base;
+@include dv-shared.panel;
+
+.panel {
+  padding: 0.7em 1em;
+}
+
+.tabs {
+  @apply flex gap-[0.3em];
+  margin-bottom: 0.7em;
+  border-bottom: 2px solid var(--dv-border);
+}
+
+.tab {
+  @apply px-[1.2em] rounded-t-lg font-semibold cursor-pointer;
+  min-height: 2.3em;
+  margin-bottom: -2px;
+  color: var(--dv-muted);
+  border-bottom: 3px solid transparent;
+
+  &:hover {
+    background: var(--dv-tint);
+  }
+
+  &[aria-selected='true'] {
+    @apply font-bold;
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+  }
+}

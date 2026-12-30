@@ -1,0 +1,5 @@
+@use '../../dv-shared';
+@use '../progression-shared';
+
+@include dv-shared.base;
+@include progression-shared.controls;

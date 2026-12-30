@@ -1,0 +1,20 @@
+@use '../../dv-shared';
+@use '../progression-shared';
+@reference 'tailwindcss';
+
+:host {
+  @apply block;
+}
+
+@include dv-shared.base;
+@include dv-shared.data-table;
+@include progression-shared.controls;
+@include progression-shared.view;
+
+.title {
+  @apply text-left;
+}
+
+app-rasi-chart {
+  @apply block w-full;
+}

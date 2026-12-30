@@ -18,6 +18,7 @@ import { DvDashaComponent } from '../dv-dasha/dv-dasha.component';
 import { DvKpComponent } from '../dv-kp/dv-kp.component';
 import { DvPanchangComponent } from '../dv-panchang/dv-panchang.component';
 import { DvPlanetsComponent } from '../dv-planets/dv-planets.component';
+import { DvProgressionComponent } from '../dv-progression/dv-progression.component';
 import { DvShadbalaComponent } from '../dv-shadbala/dv-shadbala.component';
 import { DvTransitComponent } from '../dv-transit/dv-transit.component';
 import { ShadbalaInputs } from '../detailed-view-shadbala.util';
@@ -25,7 +26,7 @@ import { DvTabTextKey } from '../detailed-view-tabs.i18n';
 import { DvTranslator } from '../detailed-view.i18n';
 
 export type DvTab =
-  'planets' | 'panchang' | 'dasha' | 'shadbala' | 'ashtakavarga' | 'transit' | 'kp';
+  'planets' | 'panchang' | 'dasha' | 'shadbala' | 'ashtakavarga' | 'progression' | 'transit' | 'kp';
 
 // Tabs that fit the screen are scrolled into place when opened.
 const TABS: { key: DvTab; label: DvTabTextKey; fits?: boolean }[] = [
@@ -34,11 +35,13 @@ const TABS: { key: DvTab; label: DvTabTextKey; fits?: boolean }[] = [
   { key: 'dasha', label: 'tabDasha' },
   { key: 'shadbala', label: 'tabShadbala' },
   { key: 'ashtakavarga', label: 'tabAshtakavarga' },
+  { key: 'progression', label: 'tabProgression', fits: true },
   { key: 'transit', label: 'tabTransit', fits: true },
   { key: 'kp', label: 'tabKp', fits: true },
 ];
 
-// Below the charts: tabs for the planet details, the panchang, the Vimshottari dasha, Shadbala, Ashtakavarga, transits and KP.
+// Below the charts: tabs for the planet details, the panchang, the Vimshottari dasha, Shadbala, Ashtakavarga,
+// progressions, transits and KP.
 // A tab is built the first time it is opened and then kept, so an opened dasha tree survives switching tabs.
 @Component({
   selector: 'app-dv-details',
@@ -48,6 +51,7 @@ const TABS: { key: DvTab; label: DvTabTextKey; fits?: boolean }[] = [
     DvDashaComponent,
     DvShadbalaComponent,
     DvAshtakavargaComponent,
+    DvProgressionComponent,
     DvTransitComponent,
     DvKpComponent,
   ],

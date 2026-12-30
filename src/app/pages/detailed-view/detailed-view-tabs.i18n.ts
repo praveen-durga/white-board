@@ -1,4 +1,4 @@
-// Words of the detailed view's tabs (Planet details, Panchang, Dasha, Shadbala, Ashtakavarga, Transit, KP) in English, Telugu and Hindi.
+// Words of the detailed view's tabs (Planet details, Panchang, Dasha, Shadbala, Ashtakavarga, Progression, Transit, KP) in English, Telugu and Hindi.
 import type { DvLang } from './detailed-view.i18n';
 
 const EN = {
@@ -8,6 +8,7 @@ const EN = {
   tabDasha: 'Dasha',
   tabShadbala: 'Shadbala',
   tabAshtakavarga: 'Ashtakavarga',
+  tabProgression: 'Progression',
   tabTransit: 'Transit',
   tabKp: 'KP',
 
@@ -132,6 +133,7 @@ const TE: Record<DvTabTextKey, string> = {
   tabDasha: 'దశ',
   tabShadbala: 'షడ్బలం',
   tabAshtakavarga: 'అష్టకవర్గం',
+  tabProgression: 'ప్రోగ్రెషన్',
   tabTransit: 'గోచారం',
   tabKp: 'కె.పి.',
 
@@ -254,6 +256,7 @@ const HI: Record<DvTabTextKey, string> = {
   tabDasha: 'दशा',
   tabShadbala: 'षड्बल',
   tabAshtakavarga: 'अष्टकवर्ग',
+  tabProgression: 'प्रोग्रेशन',
   tabTransit: 'गोचर',
   tabKp: 'के.पी.',
 

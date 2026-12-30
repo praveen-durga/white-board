@@ -1,0 +1,111 @@
+@reference 'tailwindcss';
+
+// Year and month controls.
+@mixin controls {
+  .stepper {
+    @apply inline-flex flex-wrap items-center gap-[0.4em] font-semibold;
+
+    label {
+      @apply inline-flex items-center gap-[0.5em];
+    }
+
+    input,
+    select,
+    .action {
+      @apply px-[0.8em] rounded-lg;
+      min-height: 2.3em;
+      background: var(--color-base-100);
+      border: 2px solid var(--dv-border-strong);
+    }
+
+    input {
+      width: 6em;
+    }
+  }
+
+  .action {
+    @apply inline-flex items-center gap-[0.4em] cursor-pointer;
+
+    svg {
+      width: 1.2em;
+      height: 1.2em;
+    }
+
+    &:hover:not(:disabled) {
+      background: var(--dv-tint);
+    }
+
+    &:disabled {
+      @apply opacity-40 cursor-not-allowed;
+    }
+  }
+}
+
+// A chart as tall as the window allows, with its tables beside it.
+@mixin view {
+  .controls {
+    @apply flex flex-wrap items-center;
+    gap: 0.6em 1.4em;
+  }
+
+  .when {
+    @apply font-bold;
+    font-size: 1.1em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-primary);
+  }
+
+  .layout {
+    @apply grid items-start;
+    gap: 1.2em;
+    margin-top: 0.8em;
+    grid-template-columns: minmax(0, 1fr);
+
+    @media (width >= 64rem) {
+      grid-template-columns: min(var(--dv-fit-h) - 9em, 55vw) minmax(0, 1fr);
+    }
+  }
+
+  .title {
+    @apply font-bold;
+    margin-bottom: 0.4em;
+    font-size: 1.15em;
+  }
+
+  .data {
+    font-size: 1em;
+
+    thead th,
+    tbody th,
+    td {
+      padding: 0.32em 0.5em;
+    }
+
+    thead th {
+      font-size: 0.85em;
+    }
+
+    @media (width < 40rem) {
+      font-size: 0.84em;
+
+      thead th,
+      tbody th,
+      td {
+        @apply whitespace-normal;
+        padding-inline: 0.3em;
+      }
+    }
+  }
+
+  .moving {
+    @apply font-semibold;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-primary);
+  }
+
+  .note {
+    margin-top: 0.5em;
+    font-size: 0.9em;
+    color: var(--dv-muted);
+  }
+}

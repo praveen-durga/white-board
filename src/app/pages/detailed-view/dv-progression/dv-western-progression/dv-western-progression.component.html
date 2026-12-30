@@ -1,0 +1,72 @@
+@let tx = tr();
+<h3 class="sr-only">{{ t('westernTitle') }}</h3>
+<div class="controls">
+  <app-dv-year-nav [tr]="tx" [birthYear]="birthYear()" [(year)]="year" />
+  <p class="when" aria-live="polite">{{ when() }}</p>
+</div>
+
+@if (hasError()) {
+  <p class="error" role="alert">{{ t('error') }}</p>
+}
+@if (wheel(); as chart) {
+  <div class="layout">
+    <!-- The table beside it carries the same positions for screen readers. -->
+    <app-dv-wheel
+      [tr]="tx"
+      [ascendant]="chart.ascendant"
+      [cusps]="chart.cusps"
+      [inner]="chart.inner"
+      [outer]="chart.outer"
+      [crossings]="chart.crossings"
+      [innerLegend]="t('innerLegend')"
+      [outerLegend]="t('outerLegend')"
+    />
+    <div class="lists">
+      <div>
+        <div class="table-scroll" role="region" tabindex="0" [attr.aria-label]="t('westernTitle')">
+          <table class="data">
+            <caption class="sr-only">
+              {{
+                t('westernTitle')
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{{ tx.text.colPlanet }}</th>
+                <th scope="col">{{ t('natal') }}</th>
+                <th scope="col">{{ t('progressed') }}</th>
+                <th scope="col" class="num">{{ tx.tab.colHouse }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.key) {
+                <tr>
+                  <th scope="row">{{ row.name }}</th>
+                  <td>{{ row.natal }}</td>
+                  <td class="moving">{{ row.progressed }}</td>
+                  <td class="num">{{ row.house }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p class="note">{{ t('westernNote') }}</p>
+      </div>
+      <div>
+        <h4 class="title">{{ t('aspectsTitle') }}</h4>
+        <ul class="aspects">
+          @for (aspect of aspects(); track aspect.key) {
+            <li>
+              <span class="moving">{{ aspect.progressed }}</span>
+              {{ aspect.kind }} {{ aspect.natal }}
+              <span class="orb">({{ aspect.orb }})</span>
+            </li>
+          } @empty {
+            <li>{{ t('aspectsNone') }}</li>
+          }
+        </ul>
+        <p class="note">{{ t('aspectsNote') }}</p>
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,55 @@
+@use '../../dv-shared';
+@use '../progression-shared';
+@reference 'tailwindcss';
+
+:host {
+  @apply block;
+}
+
+@include dv-shared.data-table;
+@include progression-shared.view;
+
+.error {
+  @apply mt-3 font-semibold;
+  color: oklch(48% 0.2 25);
+}
+
+// Thirteen rows: closer together, so that the aspects under them stay on the screen.
+@media (width >= 64rem) {
+  .data {
+    tbody th,
+    td {
+      padding-block: 0.14em;
+    }
+  }
+}
+
+// The positions and the aspects stand side by side where there is room.
+.lists {
+  @apply flex flex-wrap;
+  gap: 1em 1.5em;
+
+  > :first-child {
+    @apply max-w-full;
+    flex: 3 0 auto;
+
+    .note {
+      width: 0;
+      min-width: 100%;
+    }
+  }
+
+  > :last-child {
+    @apply min-w-0;
+    flex: 2 1 min(16em, 100%);
+  }
+}
+
+.aspects {
+  @apply grid gap-[0.3em];
+
+  .orb {
+    color: var(--dv-muted);
+    font-variant-numeric: tabular-nums;
+  }
+}

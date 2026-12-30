@@ -35,6 +35,9 @@
               <rect x="3.5" y="3.5" width="17" height="17" rx="2" />
               <path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17" />
             }
+            @case ('progression') {
+              <path d="M3.5 17.5l5.5 -6 4 3.5 7.5 -8.5M15 6.5h5.5V12" />
+            }
             @case ('transit') {
               <circle cx="12" cy="12" r="9" />
               <circle cx="12" cy="12" r="4.5" />
@@ -89,6 +92,15 @@
           }
           @case ('ashtakavarga') {
             <app-dv-ashtakavarga [tr]="tx" [chart]="chart()" [chartStyle]="chartStyle()" />
+          }
+          @case ('progression') {
+            <app-dv-progression
+              [tr]="tx"
+              [chart]="chart()"
+              [details]="details()"
+              [chartStyle]="chartStyle()"
+              [birth]="birth()"
+            />
           }
           @case ('transit') {
             <app-dv-transit [tr]="tx" [chart]="chart()" [details]="details()" />

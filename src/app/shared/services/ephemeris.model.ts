@@ -37,6 +37,17 @@ export type KpAyanamsa = 'khullar' | 'kp-new' | 'kp-old' | 'kp-swiss';
 
 export type OuterPlanet = 'Uranus' | 'Neptune' | 'Pluto';
 
+// A tropical chart with Placidus houses. Ketu is left out: it is always opposite Rahu.
+export type WesternBody = Exclude<Graha, 'Ketu'> | OuterPlanet;
+
+export type WesternChart = {
+  ascendant: number;
+  midheaven: number;
+  // 1st house first.
+  cusps: number[];
+  bodies: { body: WesternBody; longitude: number; isRetrograde: boolean }[];
+};
+
 // What the KP (Krishnamurti Paddhati) tables are worked out from.
 export type KpPositions = {
   // Degrees.
